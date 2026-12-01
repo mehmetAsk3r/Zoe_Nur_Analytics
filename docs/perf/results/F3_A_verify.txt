@@ -1,0 +1,43 @@
+﻿Warning: Null value is eliminated by an aggregate or other SET operation.
+Warning: Null value is eliminated by an aggregate or other SET operation.
+Warning: Null value is eliminated by an aggregate or other SET operation.
+Warning: Null value is eliminated by an aggregate or other SET operation.
+Tag|Query|Value
+---|-----|-----
+REF|Q01|671898 | 7515908889.11 | 69837 | 597667 | 12575.41
+REF|Q02-P1|4607C3DA81C2186C07673B1130B0A10AEBC34C1C4A901C25E9D7FF80C00D643A
+REF|Q02-P1000|3F69CC33E4D4E9950E92353DADEBB11A6BB6B6389A7C09DA4727FAD29CD86638
+REF|Q03|31EF1ED56DD2EAAA72A03B6B439C5FE522193C0AFFBF5D06A72087D27F023B2D
+REF|Q04|67406 | 46269 | 68.64
+Tag|CategoryId|CategoryName|Revenue|UnitsSold|OrderCount
+---|----------|------------|-------|---------|----------
+Q03ROW|3|Telefon & Aksesuar|1808349035.77|219142|63820
+Q03ROW|2|Bilgisayar & Tablet|1393311044.27|112422|34012
+Q03ROW|4|Beyaz Eşya|537785966.53|40009|12042
+Q03ROW|1|Elektronik|507493135.62|254965|73319
+Q03ROW|14|Mobilya|418241030.58|38586|11705
+Q03ROW|30|Foto & Kamera|356474570.42|34703|10578
+Q03ROW|19|Spor & Outdoor|266759848.39|129741|38730
+Q03ROW|5|Küçük Ev Aletleri|222332754.25|135434|40263
+Q03ROW|6|Kadın Giyim|205721103.29|255019|73806
+Q03ROW|28|Oyun & Konsol|181178192.60|53270|16012
+Tag|Result|Item|Baseline|Independent
+---|------|----|--------|-----------
+VERIFY|PASS|Q01 TotalOrders|671898|671898
+VERIFY|PASS|Q01 Revenue|7515908889.11|7515908889.11
+VERIFY|PASS|Q01 CustomerCount|69837|69837
+VERIFY|PASS|Q01 RevenueOrders|597667|597667
+VERIFY|PASS|Q01 AverageBasket|12575.41|12575.41
+VERIFY|PASS|Q02 filtrelenmiş toplam (sayfa 1000 için ≥ 50.000 gerekli)|134185|50000 gerekli
+VERIFY|PASS|Q02 sayfa 1 satır|50|50
+VERIFY|PASS|Q02 sayfa 1000 satır|50|50
+VERIFY|PASS|Q02 baseline − bağımsız (satır farkı)|0|0
+VERIFY|PASS|Q02 sayfa 1 ilk/son OrderId|1371026 / 1370809|—
+VERIFY|PASS|Q02 sayfa 1000 ilk/son OrderId|1121535 / 1121220|—
+VERIFY|PASS|Q03 satır sayısı|10|10
+VERIFY|PASS|Q03 baseline − bağımsız (satır farkı)|0|0
+VERIFY|PASS|Çapraz: Σ tüm kategoriler = Q01 Revenue|7515908889.11|7515908889.11
+VERIFY|PASS|Q04 PurchasingCustomers|67406|67406
+VERIFY|PASS|Q04 RepeatCustomers|46269|46269
+VERIFY|PASS|Q04 RepeatRatePct|68.64|68.64
+Doğrulama: 17 kontrol, hepsi başarılı.

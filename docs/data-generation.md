@@ -168,3 +168,14 @@ Ciro ile net tahsilat farklı kavramlardır (D26): ciro indirim ve kargo hariç 
 Ana veritabanı üretimi **100 sn** (duvar saati 101 sn): referans veri 3 sn · plan 12 sn · 8 parti × ~11 sn. Pilot (90.000 sipariş) 6 sn.
 
 Kapasite ölçümleri: [performance.md](performance.md) §5. Bunlar veri üretim ölçümleridir, **F3 performans sonuçları değildir.**
+
+## 6. Model sınırlamaları
+
+Veri seti olduğu gibi korunur ve yeniden üretilmez (kullanıcı kararı, F3). Aşağıdaki çıktılar modelin bilinen sınırlamalarıdır; raporlarda gerçek pazar davranışı olarak yorumlanmamalıdır (TD11):
+
+| Gözlem | Değer | Nedeni |
+|---|---|---|
+| Ücretsiz kargo oranı yüksek | %80,8 | Ortalama sipariş tutarı (12.461 ₺) ücretsiz kargo eşiğinin (~500 ₺, enflasyonla geriye iskontolu) çok üstünde; yüksek fiyatlı kategoriler (telefon, bilgisayar, beyaz eşya) ortalamayı yükseltiyor |
+| Müşteri ciro yoğunluğu yüksek | En yüksek %10 müşteri cironun %78,3'ü | Kurumsal ve "yüksek harcayan" bireysel tiplere (41–160 sipariş) yüksek sipariş adedi atanması; Zipf ürün popülerliğiyle birleşince ağır kuyruk oluşuyor |
+| Ortalama sepet yüksek | 12.461 ₺ | Kategori fiyat bantlarının log-düzgün dağılımı üst bandı ağırlaştırıyor |
+| İl dağılımı yalnız nüfus temelli | — | Gelir ve e-ticaret penetrasyonu yalnız büyükşehir çarpanıyla kaba modellendi |

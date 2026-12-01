@@ -38,6 +38,10 @@ Testler veritabanına ve ağa çıkmaz (F5'e kadar). `HttpClient` testleri `Http
 | [`database/07_consistency_checks.sql`](../database/07_consistency_checks.sql) | 19 HATA kuralı (ilişkisel, finansal, tarih, hacim) + 6 BİLGİ. Salt okunur | **F2 ana DB: 19/19** (20 sn) · pilot: 18/18 |
 | [`database/tests/02_seed_integrity_tests.sql`](../database/tests/02_seed_integrity_tests.sql) | 22 dağılım aralığı testi; `Fingerprint=1` ile tablo başına SHA-256 parmak izi. Salt okunur | **F2 ana DB: 22/22** (10 sn) · pilot: 22/22 |
 
+| [`database/03_baseline_measure.sql`](../database/03_baseline_measure.sql) `Mode=VERIFY` | Q01–Q04 sonuçları bağımsız sorgularla (farklı hesap yolu: `Subtotal`, `IN` alt sorgusu, pencere fonksiyonu, `ROW_NUMBER`) karşılaştırılır; Q02 sayfa 1.000'in dolu olduğu, Σ kategori cirosu = Q01 cirosu sınanır; referans değerler yazılır | **F3: 17/17** ([F3_A_verify.txt](perf/results/F3_A_verify.txt)) |
+
+F4'te optimize edilen her sorgu aynı VERIFY kontrollerinden ve [performance.md](performance.md) §6.3 referans değerleriyle **birebir** eşitlikten geçmek zorundadır.
+
 Hangi veritabanında koşar: şema testleri **yalnız boş** şemada → `ZoeNurAnalyticsTestDb`; tutarlılık ve dağılım testleri her ikisinde. Komutlar: [database-schema.md](database-schema.md) §7 ve [README](../README.md#veritabanı).
 
 ## Tekrar üretilebilirlik testi (F2)

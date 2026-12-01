@@ -83,6 +83,20 @@ Ayrıntı: [data-generation.md](data-generation.md).
 | D37 | Adres geçmişi: müşterilerin %8'i dönem içinde taşınır (öncesi eski adres), siparişlerin %5'i başka adrese | "Geçmiş adres korunur" kuralını veride görünür kılmak | ✅ |
 | D38 | İptalde ödeme: kart/cüzdan → İade Edildi (tahsil edilip geri ödendi), havale/kapıda → İptal (hiç tahsil edilmedi) | D26 matrisiyle uyumlu, gerçekçi | ✅ |
 
+## F3 — Başlangıç ölçümü kararları (01.12.2026)
+
+Ayrıntı: [performance.md](performance.md).
+
+| # | Karar | Gerekçe | Durum |
+|---|---|---|---|
+| D39 | Q01 KPI: Toplam sipariş = dönemdeki tüm siparişler (her durum); Müşteri = dönemde sipariş veren **tekil** müşteri (her durum); Ciro ve Ortalama Sepet R1'e göre (iptal/iade hariç) | Case §04 "toplam müşteri" tarih filtresiyle anlamlı olsun; JOIN çoğaltması `COUNT DISTINCT` ile önlenir | ✅ |
+| D40 | Q04 "satın alma" = ciroya giren sipariş (iptal 4 / iade 5 hariç); tekrar eden = dönemde ≥ 2 satın alma | R1 ile tutarlı | ✅ |
+| D41 | Order Explorer: şehir filtresi = **teslimat ili** (`ShipCityId`); tutar = `TotalAmount`; sıralama `OrderDate DESC, OrderId DESC` (benzersiz ikinci anahtar → deterministik sayfalama) | D20, R1; aynı sayfa her zaman aynı satırları verir | ✅ |
+| D42 | Ölçüm yöntemi: `sp_executesql` + ortak parametre imzası; değerler `sys.dm_exec_query_stats.last_*`; 1 ısınma + 7 ölçüm; plan ayrı oturumda; sonuç doğrulama ayrı modda | Uygulamayla aynı çağrı yolu; plan toplama süreyi etkilemez | ✅ |
+| D43 | Sıcak önbellek ölçümü; `DROPCLEANBUFFERS`/`FREEPROCCACHE` yok, servis yeniden başlatılmaz; **soğuk önbellek kapsam dışı**; SQL Server sürümü F3–F4 boyunca korunur | Kullanıcı kararı (F3); diğer veritabanlarını etkilememek | ✅ |
+| D44 | Express paralel plan üretmez (`NoParallelPlansInDesktopOrExpressEdition`) → DOP 1 bir ayar değil sürüm sınırıdır; MAXDOP'a dokunulmaz | Plan XML kanıtı | ✅ (gözlem) |
+| D45 | `UPDATE STATISTICS … WITH FULLSCAN` yalnız `ZoeNurAnalyticsDb` 8 tablosunda, aşama A öncesi (01.12.2026) | Kullanıcı onayı; örneklemli istatistikler A'yı adaletsiz kılabilirdi | ✅ |
+
 ## 15.10.2026 hazırlık kararlarının durumu (K1–K10)
 
 | # | Karar | Durum |
@@ -128,4 +142,5 @@ Windows 11 Home · Visual Studio 2022 Community, MSBuild 17.14.40 · .NET SDK 9.
 | TD7 | Razor Türkçe karakterleri HTML varlığına çeviriyor (`&#x11F;`) | Yalnız kaynak okunurluğu | F6: `WebEncoderOptions` |
 | TD8 | Bağlantı cümlesinde `TrustServerCertificate=True` | Yalnız yerel geliştirme için kabul edilebilir | Yayın öncesi geçerli sertifika |
 | TD9 | WebUI hâlâ şablon Bootstrap/jQuery içeriyor | Ölü bağımlılık | F6'da Tailwind ile değişir |
-| TD10 | SQL Server 2022 Express **RTM** (16.0.1000.6), kümülatif güncelleme (CU) uygulanmamış | Bilinen hata ve güvenlik düzeltmeleri yok | Kullanıcı kararıyla CU kurulumu (yerel ortam) |
+| TD10 | SQL Server 2022 Express **RTM** (16.0.1000.6), kümülatif güncelleme (CU) uygulanmamış | Bilinen hata ve güvenlik düzeltmeleri yok | **F3–F4 boyunca bilinçli olarak korunur** (ölçüm karşılaştırılabilirliği). F4 sonrası bakım: aday CU28 (KB5125472, 16.0.4325.4) veya GDR (KB5132747, 16.0.1220.3) — yedek + doğrulama planı F3.0 raporunda |
+| TD11 | Model sınırlamaları: ücretsiz kargo oranı %80,8 (ortalama sepet eşiğin çok üstünde) · en yüksek %10 müşterinin ciro payı %78,3 (yoğunlaşma yüksek) | Raporlarda bu oranlar gerçek pazar davranışı gibi yorumlanmamalı | Veri yeniden üretilmez (kullanıcı kararı F3); [data-generation.md](data-generation.md) §6 |

@@ -1,0 +1,8 @@
+﻿Zaman: 2026-12-01 23:46:22 +01:00
+Guc: BatteryStatus=2 (2=AC) Sarj=%79
+Guc plani: (Balanced)
+Bos RAM GB: 6.1
+CPU yuku %: 7
+Ust surecler: sqlservr=1282MB, devenv=880MB, vmmemWSL=729MB, Memory Compression=688MB, chrome=622MB, chrome=612MB, chrome=495MB, MsMpEng=478MB
+SQL: 16.0.1000.6 Express Edition (64-bit) | MAXDOP=0 | CTFP=5 | schedulers=8 | diger kullanici oturumu=1 | parametreler: 2025-01-01..2025-12-31, CityId=34, Status=3, PageSize=50
+Yontem: 1 isinma + 7 olcum; sys.dm_exec_query_stats last_* (sunucu tarafi); sicak onbellek; onbellek temizlenmedi

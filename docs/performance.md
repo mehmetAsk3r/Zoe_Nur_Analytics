@@ -1,40 +1,57 @@
 # Performans
 
-> ⚠️ **Henüz performans ölçümü yapılmadı.** Veri F2'de üretildi; sorgu ölçümleri F3'te başlar. §6 tablosu boştur. §5'teki değerler **veri boyutu ölçümüdür, benchmark değildir.**
+> F3 (01.12.2026): **aşama A (başlangıç) ölçüldü.** B–E aşamaları F4'tedir. §5 kapasite değerleri veri boyutu ölçümüdür, benchmark değildir.
 
-## 1. Ölçülecek sorgular
+Ölçüm script'i: [database/03_baseline_measure.sql](../database/03_baseline_measure.sql) · Sorgular: [database/queries/baseline/](../database/queries/baseline/) · Ham sonuçlar: [perf/results/](perf/results/) · Planlar: [perf/plans/](perf/plans/)
 
-| # | Sorgu | Sabit parametreler |
+## 1. Sorgular ve sabit parametreler
+
+| # | Sorgu | Dosya | Parametreler |
+|---|---|---|---|
+| Q01 | Dashboard KPI'ları (sipariş, ciro, müşteri, ortalama sepet) | `Q01_DashboardKpis.sql` | 2025-01-01 – 2025-12-31 (bitiş dahil) |
+| Q02 | Order Explorer sayfası | `Q02_OrderExplorer.sql` | aynı aralık · teslimat ili İstanbul (34) · Teslim Edildi (3) · `OrderDate DESC, OrderId DESC` · 50/sayfa · **sayfa 1 ve 1.000** |
+| Q03 | Ciroya göre ilk 10 kategori | `Q03_TopCategories.sql` | aynı aralık |
+| Q04 | Tekrar alışveriş oranı (`GROUP BY … HAVING`) | `Q04_RepeatCustomerRate.sql` | aynı aralık |
+
+KPI tanımları: [decisions.md](decisions.md) R1, D39–D41. Bütün sorgular uygulamadaki gibi (Dapper) `sp_executesql` ile, aynı parametre imzasıyla çağrılır.
+
+## 2. Aşamalar
+
+Sorgu ve indeks etkileri **ayrı** ölçülür (2×2):
+
+| | Ek indeks yok | Ek indeks var |
 |---|---|---|
-| Q1 | Dashboard KPI'ları | 01.01.2025–31.12.2025 |
-| Q2 | Order Explorer filtreli sayfa | İstanbul (34) + Teslim Edildi + aynı aralık · `OrderDate DESC` · sayfa boyutu 50 · **sayfa 1 ve sayfa 1.000** |
-| Q3 | Ciroya göre ilk 10 kategori | aynı aralık |
-| Q4 | Tekrar alışveriş oranı (`HAVING`) | aynı aralık |
+| Özgün sorgu | **A** (F3 ✅) | C1 (F4) |
+| Optimize sorgu | B (F4) | C2 (F4) |
 
-## 2. Aşamalar (birbirinden bağımsız)
+Ardından **D** stored procedure ve **E** columnstore (R9). SP'ye taşımak tek başına optimizasyon değildir; fark küçükse olduğu gibi raporlanır. F4'teki her optimize sorgu, §6.3'teki referans sonuçları **birebir** üretmek zorundadır.
 
-| Aşama | Değişen | Sabit |
-|---|---|---|
-| **A** Başlangıç | Yalnız PK/UNIQUE indeksleri (SQL Server FK için indeks açmaz) | — |
-| **B** Optimize sorgu | SARGable tarih koşulu, gereksiz kolon yok, kalemler JOIN'den önce toplanır | A indeksleri |
-| **C** Ek indeksler | 4–5 nonclustered indeks | B sorguları |
-| **D** Stored Procedure | Aynı sorgu SP içinde; parametre sniffing kontrolü | C |
-| **E** Columnstore (R9) | Orders/OrderDetails nonclustered columnstore | D |
+## 3. Metrikler ve yöntem
 
-SP'ye taşımak tek başına optimizasyon değildir; D'de fark küçükse olduğu gibi raporlanır.
+| Metrik | Kaynak |
+|---|---|
+| Süre, CPU, mantıksal/fiziksel okuma, dönen satır, DOP | Her çalıştırmadan hemen sonra `sys.dm_exec_query_stats` → `last_elapsed_time`, `last_worker_time`, `last_logical_reads`, `last_physical_reads`, `last_rows`, `last_dop` (sunucu tarafı, µs) |
+| Gerçek execution plan + tablo bazında okuma | **Ayrı oturumda** `SET STATISTICS XML ON` + `SET STATISTICS IO ON` (Mode=PLAN) → zaman ölçümünü etkilemez |
+| Sonuç doğruluğu | Mode=VERIFY: her sorgunun sonucu bağımsız bir sorguyla karşılaştırılır |
 
-## 3. Metrikler
+## 4. Protokol (F3–F4 için bağlayıcı)
 
-Execution Time · CPU Time (`STATISTICS TIME`) · Logical/Physical Reads (`STATISTICS IO`) · Actual Execution Plan (`plans/Qn-<aşama>.sqlplan`) · dönen satır · DB boyutu (`sp_spaceused`, indeks başına `sys.dm_db_partition_stats`) · uygulama yanıt süresi (API `Stopwatch` logu + 10 çağrı medyan/p95).
+1. **Sıcak önbellek.** Sunucu genelinde önbellek **temizlenmez**: `DBCC DROPCLEANBUFFERS` ve `DBCC FREEPROCCACHE` kullanılmaz, servis yeniden başlatılmaz. **Soğuk önbellek ölçümü kapsam dışıdır** (fiziksel I/O etkisi ölçülmez; veri seti ~670 MB ile Express tamponuna sığar).
+2. Aşama başında yalnız `ZoeNurAnalyticsDb` için `UPDATE STATISTICS … WITH FULLSCAN` (A için 01.12.2026'da yapıldı).
+3. Her vaka: **1 ısınma** (kaydedilmez) + **7 ölçüm**; rapor: min / medyan / maks süre, medyan CPU, mantıksal ve fiziksel okuma, satır, DOP.
+4. Karşılaştırmada asıl ölçüt **mantıksal okuma** ve **CPU**'dur (makine yükünden az etkilenir); süre medyanla verilir.
+5. Ortam her oturumda kaydedilir ([perf/results/F3_A_environment.txt](perf/results/F3_A_environment.txt)).
+6. SQL Server sürümü F3–F4 boyunca **değişmez** (16.0.1000.6 RTM; TD10).
+7. **Express paralel plan üretmez** (`NonParallelPlanReason = NoParallelPlansInDesktopOrExpressEdition`): tüm ölçümler DOP 1'dir; MAXDOP ayarının etkisi yoktur.
+8. Uygulama seviyesi ölçüm F5b'dedir.
 
-## 4. Protokol
+Çalıştırma (repo kökünden):
 
-1. Her aşama öncesi `UPDATE STATISTICS … WITH FULLSCAN`.
-2. **Sıcak:** 1 ısınma çalıştırması atılır, sonraki 3'ün ortalaması.
-3. **Soğuk:** `CHECKPOINT; DBCC DROPCLEANBUFFERS;` sonrası 1 çalıştırma (fiziksel okuma için).
-4. Plan önbelleği aşama başında temizlenir. ⚠️ `DROPCLEANBUFFERS`/`FREEPROCCACHE` sunucu genelidir — **yalnız yerel geliştirme sunucusunda**.
-5. Ortam kaydı: `@@VERSION`, MAXDOP, CPU, RAM, güç planı.
-6. Uygulama seviyesi A–C ölçümü F5b'de `04_indexes_drop.sql` / `04_indexes.sql` ile yapılır. Ölçümde `IMemoryCache` **kapalı**.
+```powershell
+sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\03_baseline_measure.sql -v Mode=VERIFY  QueryDir="database\queries\baseline" UpdateStats=1 Runs=7 CaseFilter=ALL
+sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\03_baseline_measure.sql -v Mode=MEASURE QueryDir="database\queries\baseline" UpdateStats=0 Runs=7 CaseFilter=ALL
+sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -y 0 -d ZoeNurAnalyticsDb -i database\03_baseline_measure.sql -v Mode=PLAN QueryDir="database\queries\baseline" UpdateStats=0 Runs=7 CaseFilter=Q01
+```
 
 ## 5. Kapasite
 
@@ -57,36 +74,56 @@ Execution Time · CPU Time (`STATISTICS TIME`) · Logical/Physical Reads (`STATI
 | Veri dosyası (ROWS) | 712 MB | 673,9 MB |
 | Log dosyası | **584 MB** (üretimdeki tepe büyüme; SIMPLE recovery, sonrası %10,6 dolu) | 62 MB |
 
-**SQL Server Express kullanım oranı:** veri dosyası 712 MB / 10.240 MB = **%6,95**. Log dosyası bu sınıra dahil değildir. Üretim öncesi her iki dosya 8 MB idi.
+**SQL Server Express kullanım oranı:** veri dosyası 712 MB / 10.240 MB = **%6,95**. Log dosyası bu sınıra dahil değildir.
 
-Ortam: SQL Server 2022 Express **16.0.1000.6 (RTM)**, 64 MB otomatik büyüme.
+### 5.2 Tahmin ↔ gerçek
 
-### 5.2 Önceki tahmin (karşılaştırma için)
-
-| Bileşen | Tahmin |
-|---|---|
-| Orders (~215 B/satır; D20 sipariş anı adresi dahil) | ~430 MB |
-| OrderDetails (~40 B/satır) | ~140 MB |
-| Payments (~40 B/satır) | ~80 MB |
-| Customers (~240 B/satır) | ~25 MB |
-| Veri toplamı | **~675 MB** |
-| PK/UNIQUE dışı nonclustered indeksler (F4) | ~250–300 MB |
-| Columnstore (F4, E) | ~30–60 MB |
-| Veri dosyası | **~1,0–1,1 GB** (Express 10 GB sınırının ~%11'i) |
-| Log (üretim sırasında) | Geçici 1–3 GB; SIMPLE recovery (D30) + batch |
-
-Sıcak çalışma kümesi (~750 MB) Express tamponuna (~1,4 GB) hâlâ sığar → sıcak ölçümde fiziksel okuma 0 beklenir; bu yüzden soğuk ölçüm ayrıca yapılır (TD5). Adres kolonu satırı genişlettiği için Orders taramaları D20 öncesi tahmine göre ~2 kat sayfa okur; F4'te kapsayan (covering) indeksler bu etkiyi azaltır.
-
-A aşamasının mevcut indeksleri: [database-schema.md](database-schema.md) §6.
-
-**Tahmin ↔ gerçek:** Veri toplamı tahmini ~675 MB, gerçek 668,5 MB (UNIQUE indeksler dahil). Orders satırı tahminden küçük çıktı (174 B / ~215 B; adres ortalaması kısa), kalem ~3,6M olduğu için OrderDetails tahmine yakın. Sıcak çalışma kümesi (~670 MB) Express tamponuna (~1,4 GB) sığar → F3'te soğuk ölçüm protokolü zorunlu.
+Veri toplamı tahmini ~675 MB, gerçek 668,5 MB. Orders satırı tahminden küçük çıktı (174 B / ~215 B; adres ortalaması kısa). F4'te eklenecek nonclustered indeksler için tahmin ~250–300 MB, columnstore ~30–60 MB.
 
 ## 6. Sonuçlar
 
-| Sorgu | Aşama | Süre (ms) | CPU (ms) | Logical | Physical | Satır | Plan |
-|---|---|---|---|---|---|---|---|
-| — | — | ölçülmedi | | | | | |
+### 6.1 Aşama A — başlangıç (yalnız PK + UNIQUE) · 01.12.2026
 
-## 7. İndeks – sorgu eşleşmesi
+Ortam: SQL Server 2022 Express 16.0.1000.6 RTM · AMD Ryzen AI 9 365 · şarjda, Dengeli güç planı · DOP 1 (Express) · sıcak önbellek. Ham veriler: [F3_A_baseline_runs.csv](perf/results/F3_A_baseline_runs.csv) · [F3_A_baseline_summary.csv](perf/results/F3_A_baseline_summary.csv)
 
-F4'te doldurulacak.
+| Vaka | Min (ms) | **Medyan (ms)** | Maks (ms) | Medyan CPU (ms) | Mantıksal okuma | Fiziksel | Satır | DOP | Plan |
+|---|---|---|---|---|---|---|---|---|---|
+| Q01 | 2.215,9 | **2.246,5** | 2.284,5 | 2.246,4 | 3.669.956 | 0 | 1 | 1 | [Q01-A](perf/plans/Q01-A.sqlplan) |
+| Q02 sayfa 1 | 142,9 | **144,8** | 148,0 | 144,8 | 43.086 | 0 | 50 | 1 | [Q02-P1-A](perf/plans/Q02-P1-A.sqlplan) |
+| Q02 sayfa 1.000 | 256,9 | **274,5** | 297,5 | 274,5 | 520.734 | 0 | 50 | 1 | [Q02-P1000-A](perf/plans/Q02-P1000-A.sqlplan) |
+| Q03 | 2.103,2 | **2.184,8** | 2.281,8 | 2.184,7 | 3.256.656 | 0 | 10 | 1 | [Q03-A](perf/plans/Q03-A.sqlplan) |
+| Q04 | 386,6 | **401,9** | 418,5 | 401,8 | 85.052 | 0 | 1 | 1 | [Q04-A](perf/plans/Q04-A.sqlplan) |
+
+Süre ≈ CPU (DOP 1, bekleme yok); fiziksel okuma 0 (sıcak önbellek). Mantıksal okuma 7 çalıştırmada sabit (Q01 ve Q03'te ±10 sayfa).
+
+### 6.2 Plan analizi (aşama A)
+
+| Vaka | Plan maliyeti | Bellek (verilen / kullanılan) | Tablo okumaları (`STATISTICS IO`) | Ana operatörler |
+|---|---|---|---|---|
+| Q01 | 88,2 | 53 MB / 26 MB | Orders 42.526 · OrderDetails 11.690 · **Worktable 3.604.121** | Merge Join · **Table Spool ×4** · Hash Match ×2 · Stream Aggregate ×5 |
+| Q02-P1 | 58,7 | 29 MB / 12 MB | Orders 42.526 · Customers 472 · Payments 637 | **Clustered Index Scan** (Orders) · Sort (Top-N) · Nested Loops ×4 |
+| Q02-P1000 | 58,7 | 29 MB / 12 MB | Orders 42.526 · **Customers 160.478 · Payments 316.347** | aynı plan; arama 50.000 satır için yapılır |
+| Q03 | 109,2 | 104 MB / 48 MB | Orders 42.526 · OrderDetails 11.690 · **Worktable 3.191.508** | Merge Join · **Table Spool ×3** · Hash Match ×4 · Sort |
+| Q04 | 81,1 | 8 MB / 4 MB | **Orders ×2 tarama: 85.052** | Clustered Index Scan ×2 · Hash Match ×2 |
+
+### 6.3 Referans sonuçlar (F4'te birebir aynı çıkmalı)
+
+| Vaka | Değer |
+|---|---|
+| Q01 | Toplam sipariş **671.898** · Ciro **7.515.908.889,11 ₺** · Müşteri **69.837** · Ciroya giren sipariş **597.667** · Ortalama sepet **12.575,41 ₺** |
+| Q02 | Filtrelenmiş küme **134.185** sipariş (2.684 sayfa) · sayfa 1 OrderId 1371026 → 1370809 · sayfa 1.000 OrderId 1121535 → 1121220 · SHA-256: P1 `4607C3DA…C00D643A`, P1000 `3F69CC33…29CD86638` |
+| Q03 | Telefon & Aksesuar 1.808.349.035,77 · Bilgisayar & Tablet 1.393.311.044,27 · Beyaz Eşya 537.785.966,53 · Elektronik 507.493.135,62 · Mobilya 418.241.030,58 · Foto & Kamera 356.474.570,42 · Spor & Outdoor 266.759.848,39 · Küçük Ev Aletleri 222.332.754,25 · Kadın Giyim 205.721.103,29 · Oyun & Konsol 181.178.192,60 · SHA-256 `31EF1ED5…7F023B2D` |
+| Q04 | Satın alan müşteri **67.406** · tekrar eden **46.269** · oran **%68,64** |
+
+Tam değerler ve 17 doğrulama kontrolü: [F3_A_verify.txt](perf/results/F3_A_verify.txt).
+
+## 7. Darboğazlar ve F4 adayları
+
+| Vaka | Darboğaz (A) | F4 adayı — sorgu (B) | F4 adayı — indeks (C) |
+|---|---|---|---|
+| Q01 | Kalemlerle JOIN'den sonra 3 ayrı `COUNT(DISTINCT)` → akış Table Spool ile 4 kez yeniden okunuyor (Worktable 3,6M sayfa) | Kalemleri önce sipariş başına topla, sonra sipariş düzeyinde tek geçiş (`COUNT(*)`, koşullu toplam) | `Orders(OrderDate)` INCLUDE `(Status, CustomerId)` |
+| Q02 | Tarih/il/durum için indeks yok → 2M satır tarama + sıralama; derin sayfada 50.000 satır için müşteri/ödeme araması | Önce yalnız sayfanın `OrderId`'lerini bul (keyset/"deferred join"), JOIN'i 50 satıra uygula | `Orders(ShipCityId, Status, OrderDate DESC, OrderId DESC)` INCLUDE `(OrderNo, CustomerId, TotalAmount)` |
+| Q03 | `COUNT(DISTINCT OrderId)` + SUM'lar → Table Spool (Worktable 3,2M sayfa) | Önce (sipariş, kategori) düzeyinde topla, sonra kategoriye | `OrderDetails(ProductId)` INCLUDE `(Quantity, LineTotal)` veya columnstore (E) |
+| Q04 | Orders iki kez taranıyor (biri `COUNT DISTINCT`, biri `HAVING`) | Tek geçiş: müşteri başına sayım + koşullu sayım | `Orders(Status, OrderDate)` INCLUDE `(CustomerId)` |
+
+Ortak: Express'te paralellik olmadığından, okuma sayısını düşüren her değişiklik doğrudan süreye yansır.
