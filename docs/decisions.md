@@ -1,0 +1,95 @@
+# Karar Günlüğü
+
+Biçim: **Kimlik · karar · gerekçe · tarih · durum.** Yeni karar en alta eklenir; eski karar silinmez, durumu değişir.
+Durum: ✅ Onaylandı · 🔵 Onaylandı, uygulanması bekliyor · ⏸ Ertelendi · ⛔ Geçersiz (yerine geçen belirtilir)
+
+## Faz 2 — Mimari onayları (01.12.2026)
+
+| # | Karar | Gerekçe | Durum |
+|---|---|---|---|
+| D1 | Ürün **SalesPulse**; teknik ad **ZoeNur Analytics**; solution `ZoeNurAnalytics.sln`; projeler `ZoeNurAnalytics.{Entity,DataAccess,Business,API,WebUI,Tests}`; DB `ZoeNurAnalyticsDb`; sipariş no `ZN-YYYY-NNNNNNN` | Case adı ürünü, repo adı teknik kimliği taşır | ✅ (F0.1) |
+| D2 | **01.12.2026 Stitch tasarımı** ana tasarım kaynağıdır | Daha yeni; Tailwind ile uyumlu; Implementation Guide içeriyor | ✅ |
+| D3 | Çift sürümlü ekranlar karşılaştırılıp nihai seçim kullanıcı onayıyla yapılır | Yanlış sürümün kodlanmasını önlemek | ✅ → R2 |
+| D4 | Eklenecek alanlar: Customer Segment, Shipping Address, Shipping Fee, Discount Amount, CreatedAt, ShippedAt, DeliveredAt. Telefon/kişisel veri yalnız gerekirse **sentetik**. Plaka `CityId`'den türetilir. PDF fatura MVP dışı | Stitch ekranlarını gerçek veriyle beslemek | 🔵 F1 (bkz. R5) |
+| D5 | 5 katman + ayrı test projesi. WebUI → API **Typed HttpClient** (sunucu tarafı). API iş kuralı içermez; Business doğrulama/kural; DataAccess yalnız veri erişimi; Entity ortak modeller. CORS yok. Generic Repository, UoW, MediatR, AutoMapper, EF yok | Case §07 katman/servis ayrımı; aşırı mühendislikten kaçınma | ✅ (F0.1–F0.3) |
+| D6 | Çalışma modeli: plan → onay → yalnız ilgili faz → build/test raporu → kavramlar → kabul kriteri → **dur**. Uygulamayı Claude yapar, kararları kullanıcı verir | Kontrollü AI destekli geliştirme + mentorluk | ✅ |
+| D7 | Hedef hacim: ≥2.000.000 sipariş, 100.000 müşteri, 5.000 ürün, 30 kategori, 81 şehir, ~3.500.000 kalem, 2.000.000 ödeme. Üretim tarihi ve **random seed** kaydedilir; veri tekrar üretilebilir; gerçek müşteri bilgisi yok | Case §03 + ölçümlerin tekrarlanabilirliği | 🔵 F2 |
+| D8 | `Orders.ShipCityId` eklenir | Bölgesel raporlarda bir JOIN azalır; teslimat şehri gerçekçi | 🔵 F1 |
+
+## Faz 2 — Açık kararlar (R1–R11)
+
+R1–R11, Faz 2 raporundaki önerilerdir ve F0.4 talimatında "onaylanan kararlar" olarak kaydedilmeleri istenmiştir. **R6 ve R7 açıkça teyit edilmiştir.** Diğerleri, uygulanacakları fazın başında tekrar teyit edilecektir.
+
+| # | Karar | Uygulandığı faz | Durum |
+|---|---|---|---|
+| R1 | **Ciro = Σ `LineTotal`**; İptal ve İade siparişler hariç; indirim ve kargo ciroya dahil değil, ayrıca gösterilir. Toplam Sipariş = tüm durumlar. Ortalama Sepet = Ciro ÷ ciroya giren sipariş sayısı. Order Explorer "Tutar" = `TotalAmount` | F5–F9 | 🔵 F5'te teyit |
+| R2 | Nihai ekranlar: Dashboard **`ecab9132aa5946babfc2cf72623b9867`**, Sales Intelligence **`b65c7c423ab24a16ad7a98e14561406f`**; tek token seti Dashboard sürümünden | F6 | 🔵 F6'da teyit |
+| R3 | "Stokta / Kritik Stok" kolonu kaldırılır, yerine "Ciro Payı %" gelir (stok modeli yok) | F7 | 🔵 |
+| R4 | Segment yalnız **Bireysel / Kurumsal** saklanır; "VIP" saklanmaz, gerekirse sıralamadan türetilir | F1 | 🔵 F1'de teyit |
+| R5 | Adres `Customers` tablosunda tutulur (sipariş başına değil); `CreatedAt` ayrı kolon olmaz, `OrderDate` kullanılır | F1 | 🔵 F1'de teyit |
+| R6 | Kök klasör adı (`Zoe_Nur_Analytics`) **şimdilik değiştirilmez** | — | ✅ Kullanıcı (F0.2) |
+| R7 | `git add/commit/push` **yalnız kullanıcı** tarafından yapılır | Tüm fazlar | ✅ Kullanıcı (F0.2) |
+| R8 | Veri aralığı 36 ay, anchor tarih = üretim günü, tohum `20261201` | F2 | 🔵 F2'de teyit |
+| R9 | Columnstore (performans E aşaması) ölçülür | F4 | 🔵 |
+| R10 | Pasif öğeler: PDF İndir, Harita Detayı, bildirim, profil. "Excel" ve "Raporu Dışa Aktar" = CSV. "Günlük Batch" metni değişir. İlk 20 müşteri tablosunda sayfalama yok | F6–F9 | 🔵 |
+| R11 | Teslimat oranı: **Başarılı Tamamlanma Oranı = Teslim Edildi ÷ (Teslim Edildi + İade + İptal)**; Hazırlanıyor/Kargoda paydada yok; payda 0 → "—" | F8 | 🔵 |
+
+## F0 — Altyapı kararları (01.12.2026)
+
+| # | Karar | Gerekçe | Durum |
+|---|---|---|---|
+| D9 | Portlar: API `https://localhost:7110` / `http://localhost:5110`; WebUI `https://localhost:7120` / `http://localhost:5120`. Hem `launchSettings.json` hem `appsettings.json` `Urls`; `AllowedHosts: localhost`; IIS Express profili yok | Sabit, yalnız localhost; başlatma yolundan bağımsız | ✅ F0.3 |
+| D10 | `net8.0` korunur; SDK `global.json` ile **9.0.313** (`rollForward: latestPatch`) | Akademi gereği; VS 2022 / MSBuild 17.14 uyumu | ✅ F0.2 |
+| D11 | xUnit **2.9.3** şimdilik korunur | Çalışıyor, açık yok; v3 geçişi ayrı karar | ✅ F0.3 |
+| D12 | Ortak ayarlar `Directory.Build.props`: `net8.0`, Nullable, ImplicitUsings, `WarningsAsErrors=nullable` | Tek kaynak; nullable borcu baştan engellenir | ✅ F0.2 |
+| D13 | DataAccess/Business `FrameworkReference Microsoft.AspNetCore.App` kullanır | DI/Configuration için ek NuGet paketi gerekmez | ✅ F0.2 |
+| D14 | API "Empty" şablonundan kuruldu; controller + Swagger elle eklendi. Test projesi classlib'den xUnit'e dönüştürüldü | Paket yükleme yasağı döneminde şablon paketlerinden kaçınmak | ✅ F0.1–F0.2 |
+| D15 | Eski `Zoe_Nur_Tech/` ve `Zoe_Nur_Analytics.sln` silinmez; `.git/info/exclude` ile **yerel** olarak git dışı | Koruma + ilk commit'e girmemesi | ✅ F0.3 |
+| D16 | `ISqlConnectionFactory` singleton; her çağrıda yeni `SqlConnection`. Bağlantı cümlesi yoksa açılışta hata (fail-fast) | Havuzlama ADO.NET'te; açık bağlantı saklanmaz | ✅ F0.2 |
+| D17 | Ping uç noktası veritabanına bağlanmaz ve DB durumu iddia etmez | Yanıltıcı sağlık bilgisi vermemek | ✅ F0.3 |
+
+## 15.10.2026 hazırlık kararlarının durumu (K1–K10)
+
+| # | Karar | Durum |
+|---|---|---|
+| K1 | Ad "SalesPulse" | ⛔ → D1 (ürün adı olarak korundu) |
+| K2 | 4 katman | ⛔ → D5 (+ API) |
+| K3 | Katman başına `Add…Services()` extension | ✅ |
+| K4 | Veri üretimi T-SQL (set tabanlı) | 🔵 F2 |
+| K5 | Chart.js 4.4.1 | 🔵 F6–F7 |
+| K6 | Yüzey A (açık zemin + beyaz kart) ve prototip token'ları | ⛔ → D2 / R2 (açık zemin + beyaz kart ilkesi korunur) |
+| K7 | Diğer sayfaların tasarımını Claude türetir | ⛔ → D2 (Stitch'te hazır) |
+| K8 | İndekslerden **önce** ilk ölçüm | ✅ → [performance.md](performance.md) |
+| K9 | Hoca şablon vermiyor, sıfırdan | ✅ |
+| K10 | .NET 8 + ASP.NET Core MVC | ✅ → D10 |
+
+## Paket sürümleri
+
+| Proje | Paket | Sürüm | Not |
+|---|---|---|---|
+| DataAccess | Dapper | 2.1.100 | net8.0 hedefi var |
+| DataAccess | Microsoft.Data.SqlClient | 7.1.2 | 8.0.0 net8'i doğrudan hedeflemiyor |
+| API | Swashbuckle.AspNetCore | 10.3.1 | 11.x yalnız net10+ |
+| Tests | Microsoft.NET.Test.Sdk | 18.12.0 | |
+| Tests | xunit | 2.9.3 | NuGet'te "Legacy" (TD4) |
+| Tests | xunit.runner.visualstudio | 3.1.5 | xUnit v2 uyumlu |
+
+Güvenlik taraması (01.12.2026, doğrudan + geçişli): açık yok.
+
+## Çalışma ortamı (01.12.2026)
+
+Windows 11 Home · Visual Studio 2022 Community, MSBuild 17.14.40 · .NET SDK 9.0.313 (yüklü: 9.0.301, 9.0.313, 10.0.103) · runtime Microsoft.NETCore.App / AspNetCore.App 8.0.26 · SQL Server Express `MEHMET\SQLEXPRESS` · HTTPS geliştirme sertifikası güvenilir (geçerlilik 06.03.2027).
+
+## Teknik borç
+
+| # | Borç | Etki | Planlanan çözüm |
+|---|---|---|---|
+| TD1 | **.NET 8 desteği 10.11.2026'da bitti** | Güvenlik yaması yok | Yayın öncesi TD3 |
+| TD2 | **SDK 9.0.313 desteği bitti** | Derleme aracı yaması yok | TD3 ile birlikte |
+| TD3 | **.NET 10 LTS geçişi** yayın öncesi değerlendirilecek | VS 2026 / MSBuild 18 gerektirir | Akademi teslimi sonrası karar |
+| TD4 | xUnit v2 (2.9.3) "Legacy"; önerilen `xunit.v3` | Yeni özellik yok | Ayrı karar |
+| TD5 | SQL Server Express: veri dosyası 10 GB, tampon ~1,4 GB | Ölçümler makineye bağlı; sıcak önbellekte fiziksel okuma 0 | Soğuk ölçüm protokolü + README'de belirtme |
+| TD6 | Eski `Zoe_Nur_Tech/` ve `Zoe_Nur_Analytics.sln` geçici olarak korunuyor | Karışıklık riski | Kullanıcı kararıyla kaldırılacak |
+| TD7 | Razor Türkçe karakterleri HTML varlığına çeviriyor (`&#x11F;`) | Yalnız kaynak okunurluğu | F6: `WebEncoderOptions` |
+| TD8 | Bağlantı cümlesinde `TrustServerCertificate=True` | Yalnız yerel geliştirme için kabul edilebilir | Yayın öncesi geçerli sertifika |
+| TD9 | WebUI hâlâ şablon Bootstrap/jQuery içeriyor | Ölü bağımlılık | F6'da Tailwind ile değişir |

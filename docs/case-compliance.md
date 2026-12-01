@@ -1,0 +1,131 @@
+# Case Uyum Matrisi
+
+Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje — Dapper Case, 3 sayfa).
+**Orijinal 62 madde değiştirilmez ve silinmez.** Bir madde yalnızca **çalışan kod ve kanıtla** ✅ olur.
+
+İşaretler: ✅ kanıtla karşılandı · 🟡 kısmen (kanıtlı bölüm yazılı) · 🎨 yalnız tasarımda (Stitch), uygulanmadı · ❌ yok
+
+**Beklenen çıktı:** 1 Dashboard + 2 işlevsel yönetim sayfası + en az 2 milyon sipariş + ölçülebilir SQL performans iyileştirmesi.
+
+## Bölüm A — Orijinal case maddeleri (62)
+
+### 0. Amaç ve iş senaryosu (§01 · §02)
+
+| # | Case şartı | Durum | Faz | Kanıt (beklenen) |
+|---|---|---|---|---|
+| G1 | Verimli SQL, Dapper, sunucu taraflı filtreleme ve sorgu optimizasyonu sergilenmeli | ❌ | F3–F5b, F10 | [performance.md](performance.md) A–E tabloları + README |
+| G2 | Satış eğilimi · müşteri hareketleri · bölgesel performans · ürün/kategori tek panelde | ❌ | F7, F9 | Ekranlar + öğe–sorgu eşlemesi |
+| G3 | Veri modeli ve üretim kodu AI araçlarıyla hazırlanır | ❌ | F1, F2, F10 | README "Veri üretim yöntemi" + `SeedRuns` |
+
+### 1. Veri seti (§03)
+
+| # | Case şartı | Durum | Faz | Kanıt (beklenen) |
+|---|---|---|---|---|
+| V1 | Orders ≥ 2.000.000 | ❌ | F2 | `COUNT(*)` (`07_consistency_checks.sql`) |
+| V2 | OrderDetails ~3.500.000 | ❌ | F2 | aynı |
+| V3 | Customers ~100.000 (profil + şehir) | ❌ | F2 | aynı |
+| V4 | Products 5.000 / Categories 30 | ❌ | F2 | aynı |
+| V5 | Payments ~2.000.000 / Cities 81 | ❌ | F2 | aynı |
+| V6 | Toplu üretim scripti (C#/Python/SQL) — karar: T-SQL | ❌ | F2 | `database/02_seed.sql` |
+| V7 | Statik JSON yok; raporlar canlı sorgudan | ❌ | F5–F9 | Kod taraması + canlı uç kaydı |
+| V8 | Şehir ve sezon yoğunluğu farklı | ❌ | F2 | Dağılım sorgusu |
+| V9 | Tekrar alışveriş yapan müşteriler | ❌ | F2 | Dağılım sorgusu |
+| V10 | Çeşitli sipariş durumları | ❌ | F2 | Dağılım sorgusu |
+| V11 | Değişken ürün satışları | ❌ | F2 | Dağılım sorgusu |
+| V12 | Uygun PK/FK ilişkileri | ❌ | F1 | `01_schema.sql` + diyagram |
+
+### 2. Admin dashboard (§04)
+
+| # | Case şartı | Durum | Faz | Kanıt (beklenen) |
+|---|---|---|---|---|
+| D1 | Açık zemin, beyaz kartlar | 🎨 | F6 | Ekran görüntüsü + token tablosu |
+| D2 | Pastel mavi, lavanta, mint, yumuşak turuncu | 🎨 (yalnız Dashboard sürümü `ecab9132`'de dördü var) | F6 | Token–renk eşlemesi |
+| D3 | Solda sabit sidebar | 🎨 | F6 | Ekran görüntüsü |
+| D4 | Üstte arama, bildirim, profil | 🎨 | F6 | Ekran (pasif öğeler işaretli, R10) |
+| D5 | Yapay zekâ teması / chatbot yok | 🎨 | F6 | Ekran görüntüsü |
+| D6 | KPI: toplam sipariş · ciro · müşteri · ortalama sepet | 🎨 | F7 | Ekran + SQL (R1) |
+| D7 | Aylık satış eğilimi — son 12 ay satış + sipariş sayısı | 🎨 | F7 | Chart.js çift eksen |
+| D8 | Kategori performansı — ciroya göre ilk 10 | 🎨 | F7 | Ekran + sorgu |
+| D9 | Bölgesel dağılım — ilk 10 şehir | 🎨 | F7 | Ekran + sorgu |
+| D10 | Sipariş durumları | 🎨 | F7 | Chart.js donut |
+| D11 | En çok satan ürünler — adet ve ciroya göre ilk 10 | 🎨 | F7 | Ekran + sorgu |
+| D12 | Tarih aralığı filtresi → KPI + grafikler DB'den güncellenir | ❌ | F7 | Manuel test: filtre değişince ağ isteği + farklı sonuç |
+| D13 | Chart.js veya ApexCharts — karar: Chart.js | ❌ (Stitch grafikleri SVG/CSS) | F7 | `wwwroot/lib/chart.js` + sayfa kodu |
+
+### 3. Order Explorer (§05)
+
+| # | Case şartı | Durum | Faz | Kanıt (beklenen) |
+|---|---|---|---|---|
+| O1 | Kolonlar: sipariş no, müşteri, şehir, tarih, tutar, ödeme yöntemi, durum | 🎨 | F8 | Ekran |
+| O2 | Sipariş no / müşteri araması | 🎨 | F8 | Manuel test |
+| O3 | Filtreler: tarih, şehir, durum, tutar | 🎨 (Implementation Guide'da **tutar filtresi yok**; F8'de eklenecek) | F8 | Manuel test |
+| O4 | Kolon sıralama | ❌ | F8 | Beyaz liste testi + manuel |
+| O5 | Sunucu taraflı sayfalama | 🎨 | F4, F8 | `sp_SearchOrders` (OFFSET/FETCH) |
+| O6 | Sipariş detay paneli veya modal | 🎨 | F8 | Çekmece ekranı |
+| O7 | Filtrelenmiş sonuçlar için sınırlı CSV | 🎨 | F8 | CSV limiti + kaçış testi |
+
+### 4. Sales Intelligence (§06)
+
+| # | Case şartı | Durum | Faz | Kanıt (beklenen) |
+|---|---|---|---|---|
+| S1 | En yüksek ciro sağlayan 20 müşteri | 🎨 | F9 | Ekran + SP |
+| S2 | En çok satış yapılan şehirler | 🎨 | F9 | Ekran + sorgu |
+| S3 | Kategorilerin aylık performansı | 🎨 | F9 | Chart.js çoklu çizgi |
+| S4 | En yüksek gelir sağlayan ürünler | 🎨 | F9 | Ekran + sorgu |
+| S5 | Tekrar alışveriş yapan müşteri oranı | 🎨 | F9 | `HAVING COUNT(*) > 1` |
+| S6 | Tarih aralığı karşılaştırması | 🎨 | F9 | Ekran + sorgu |
+
+### 5. Zorunlu teknik gereksinimler (§07)
+
+| # | Case şartı | Durum | Faz | Kanıt (beklenen / mevcut) |
+|---|---|---|---|---|
+| T1 | Dapper | ❌ (paket kurulu, henüz kullanılmıyor) | F5 | Repository kodu |
+| T2 | async/await | ❌ (DB erişiminde) | F5 | Repository kodu |
+| T3 | Parametrik sorgular | ❌ | F5 | S1 incelemesi |
+| T4 | JOIN | ❌ | F5–F9 | SQL dosyaları |
+| T5 | GROUP BY | ❌ | F5–F9 | SQL dosyaları |
+| T6 | HAVING | ❌ | F9 | Tekrar alışveriş sorgusu |
+| T7 | En az 3 anlamlı stored procedure | ❌ | F4 | `05_procedures.sql` |
+| T8 | En az 3 sorgu ihtiyacına uygun indeks | ❌ | F4 | `04_indexes.sql` + eşleşme tablosu |
+| T9 | SQL tarafında OFFSET/FETCH veya keyset | ❌ | F4, F8 | `sp_SearchOrders` |
+| T10 | Execution plan + sorgu süresi ölçümü | ❌ | F3, F4 | `.sqlplan` + tablolar |
+| T11 | Katmanlı yapı ve servis ayrımı | 🟡 **Katman yapısı kanıtlı** (6 proje, referanslar, `LayerDependencyTests`); iş servisleri F5'te | F0, F5 | [architecture.md](architecture.md) |
+| T12 | 2M satır C#'a çekilip GroupBy ile raporlanmaz | ❌ (veri erişimi yok) | F5–F9 | Her faz kod taraması |
+
+### 6. Performans çalışması ve teslim (§08)
+
+| # | Case şartı | Durum | Faz | Kanıt (beklenen) |
+|---|---|---|---|---|
+| P1 | ≥3 kritik sorgu öncesi/sonrası; koşullar ve indeksler açıklanmış | ❌ | F3, F4 | Q1–Q4 tabloları |
+| P2 | README: kurulum adımları | 🟡 Uygulama kurulumu yazılı; veritabanı kurulumu F1–F2 | F10 | README |
+| P3 | README: tablo ilişkileri | ❌ | F1, F10 | README |
+| P4 | README: veri üretim yöntemi | ❌ | F2, F10 | README |
+| P5 | README: performans bulguları | ❌ | F4, F10 | README |
+| P6 | GitHub: çalışır uygulama kodu | ❌ (henüz commit yok) | F10 | Repo |
+| P7 | GitHub: veri üretim scripti | ❌ | F10 | Repo |
+| P8 | GitHub: SQL nesneleri | ❌ | F10 | Repo |
+| P9 | GitHub: dashboard ekran görüntüleri | ❌ | F10 | Repo |
+
+**Özet (01.12.2026, F0.4):** 62 madde · ✅ 0 · 🟡 2 (T11, P2) · 🎨 23 · ❌ 37
+
+## Bölüm B — Genişletilmiş gereksinimler (case dışı)
+
+| # | Gereksinim | Durum | Faz | Kanıt |
+|---|---|---|---|---|
+| X-API1 | API iş kuralı içermez | ✅ (mevcut tek uç: ping) | F0.3 → F5b | `SystemController` |
+| X-API2 | WebUI yalnız Typed HttpClient ile API'ye erişir; CORS yok | ✅ | F0.3 | `LayerDependencyTests` + manuel WebUI→API testi |
+| X-API3 | ProblemDetails + Swagger yalnız Development | ✅ | F0.3 | Prod Swagger 404, Dev 200 |
+| X-SEC | [security.md](security.md) S1–S12 | 🟡 S4, S11 ✅; S6–S10 kısmen | F0–F10 | security.md |
+| X-PERF1 | A–E aşamalı ölçüm | ❌ | F3–F5b | performance.md |
+| X-PERF2 | Uygulama seviyesi yanıt süresi (medyan, p95) | ❌ | F5b | Ölçüm çıktısı |
+| X-PERF3 | Kapasite tahmini ile gerçek boyut karşılaştırması | ❌ | F2, F4 | `sp_spaceused` |
+| X-DATA1 | Tekrar üretilebilir seed (tohum + anchor) | ❌ | F2 | Aynı tohumla iki üretimin eşitliği |
+| X-DATA2 | D4 alanları + tutarlılık (hesaplanan `TotalAmount`) | ❌ | F1, F2 | `07_consistency_checks.sql` |
+| X-DATA3 | Sentetik kişisel veri kuralı | ❌ | F2 | Seed incelemesi |
+| X-KPI1 | Ciro tanımı (R1) tüm ekranlarda tutarlı | ❌ | F7–F9 | KPI = Σ kategori = Σ il testi |
+| X-KPI2 | Başarılı Tamamlanma Oranı (R11) | ❌ | F8 | Birim + SQL testi |
+| X-DES1 | Tek token seti; Sales Intelligence yeniden boyanır | ❌ | F6, F9 | Ekran görüntüsü |
+| X-DES2 | Mobil: < 1024 px'te çekmece sidebar | ❌ | F6 | 375 / 768 / 1440 px görüntüleri |
+| X-DES3 | Her UI öğesi çalışıyor ya da açıkça pasif | ❌ | F6–F9 | Pasif öğe listesi |
+| X-GOV1 | 9 proje dokümanı mevcut ve kodla uyumlu | ✅ | F0.4 | Bu dosyalar |
+| X-GOV2 | Nullable uyarısı = hata | ✅ | F0.2 | `Directory.Build.props` + build 0/0 |

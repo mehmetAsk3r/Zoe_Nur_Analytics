@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- IServiceCollection için paylaşılan çatı (NuGet paketi değil) -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ZoeNurAnalytics.DataAccess\ZoeNurAnalytics.DataAccess.csproj" />
+    <ProjectReference Include="..\ZoeNurAnalytics.Entity\ZoeNurAnalytics.Entity.csproj" />
+  </ItemGroup>
+
+</Project>

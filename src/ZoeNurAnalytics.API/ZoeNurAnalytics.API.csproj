@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <UserSecretsId>2891a5b2-8dd0-45ca-976f-907b4e1786a7</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ZoeNurAnalytics.Business\ZoeNurAnalytics.Business.csproj" />
+    <ProjectReference Include="..\ZoeNurAnalytics.Entity\ZoeNurAnalytics.Entity.csproj" />
+  </ItemGroup>
+
+</Project>

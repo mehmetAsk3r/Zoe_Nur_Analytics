@@ -1,0 +1,21 @@
+﻿@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Sistem Durumu";
+    var status = Model.ApiStatus;
+    var alertClass = status.IsConnected ? "alert-success" : "alert-warning";
+}
+
+<h1 class="h3 mb-3">SalesPulse — Sistem Durumu</h1>
+
+<div class="alert @alertClass" role="status" data-api-status="@status.Status">
+    <strong>API:</strong>
+    <span>@(status.IsConnected ? "Bağlı" : "Bağlı değil")</span>
+    <span class="ms-2">@status.Message</span>
+    <small class="d-block mt-1 text-muted">Yanıt süresi: @status.ElapsedMilliseconds ms</small>
+    @if (status.Response is not null)
+    {
+        <small class="d-block text-muted">Servis: @status.Response.Service · Sunucu saati (UTC): @status.Response.ServerTimeUtc.ToString("u")</small>
+    }
+</div>
+
+<p class="text-muted small">Bu kontrol yalnızca API sürecinin ayakta olduğunu gösterir; veritabanı durumunu göstermez.</p>
