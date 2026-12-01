@@ -13,12 +13,13 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 
 ## Mevcut durum
 
-> ⚠️ Proje **altyapı (F0)** aşamasındadır.
+> ⚠️ Altyapı (F0) ve veritabanı şeması (F1) tamamlandı. **Veritabanı boştur**; veri üretimi F2'dedir.
 
 | Hazır | Henüz yok |
 |---|---|
-| 6 projeli solution, katman referansları | Veritabanı ve şema (F1) |
-| Ortak derleme standartları, sabit paket sürümleri | 2M+ sipariş verisi (F2) |
+| 6 projeli solution, katman referansları | 2M+ sipariş verisi (F2) |
+| Veritabanı şeması: 8 tablo, kısıtlar, 57 kısıt testi | Tablolar arası tutarlılık kontrolleri (F2) |
+| Ortak derleme standartları, sabit paket sürümleri | Performans indeksleri ve stored procedure'ler (F4) |
 | Bağlantı fabrikası ve DI altyapısı | Performans ölçümleri (F3–F4) |
 | API `GET /api/system/ping`, Swagger (Development) | Dashboard, Order Explorer, Sales Intelligence (F7–F9) |
 | WebUI → API Typed HttpClient bağlantısı | Tailwind / Stitch tasarımının uygulanması (F6) |
@@ -39,14 +40,39 @@ Entity ← DataAccess ← Business ← API        WebUI → Entity (+ Typed Http
 
 WebUI veriye yalnızca API üzerinden ulaşır. Ayrıntı: [docs/architecture.md](docs/architecture.md)
 
+## Tablo ilişkileri
+
+```
+Categories 1─* Products 1─* OrderDetails *─1 Orders 1─1 Payments
+Cities 1─* Customers 1─* Orders          Cities 1─* Orders (ShipCityId)
+```
+
+- **Orders** sipariş anındaki teslimat adresini ve ilini saklar; müşterinin güncel adresi **Customers**'tadır.
+- **OrderDetails** bileşik anahtarlıdır (`OrderId`, `LineNumber`); `LineTotal` ve `Orders.TotalAmount` hesaplanan kolonlardır.
+- **Payments** sipariş başına tektir; durumu (Beklemede/Tahsil Edildi/İade Edildi/İptal) sipariş durumundan bağımsızdır.
+- **SeedRuns** veri üretiminin kaydıdır.
+
+ER diyagramı, kolonlar, kısıtlar ve finansal tanımlar: [docs/database-schema.md](docs/database-schema.md)
+
 ## Yerel kurulum
 
 ### Gereksinimler
 
 - .NET SDK **9.0.313** (`global.json` ile sabit) ve .NET **8** runtime
 - Visual Studio 2022 17.14+ (isteğe bağlı)
-- SQL Server Express (F1'den itibaren gerekli)
+- SQL Server 2022 Express ve `sqlcmd`
 - Güvenilir HTTPS geliştirme sertifikası: `dotnet dev-certs https --trust`
+
+### Veritabanı
+
+```powershell
+# Şema (güvenli, tekrar çalıştırılabilir; yalnız ZoeNurAnalyticsDb'ye dokunur)
+sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -i database\01_schema.sql
+# Kısıt testleri (yalnız boş tablolarda; transaction + ROLLBACK, kalıcı veri bırakmaz)
+sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\tests\01_schema_integrity_tests.sql
+```
+
+Sunucu adını kendi ortamınıza göre değiştirin. Veri üretimi F2'de eklenecek.
 
 ### Bağlantı cümlesi (User Secrets)
 
@@ -56,7 +82,7 @@ Gizli bilgi repoda tutulmaz. API projesinde tanımlayın:
 dotnet user-secrets set "ConnectionStrings:ZoeNurAnalyticsDb" "<bağlantı cümlesi>" --project src/ZoeNurAnalytics.API
 ```
 
-> Veritabanı henüz oluşturulmamıştır (F1). F0'da API bağlantı açmaz; bu anahtar yalnızca açılış doğrulaması içindir.
+> Veritabanı şeması F1'de oluşturuldu ancak boştur. API henüz veritabanına bağlantı açmaz (repository'ler F5'te); bu anahtar şimdilik yalnızca açılış doğrulaması içindir.
 
 ### Build ve test
 
@@ -90,4 +116,4 @@ Ayrıntı ve durum: [docs/roadmap.md](docs/roadmap.md)
 
 ## Bu README'de sonradan doldurulacak bölümler
 
-Case §08 gereği: tablo ilişkileri (F1) · veri üretim yöntemi (F2) · performans bulguları (F4) · ekran görüntüleri (F10).
+Case §08 gereği: veri üretim yöntemi (F2) · performans bulguları (F4) · ekran görüntüleri (F10). (Tablo ilişkileri F1'de eklendi.)

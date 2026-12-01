@@ -38,7 +38,9 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 ├─ AGENTS.md · README.md · global.json · Directory.Build.props · .gitignore · .gitattributes
 ├─ ZoeNurAnalytics.sln
 ├─ docs/                                bu dokümanlar
-├─ database/                            → F1: NN_<amac>.sql
+├─ database/
+│  ├─ 01_schema.sql                     F1 ✅ (şema: database-schema.md)
+│  └─ tests/01_schema_integrity_tests.sql
 ├─ src/
 │  ├─ ZoeNurAnalytics.Entity/
 │  │  └─ Diagnostics/SystemPingResponse.cs

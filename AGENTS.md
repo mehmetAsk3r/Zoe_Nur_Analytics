@@ -77,7 +77,9 @@ dotnet run --project src/ZoeNurAnalytics.WebUI --launch-profile https
 | API | `https://localhost:7110` | `http://localhost:5110` | Swagger: `/swagger` (yalnız Development) |
 | WebUI | `https://localhost:7120` | `http://localhost:5120` | `Api:BaseUrl` → API |
 
-Bağlantı cümlesi: `ConnectionStrings:ZoeNurAnalyticsDb` (API User Secrets). Veritabanı F1'de oluşturulur.
+Bağlantı cümlesi: `ConnectionStrings:ZoeNurAnalyticsDb` (API User Secrets).
+
+Veritabanı: `ZoeNurAnalyticsDb` @ `MEHMET\SQLEXPRESS` — şema ve SQL komutları [docs/database-schema.md](docs/database-schema.md). `sqlcmd` her zaman `-I -C -b -f 65001` ile çalışır. **Yalnız bu veritabanına** dokunulur; başka veritabanında değişiklik yapılmaz.
 
 ## 9. Faz modeli ve onay
 
@@ -98,6 +100,7 @@ Bağlantı cümlesi: `ConnectionStrings:ZoeNurAnalyticsDb` (API User Secrets). V
 |---|---|
 | [README.md](README.md) | Kurulum/çalıştırma değişince, F2/F4/F10 |
 | [docs/architecture.md](docs/architecture.md) | Yapı değişince |
+| [docs/database-schema.md](docs/database-schema.md) | Şema veya finansal tanım değişince |
 | [docs/decisions.md](docs/decisions.md) | Her karar anında |
 | [docs/roadmap.md](docs/roadmap.md) | Her faz açılış ve kapanışında |
 | [docs/performance.md](docs/performance.md) | F3, F4, F5b |

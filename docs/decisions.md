@@ -25,8 +25,8 @@ R1–R11, Faz 2 raporundaki önerilerdir ve F0.4 talimatında "onaylanan kararla
 | R1 | **Ciro = Σ `LineTotal`**; İptal ve İade siparişler hariç; indirim ve kargo ciroya dahil değil, ayrıca gösterilir. Toplam Sipariş = tüm durumlar. Ortalama Sepet = Ciro ÷ ciroya giren sipariş sayısı. Order Explorer "Tutar" = `TotalAmount` | F5–F9 | 🔵 F5'te teyit |
 | R2 | Nihai ekranlar: Dashboard **`ecab9132aa5946babfc2cf72623b9867`**, Sales Intelligence **`b65c7c423ab24a16ad7a98e14561406f`**; tek token seti Dashboard sürümünden | F6 | 🔵 F6'da teyit |
 | R3 | "Stokta / Kritik Stok" kolonu kaldırılır, yerine "Ciro Payı %" gelir (stok modeli yok) | F7 | 🔵 |
-| R4 | Segment yalnız **Bireysel / Kurumsal** saklanır; "VIP" saklanmaz, gerekirse sıralamadan türetilir | F1 | 🔵 F1'de teyit |
-| R5 | Adres `Customers` tablosunda tutulur (sipariş başına değil); `CreatedAt` ayrı kolon olmaz, `OrderDate` kullanılır | F1 | 🔵 F1'de teyit |
+| R4 | Segment yalnız **Bireysel / Kurumsal** saklanır; "VIP" saklanmaz, gerekirse sıralamadan türetilir | F1 | ✅ Kullanıcı (F1) → D18 |
+| R5 | Adres `Customers` tablosunda tutulur (sipariş başına değil); `CreatedAt` ayrı kolon olmaz, `OrderDate` kullanılır | F1 | ⛔ Kısmen değişti → D19, D20 (sipariş anındaki adres de tutulur), D21 |
 | R6 | Kök klasör adı (`Zoe_Nur_Analytics`) **şimdilik değiştirilmez** | — | ✅ Kullanıcı (F0.2) |
 | R7 | `git add/commit/push` **yalnız kullanıcı** tarafından yapılır | Tüm fazlar | ✅ Kullanıcı (F0.2) |
 | R8 | Veri aralığı 36 ay, anchor tarih = üretim günü, tohum `20261201` | F2 | 🔵 F2'de teyit |
@@ -47,6 +47,26 @@ R1–R11, Faz 2 raporundaki önerilerdir ve F0.4 talimatında "onaylanan kararla
 | D15 | Eski `Zoe_Nur_Tech/` ve `Zoe_Nur_Analytics.sln` silinmez; `.git/info/exclude` ile **yerel** olarak git dışı | Koruma + ilk commit'e girmemesi | ✅ F0.3 |
 | D16 | `ISqlConnectionFactory` singleton; her çağrıda yeni `SqlConnection`. Bağlantı cümlesi yoksa açılışta hata (fail-fast) | Havuzlama ADO.NET'te; açık bağlantı saklanmaz | ✅ F0.2 |
 | D17 | Ping uç noktası veritabanına bağlanmaz ve DB durumu iddia etmez | Yanıltıcı sağlık bilgisi vermemek | ✅ F0.3 |
+
+## F1 — Veri modeli kararları (01.12.2026)
+
+Şema ayrıntısı: [database-schema.md](database-schema.md).
+
+| # | Karar | Gerekçe | Durum |
+|---|---|---|---|
+| D18 | `Customers.Segment`: 1 Bireysel · 2 Kurumsal | Kullanıcı kararı (R4) | ✅ |
+| D19 | `Customers` müşterinin **güncel** adresini tutar (`CityId`, `AddressLine`) | Müşteri profili | ✅ |
+| D20 | `Orders` **sipariş anındaki** teslimat adresini (`ShipAddressLine`) ve ilini (`ShipCityId`) tutar; müşteri adresi değişse de geçmiş siparişler etkilenmez | Tarihsel doğruluk. Bedeli: Orders satırı ~95 B'tan ~215 B'a çıkar ([performance.md](performance.md) §5) | ✅ |
+| D21 | `CreatedAt` yok; sipariş anı `OrderDate` | Tekrarı önlemek | ✅ |
+| D22 | Telefon tutulmaz | Gereksiz kişisel veri | ✅ |
+| D23 | Stok yönetimi MVP dışı (R3 ile uyumlu) | Case istemiyor | ✅ |
+| D24 | Veri tablolarında IDENTITY yok; kimlikler seed'de deterministik üretilir. Yalnız `SeedRuns` IDENTITY | Tekrar üretilebilirlik (D7) | ✅ |
+| D25 | Tarihler `datetime2(0)`, Türkiye yerel saati (UTC+3) | Günlük/aylık raporlar yerel güne göre | ✅ |
+| D26 | **Ciro** ile **Net Tahsilat** ayrı kavramlardır. Ödeme durumu (`Payments.Status`: Beklemede/Tahsil Edildi/İade Edildi/İptal) sipariş durumundan bağımsız tutulur; iptal ve iade edilen siparişler başarılı tahsilat sayılmaz. Beklemede yalnız Kapıda Ödeme için | Kullanıcı kararı; finansal doğruluk | ✅ |
+| D27 | İade **tam** iadedir (kısmi iade yok) | MVP sadeliği | ✅ |
+| D28 | Tablolar arası kurallar (Σ kalem = ara toplam, ödeme = toplam, durum eşleşmesi) trigger ile değil, her üretimden sonra `07_consistency_checks.sql` ile doğrulanır | Trigger toplu üretimi yavaşlatır; veri salt okunur | ✅ (script F2) |
+| D29 | Harmanlama `Turkish_100_CI_AS` | Türkçe arama/sıralama ("istanbul" = "İstanbul"). Not: `tempdb` Latin1 olduğundan F2'de geçici tablolarda `COLLATE DATABASE_DEFAULT` kullanılır | ✅ |
+| D30 | Recovery modeli `SIMPLE` | Veri yeniden üretilebilir; log büyümesi sınırlanır | ✅ |
 
 ## 15.10.2026 hazırlık kararlarının durumu (K1–K10)
 
@@ -93,3 +113,4 @@ Windows 11 Home · Visual Studio 2022 Community, MSBuild 17.14.40 · .NET SDK 9.
 | TD7 | Razor Türkçe karakterleri HTML varlığına çeviriyor (`&#x11F;`) | Yalnız kaynak okunurluğu | F6: `WebEncoderOptions` |
 | TD8 | Bağlantı cümlesinde `TrustServerCertificate=True` | Yalnız yerel geliştirme için kabul edilebilir | Yayın öncesi geçerli sertifika |
 | TD9 | WebUI hâlâ şablon Bootstrap/jQuery içeriyor | Ölü bağımlılık | F6'da Tailwind ile değişir |
+| TD10 | SQL Server 2022 Express **RTM** (16.0.1000.6), kümülatif güncelleme (CU) uygulanmamış | Bilinen hata ve güvenlik düzeltmeleri yok | Kullanıcı kararıyla CU kurulumu (yerel ortam) |

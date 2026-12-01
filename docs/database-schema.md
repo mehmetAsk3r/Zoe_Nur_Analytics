@@ -1,0 +1,258 @@
+# Veritabanı Şeması
+
+Kaynak script: [database/01_schema.sql](../database/01_schema.sql) · Testler: [database/tests/01_schema_integrity_tests.sql](../database/tests/01_schema_integrity_tests.sql)
+Kararlar: [decisions.md](decisions.md) D18–D30 · Performans indeksleri bu fazda **yok** ([performance.md](performance.md), F4).
+
+## 1. Genel
+
+| Özellik | Değer |
+|---|---|
+| Veritabanı | `ZoeNurAnalyticsDb` · SQL Server 2022 Express |
+| Harmanlama | `Turkish_100_CI_AS` (Türkçe büyük/küçük harf eşleşmesi: "istanbul" = "İstanbul") |
+| Recovery | `SIMPLE` (veri sentetik ve yeniden üretilebilir) |
+| Şema | `dbo`, 8 tablo, 58 kolon, 58 kısıt |
+| Anahtarlar | Veri tablolarında IDENTITY yok: kimlikler seed'de deterministik üretilir (D24). Yalnız `SeedRuns` IDENTITY |
+| Tarih/saat | `datetime2(0)`, **Türkiye yerel saati** (UTC+3, 2016'dan beri yaz saati yok) (D25) |
+| Para | `decimal(18,2)`, TRY |
+| Silme | Tüm FK'ler `NO ACTION`: üst kayıt, alt kayıt varken silinemez |
+
+## 2. ER diyagramı
+
+```mermaid
+erDiagram
+    Cities     ||--o{ Customers    : "CityId (güncel adres)"
+    Cities     ||--o{ Orders       : "ShipCityId (sipariş anı)"
+    Categories ||--o{ Products     : "CategoryId"
+    Customers  ||--o{ Orders       : "CustomerId"
+    Orders     ||--|{ OrderDetails : "OrderId"
+    Products   ||--o{ OrderDetails : "ProductId"
+    Orders     ||--o| Payments     : "OrderId (tek ödeme)"
+
+    Cities {
+        tinyint CityId PK "plaka 1-81"
+        nvarchar Name UK
+        nvarchar Region
+    }
+    Categories {
+        smallint CategoryId PK
+        char Code UK "SKU öneki"
+        nvarchar Name UK
+    }
+    Products {
+        int ProductId PK
+        varchar Sku UK
+        nvarchar Name
+        smallint CategoryId FK
+        decimal ListPrice
+    }
+    Customers {
+        int CustomerId PK
+        varchar CustomerNo UK
+        nvarchar Name
+        varchar Email UK "sentetik alan adı"
+        tinyint Segment "1 Bireysel, 2 Kurumsal"
+        tinyint CityId FK
+        nvarchar AddressLine "güncel adres"
+    }
+    Orders {
+        int OrderId PK
+        varchar OrderNo UK "ZN-YYYY-NNNNNNN"
+        int CustomerId FK
+        datetime2 OrderDate
+        tinyint Status
+        tinyint ShipCityId FK
+        nvarchar ShipAddressLine "sipariş anı"
+        decimal Subtotal
+        decimal DiscountAmount
+        decimal ShippingFee
+        decimal TotalAmount "hesaplanan"
+        datetime2 ShippedAt
+        datetime2 DeliveredAt
+    }
+    OrderDetails {
+        int OrderId PK,FK
+        tinyint LineNumber PK
+        int ProductId FK
+        smallint Quantity
+        decimal UnitPrice
+        decimal LineTotal "hesaplanan"
+    }
+    Payments {
+        int PaymentId PK
+        int OrderId FK,UK
+        tinyint Method
+        tinyint Status
+        decimal Amount
+        datetime2 PaidAt
+        datetime2 RefundedAt
+    }
+    SeedRuns {
+        int SeedRunId PK "IDENTITY"
+        int SeedValue
+        date AnchorDate
+        tinyint MonthsCovered
+        varchar Status
+    }
+```
+
+`SeedRuns` diğer tablolarla ilişkili değildir; veri üretiminin kaydıdır.
+
+## 3. Tablolar
+
+### Cities — iller (81)
+| Kolon | Tip | Null | Kural |
+|---|---|---|---|
+| `CityId` | tinyint | — | PK · 1–81 · **plaka kodu** (ekranda `FORMAT(CityId,'00')`) |
+| `Name` | nvarchar(50) | — | UNIQUE |
+| `Region` | nvarchar(20) | — | 7 coğrafi bölgeden biri |
+
+### Categories — kategoriler (30)
+| Kolon | Tip | Null | Kural |
+|---|---|---|---|
+| `CategoryId` | smallint | — | PK · > 0 |
+| `Code` | char(3) | — | UNIQUE · 3 büyük harf (SKU öneki) |
+| `Name` | nvarchar(60) | — | UNIQUE |
+
+### Products — ürünler (5.000) · stok yönetimi yok (D23)
+| Kolon | Tip | Null | Kural |
+|---|---|---|---|
+| `ProductId` | int | — | PK · > 0 |
+| `Sku` | varchar(12) | — | UNIQUE · `SKU-AAA-9999` |
+| `Name` | nvarchar(150) | — | |
+| `CategoryId` | smallint | — | FK → Categories |
+| `ListPrice` | decimal(18,2) | — | > 0 · güncel liste fiyatı |
+
+### Customers — müşteriler (100.000)
+| Kolon | Tip | Null | Kural |
+|---|---|---|---|
+| `CustomerId` | int | — | PK · > 0 |
+| `CustomerNo` | varchar(11) | — | UNIQUE · `CUST-NNNNNN` |
+| `Name` | nvarchar(150) | — | Kişi veya kurum adı (sentetik) |
+| `Email` | varchar(254) | — | UNIQUE · yalnız `@example.com`, `@example.org`, `.test` |
+| `Segment` | tinyint | — | 1 Bireysel · 2 Kurumsal |
+| `CityId` | tinyint | — | FK → Cities · **güncel** adresin ili |
+| `AddressLine` | nvarchar(200) | — | **Güncel** adres |
+
+Telefon tutulmaz (D22).
+
+### Orders — siparişler (≥ 2.000.000)
+| Kolon | Tip | Null | Kural |
+|---|---|---|---|
+| `OrderId` | int | — | PK (clustered) · > 0 |
+| `OrderNo` | varchar(15) | — | UNIQUE · `ZN-YYYY-NNNNNNN` · YYYY = `YEAR(OrderDate)` |
+| `CustomerId` | int | — | FK → Customers |
+| `OrderDate` | datetime2(0) | — | ≥ 2020-01-01 · CreatedAt yerine (D21) |
+| `Status` | tinyint | — | 1 Hazırlanıyor · 2 Kargoda · 3 Teslim Edildi · 4 İptal · 5 İade |
+| `ShipCityId` | tinyint | — | FK → Cities · **sipariş anındaki** teslimat ili |
+| `ShipAddressLine` | nvarchar(200) | — | **Sipariş anındaki** teslimat adresi (D20) |
+| `Subtotal` | decimal(18,2) | — | > 0 · = Σ `LineTotal` |
+| `DiscountAmount` | decimal(18,2) | — | ≥ 0 · ≤ `Subtotal` |
+| `ShippingFee` | decimal(18,2) | — | ≥ 0 |
+| `TotalAmount` | decimal(18,2) | hesaplanan | `Subtotal − DiscountAmount + ShippingFee` · PERSISTED |
+| `ShippedAt` | datetime2(0) | ✓ | durum kuralına bağlı · ≥ `OrderDate` |
+| `DeliveredAt` | datetime2(0) | ✓ | durum kuralına bağlı · ≥ `ShippedAt` |
+
+**Durum–tarih kuralı** (`CK_Orders_StatusDates`):
+
+| Status | ShippedAt | DeliveredAt |
+|---|---|---|
+| 1 Hazırlanıyor | NULL | NULL |
+| 2 Kargoda | dolu | NULL |
+| 3 Teslim Edildi | dolu | dolu |
+| 4 İptal | NULL (iptal kargodan önce) | NULL |
+| 5 İade | dolu | dolu |
+
+### OrderDetails — sipariş kalemleri (~3.500.000)
+| Kolon | Tip | Null | Kural |
+|---|---|---|---|
+| `OrderId` | int | — | **PK (1)** · FK → Orders |
+| `LineNumber` | tinyint | — | **PK (2)** · ≥ 1 |
+| `ProductId` | int | — | FK → Products |
+| `Quantity` | smallint | — | 1–999 |
+| `UnitPrice` | decimal(18,2) | — | > 0 · **satış anındaki** fiyat |
+| `LineTotal` | decimal(18,2) | hesaplanan | `Quantity × UnitPrice` · PERSISTED |
+
+**Bileşik anahtar `(OrderId, LineNumber)`** clustered'dır. Bir siparişin kalemleri diskte bir arada durur; sipariş detay çekmecesi ve `Orders` JOIN'i tek aralık okumasıyla çalışır. Ayrıca yapay bir kimlik kolonu gerekmez. Bunun karşılığında `ProductId`'ye göre yapılan raporlar için F4'te nonclustered indeks gerekecektir.
+
+### Payments — ödemeler (sipariş başına tek)
+| Kolon | Tip | Null | Kural |
+|---|---|---|---|
+| `PaymentId` | int | — | PK · > 0 |
+| `OrderId` | int | — | FK → Orders · **UNIQUE** |
+| `Method` | tinyint | — | 1 Kredi Kartı · 2 Banka Kartı · 3 Havale/EFT · 4 Kapıda Ödeme · 5 Dijital Cüzdan |
+| `Status` | tinyint | — | 1 Beklemede · 2 Tahsil Edildi · 3 İade Edildi · 4 İptal |
+| `Amount` | decimal(18,2) | — | ≥ 0 · = `Orders.TotalAmount` |
+| `PaidAt` | datetime2(0) | ✓ | |
+| `RefundedAt` | datetime2(0) | ✓ | ≥ `PaidAt` |
+
+**Ödeme durumu kuralları:**
+
+| Status | PaidAt | RefundedAt | Ek kural |
+|---|---|---|---|
+| 1 Beklemede | NULL | NULL | yalnız **Kapıda Ödeme** |
+| 2 Tahsil Edildi | dolu | NULL | |
+| 3 İade Edildi | dolu | dolu (≥ PaidAt) | tam iade (kısmi iade yok, D27) |
+| 4 İptal | NULL | NULL | hiç tahsil edilmedi |
+
+### SeedRuns — veri üretim kaydı
+`SeedRunId` (IDENTITY) · `SeedValue` · `AnchorDate` · `MonthsCovered` (1–120) · `ScriptVersion` · `Status` (`Running`/`Completed`/`Failed`, varsayılan `Running`) · `StartedAt` (varsayılan `SYSUTCDATETIME()`) · `CompletedAt` (Running ise NULL, değilse dolu ve ≥ StartedAt) · tablo başına satır sayıları · `Notes`.
+
+## 4. Finansal hesaplamalar
+
+| Kavram | Tanım | Nerede |
+|---|---|---|
+| `LineTotal` | `Quantity × UnitPrice` | hesaplanan kolon |
+| `Subtotal` | Σ `LineTotal` | saklanan kolon + tutarlılık kontrolü |
+| `TotalAmount` | `Subtotal − DiscountAmount + ShippingFee` | hesaplanan kolon |
+| `Payments.Amount` | = `TotalAmount` | saklanan kolon + tutarlılık kontrolü |
+| **Ciro** | Σ `LineTotal`, `Orders.Status NOT IN (4, 5)` · indirim ve kargo hariç | sorgu (R1) |
+| **Net Tahsilat** | Σ `Payments.Amount`, `Payments.Status = 2` | sorgu (D26) |
+| Bekleyen tahsilat | Σ `Amount`, `Status = 1` | sorgu |
+| İade edilen tutar | Σ `Amount`, `Status = 3` | sorgu |
+
+İptal ve iade edilen siparişler **ciroya da net tahsilata da girmez**: siparişin durumu (4/5) ciroyu dışlar, ödemenin durumu (İptal/İade) tahsilatı dışlar.
+
+**Sipariş durumu ile ödeme durumunun beklenen eşleşmesi** (tablolar arası, 07'de doğrulanır):
+
+| Sipariş | İzin verilen ödeme durumu |
+|---|---|
+| 1 Hazırlanıyor · 2 Kargoda | Tahsil Edildi (online) · Beklemede (yalnız Kapıda Ödeme) |
+| 3 Teslim Edildi | Tahsil Edildi |
+| 4 İptal | İptal (tahsil edilmemiş) · İade Edildi (tahsil edilip geri ödenmiş) |
+| 5 İade | İade Edildi |
+
+## 5. Veri bütünlüğü ve doğrulama yöntemi
+
+| Katman | Yöntem | Kapsam |
+|---|---|---|
+| Tek satır | **CHECK** kısıtları | Aralıklar, biçimler, negatif tutar, indirim ≤ ara toplam, durum–tarih ve ödeme durumu kuralları |
+| Tek satır | **Hesaplanan PERSISTED** kolonlar | `LineTotal`, `TotalAmount` hiç tutarsız olamaz |
+| Tablolar arası anahtar | **FK** (NO ACTION) + **UNIQUE** | İlişki bütünlüğü, sipariş başına tek ödeme |
+| Tablolar arası toplam/durum | **`database/07_consistency_checks.sql`** (F2) | Aşağıdaki listede |
+| Şema | `01_schema.sql` doğrulama bölümü | Kolon/tip/null/hesaplanan/kısıt adı birebir; güvenilmeyen kısıt yok; beklenmeyen indeks yok |
+| Kısıtlar | `database/tests/01_schema_integrity_tests.sql` | 57 test, transaction + ROLLBACK |
+
+**Neden tablolar arası kurallar için trigger yok?** Trigger veya CHECK içinde fonksiyon kullanmak, 2M+ satırlık toplu üretimi satır satır yavaşlatır ve veri salt okunur olduğu için kazanç sağlamaz. Bu kurallar her veri üretiminden sonra set tabanlı sorgularla bir kez doğrulanır (D28).
+
+**07_consistency_checks.sql'in doğrulayacağı kurallar (F2), her biri "ihlal sayısı = 0" olarak:**
+1. `Orders.Subtotal = Σ OrderDetails.LineTotal`
+2. Her siparişin en az bir kalemi var.
+3. Her siparişin tam bir ödemesi var ve `Payments.Amount = Orders.TotalAmount`.
+4. Sipariş durumu ile ödeme durumu eşleşmesi (yukarıdaki tablo).
+5. `PaidAt ≥ OrderDate`; Kapıda Ödeme tahsil edildiyse `PaidAt = DeliveredAt`.
+6. SKU öneki = kategori kodu.
+7. Hacimler (D7) ve `SeedRuns` satır sayıları = gerçek sayılar.
+
+## 6. İndeksler (bu faz)
+
+Yalnız kısıtların oluşturduğu indeksler: 8 clustered PK + 8 UNIQUE (`Cities.Name`, `Categories.Code`, `Categories.Name`, `Products.Sku`, `Customers.CustomerNo`, `Customers.Email`, `Orders.OrderNo`, `Payments.OrderId`).
+FK kolonlarında indeks **yoktur** (SQL Server otomatik açmaz). Performans ölçümünün A aşaması bu durumdur; ek indeksler F4'te karşılaştırmalı olarak eklenir.
+
+## 7. Çalıştırma
+
+```powershell
+sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -i database\01_schema.sql
+sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\tests\01_schema_integrity_tests.sql
+```
+
+`-f 65001` zorunludur (Türkçe karakterler). Şema script'i tekrar çalıştırılabilir; şema aynıysa hiçbir şey değiştirmez. Testler yalnız **boş** tablolarda çalışır (F2'den sonra yeniden çalıştırmak için ayrı bir test veritabanı gerekir).

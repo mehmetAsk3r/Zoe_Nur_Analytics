@@ -40,17 +40,19 @@ Execution Time · CPU Time (`STATISTICS TIME`) · Logical/Physical Reads (`STATI
 
 | Bileşen | Tahmin |
 |---|---|
-| Orders (~95 B/satır) | ~200 MB |
+| Orders (~215 B/satır; D20 sipariş anı adresi dahil) | ~430 MB |
 | OrderDetails (~40 B/satır) | ~140 MB |
-| Payments (~35 B/satır) | ~70 MB |
+| Payments (~40 B/satır) | ~80 MB |
 | Customers (~240 B/satır) | ~25 MB |
-| Veri toplamı | **~440 MB** |
-| Nonclustered indeksler | ~250–300 MB |
-| Columnstore | ~30–60 MB |
-| Veri dosyası | **~0,8 GB** (Express 10 GB sınırının ~%8'i) |
-| Log (üretim sırasında) | Geçici 1–3 GB; SIMPLE recovery + batch |
+| Veri toplamı | **~675 MB** |
+| PK/UNIQUE dışı nonclustered indeksler (F4) | ~250–300 MB |
+| Columnstore (F4, E) | ~30–60 MB |
+| Veri dosyası | **~1,0–1,1 GB** (Express 10 GB sınırının ~%11'i) |
+| Log (üretim sırasında) | Geçici 1–3 GB; SIMPLE recovery (D30) + batch |
 
-Sıcak çalışma kümesi (~500 MB) Express tamponuna (~1,4 GB) sığar → sıcak ölçümde fiziksel okuma 0 beklenir; bu yüzden soğuk ölçüm ayrıca yapılır (TD5).
+Sıcak çalışma kümesi (~750 MB) Express tamponuna (~1,4 GB) hâlâ sığar → sıcak ölçümde fiziksel okuma 0 beklenir; bu yüzden soğuk ölçüm ayrıca yapılır (TD5). Adres kolonu satırı genişlettiği için Orders taramaları D20 öncesi tahmine göre ~2 kat sayfa okur; F4'te kapsayan (covering) indeksler bu etkiyi azaltır.
+
+A aşamasının mevcut indeksleri: [database-schema.md](database-schema.md) §6.
 
 ## 6. Sonuçlar
 

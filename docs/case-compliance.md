@@ -15,7 +15,7 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 |---|---|---|---|---|
 | G1 | Verimli SQL, Dapper, sunucu taraflı filtreleme ve sorgu optimizasyonu sergilenmeli | ❌ | F3–F5b, F10 | [performance.md](performance.md) A–E tabloları + README |
 | G2 | Satış eğilimi · müşteri hareketleri · bölgesel performans · ürün/kategori tek panelde | ❌ | F7, F9 | Ekranlar + öğe–sorgu eşlemesi |
-| G3 | Veri modeli ve üretim kodu AI araçlarıyla hazırlanır | ❌ | F1, F2, F10 | README "Veri üretim yöntemi" + `SeedRuns` |
+| G3 | Veri modeli ve üretim kodu AI araçlarıyla hazırlanır | 🟡 **Veri modeli** AI destekli hazırlandı (F1, [database-schema.md](database-schema.md)); üretim kodu F2 | F1, F2, F10 | README "Veri üretim yöntemi" + `SeedRuns` |
 
 ### 1. Veri seti (§03)
 
@@ -32,7 +32,7 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | V9 | Tekrar alışveriş yapan müşteriler | ❌ | F2 | Dağılım sorgusu |
 | V10 | Çeşitli sipariş durumları | ❌ | F2 | Dağılım sorgusu |
 | V11 | Değişken ürün satışları | ❌ | F2 | Dağılım sorgusu |
-| V12 | Uygun PK/FK ilişkileri | ❌ | F1 | `01_schema.sql` + diyagram |
+| V12 | Uygun PK/FK ilişkileri | ✅ 8 PK, 7 FK, 8 UNIQUE; script içi şema doğrulaması + 57 kısıt testi (FK ihlali ve silme koruması dahil) | F1 | [`01_schema.sql`](../database/01_schema.sql) · [ER diyagramı](database-schema.md#2-er-diyagramı) · [testler](../database/tests/01_schema_integrity_tests.sql) |
 
 ### 2. Admin dashboard (§04)
 
@@ -98,7 +98,7 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 |---|---|---|---|---|
 | P1 | ≥3 kritik sorgu öncesi/sonrası; koşullar ve indeksler açıklanmış | ❌ | F3, F4 | Q1–Q4 tabloları |
 | P2 | README: kurulum adımları | 🟡 Uygulama kurulumu yazılı; veritabanı kurulumu F1–F2 | F10 | README |
-| P3 | README: tablo ilişkileri | ❌ | F1, F10 | README |
+| P3 | README: tablo ilişkileri | ✅ README "Tablo ilişkileri" bölümü + ER diyagramı bağlantısı | F1, F10 | README |
 | P4 | README: veri üretim yöntemi | ❌ | F2, F10 | README |
 | P5 | README: performans bulguları | ❌ | F4, F10 | README |
 | P6 | GitHub: çalışır uygulama kodu | ❌ (henüz commit yok) | F10 | Repo |
@@ -106,7 +106,7 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | P8 | GitHub: SQL nesneleri | ❌ | F10 | Repo |
 | P9 | GitHub: dashboard ekran görüntüleri | ❌ | F10 | Repo |
 
-**Özet (01.12.2026, F0.4):** 62 madde · ✅ 0 · 🟡 2 (T11, P2) · 🎨 23 · ❌ 37
+**Özet (01.12.2026, F1):** 62 madde · ✅ 2 (V12, P3) · 🟡 3 (G3, T11, P2) · 🎨 23 · ❌ 34
 
 ## Bölüm B — Genişletilmiş gereksinimler (case dışı)
 
@@ -120,7 +120,9 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | X-PERF2 | Uygulama seviyesi yanıt süresi (medyan, p95) | ❌ | F5b | Ölçüm çıktısı |
 | X-PERF3 | Kapasite tahmini ile gerçek boyut karşılaştırması | ❌ | F2, F4 | `sp_spaceused` |
 | X-DATA1 | Tekrar üretilebilir seed (tohum + anchor) | ❌ | F2 | Aynı tohumla iki üretimin eşitliği |
-| X-DATA2 | D4 alanları + tutarlılık (hesaplanan `TotalAmount`) | ❌ | F1, F2 | `07_consistency_checks.sql` |
+| X-DATA2 | D4 alanları + tutarlılık (hesaplanan `TotalAmount`) | 🟡 Şema ve tek satır kuralları ✅ (F1, 57 test); tablolar arası kontrol F2 | F1, F2 | `01_schema.sql` · `07_consistency_checks.sql` |
+| X-DATA4 | Ciro ile Net Tahsilat ayrımı; iptal/iade tahsilat sayılmaz (D26) | 🟡 Şemada modellendi (`Payments.Status` + CHECK'ler, testli); sorgular F5 | F1, F5 | [database-schema.md](database-schema.md) §4 |
+| X-DATA5 | Şema script'i güvenli ve tekrar çalıştırılabilir; farklı yapıda durur | ✅ | F1 | 2. çalıştırma + 2 bozulma senaryosu |
 | X-DATA3 | Sentetik kişisel veri kuralı | ❌ | F2 | Seed incelemesi |
 | X-KPI1 | Ciro tanımı (R1) tüm ekranlarda tutarlı | ❌ | F7–F9 | KPI = Σ kategori = Σ il testi |
 | X-KPI2 | Başarılı Tamamlanma Oranı (R11) | ❌ | F8 | Birim + SQL testi |
