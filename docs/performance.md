@@ -1,6 +1,6 @@
 # Performans
 
-> ⚠️ **Henüz ölçüm yapılmadı.** Veritabanı F1–F2'de oluşturulacak; ilk ölçüm F3'tedir. Aşağıdaki tablolar boştur.
+> ⚠️ **Henüz performans ölçümü yapılmadı.** Veri F2'de üretildi; sorgu ölçümleri F3'te başlar. §6 tablosu boştur. §5'teki değerler **veri boyutu ölçümüdür, benchmark değildir.**
 
 ## 1. Ölçülecek sorgular
 
@@ -36,7 +36,32 @@ Execution Time · CPU Time (`STATISTICS TIME`) · Logical/Physical Reads (`STATI
 5. Ortam kaydı: `@@VERSION`, MAXDOP, CPU, RAM, güç planı.
 6. Uygulama seviyesi A–C ölçümü F5b'de `04_indexes_drop.sql` / `04_indexes.sql` ile yapılır. Ölçümde `IMemoryCache` **kapalı**.
 
-## 5. Kapasite tahmini (F2'de gerçek değerle karşılaştırılacak)
+## 5. Kapasite
+
+### 5.1 Gerçek ölçüm — F2 sonrası (01.12.2026, `sys.dm_db_partition_stats`)
+
+| Tablo | Satır | Veri (MB) | UNIQUE indeks (MB) | Toplam (MB) | Bayt/satır |
+|---|---|---|---|---|---|
+| Orders | 2.000.000 | 332,2 | 56,4 | 388,7 | 174 |
+| OrderDetails | 3.614.558 | 133,1 | 0 | 133,1 | 39 |
+| Payments | 2.000.000 | 87,5 | 30,0 | 117,5 | 46 |
+| Customers | 100.000 | 15,9 | 8,7 | 24,6 | 167 |
+| Products | 5.000 | 0,6 | 0,2 | 0,9 | 133 |
+| Cities / Categories / SeedRuns | 81 / 30 / 1 | < 0,1 | < 0,1 | < 0,1 | — |
+| **Toplam (kullanılan sayfa)** | | | | **668,5** | |
+
+"Veri" = clustered PK (tablonun kendisi); "UNIQUE indeks" = UNIQUE kısıtlarının nonclustered indeksleri. Performans indeksi yok.
+
+| Dosya | Boyut | Kullanılan |
+|---|---|---|
+| Veri dosyası (ROWS) | 712 MB | 673,9 MB |
+| Log dosyası | **584 MB** (üretimdeki tepe büyüme; SIMPLE recovery, sonrası %10,6 dolu) | 62 MB |
+
+**SQL Server Express kullanım oranı:** veri dosyası 712 MB / 10.240 MB = **%6,95**. Log dosyası bu sınıra dahil değildir. Üretim öncesi her iki dosya 8 MB idi.
+
+Ortam: SQL Server 2022 Express **16.0.1000.6 (RTM)**, 64 MB otomatik büyüme.
+
+### 5.2 Önceki tahmin (karşılaştırma için)
 
 | Bileşen | Tahmin |
 |---|---|
@@ -53,6 +78,8 @@ Execution Time · CPU Time (`STATISTICS TIME`) · Logical/Physical Reads (`STATI
 Sıcak çalışma kümesi (~750 MB) Express tamponuna (~1,4 GB) hâlâ sığar → sıcak ölçümde fiziksel okuma 0 beklenir; bu yüzden soğuk ölçüm ayrıca yapılır (TD5). Adres kolonu satırı genişlettiği için Orders taramaları D20 öncesi tahmine göre ~2 kat sayfa okur; F4'te kapsayan (covering) indeksler bu etkiyi azaltır.
 
 A aşamasının mevcut indeksleri: [database-schema.md](database-schema.md) §6.
+
+**Tahmin ↔ gerçek:** Veri toplamı tahmini ~675 MB, gerçek 668,5 MB (UNIQUE indeksler dahil). Orders satırı tahminden küçük çıktı (174 B / ~215 B; adres ortalaması kısa), kalem ~3,6M olduğu için OrderDetails tahmine yakın. Sıcak çalışma kümesi (~670 MB) Express tamponuna (~1,4 GB) sığar → F3'te soğuk ölçüm protokolü zorunlu.
 
 ## 6. Sonuçlar
 

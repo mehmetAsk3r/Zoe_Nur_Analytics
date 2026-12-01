@@ -228,13 +228,13 @@ Telefon tutulmaz (D22).
 | Tek satır | **CHECK** kısıtları | Aralıklar, biçimler, negatif tutar, indirim ≤ ara toplam, durum–tarih ve ödeme durumu kuralları |
 | Tek satır | **Hesaplanan PERSISTED** kolonlar | `LineTotal`, `TotalAmount` hiç tutarsız olamaz |
 | Tablolar arası anahtar | **FK** (NO ACTION) + **UNIQUE** | İlişki bütünlüğü, sipariş başına tek ödeme |
-| Tablolar arası toplam/durum | **`database/07_consistency_checks.sql`** (F2) | Aşağıdaki listede |
+| Tablolar arası toplam/durum | **`database/07_consistency_checks.sql`** (F2 ✅, 19 HATA kuralı) | Aşağıdaki listede |
 | Şema | `01_schema.sql` doğrulama bölümü | Kolon/tip/null/hesaplanan/kısıt adı birebir; güvenilmeyen kısıt yok; beklenmeyen indeks yok |
 | Kısıtlar | `database/tests/01_schema_integrity_tests.sql` | 57 test, transaction + ROLLBACK |
 
 **Neden tablolar arası kurallar için trigger yok?** Trigger veya CHECK içinde fonksiyon kullanmak, 2M+ satırlık toplu üretimi satır satır yavaşlatır ve veri salt okunur olduğu için kazanç sağlamaz. Bu kurallar her veri üretiminden sonra set tabanlı sorgularla bir kez doğrulanır (D28).
 
-**07_consistency_checks.sql'in doğrulayacağı kurallar (F2), her biri "ihlal sayısı = 0" olarak:**
+**07_consistency_checks.sql'in doğruladığı kural grupları (F2'de C01–C19 olarak uygulandı; sonuçlar [data-generation.md](data-generation.md) §5), her biri "ihlal sayısı = 0" olarak:**
 1. `Orders.Subtotal = Σ OrderDetails.LineTotal`
 2. Her siparişin en az bir kalemi var.
 3. Her siparişin tam bir ödemesi var ve `Payments.Amount = Orders.TotalAmount`.
@@ -251,8 +251,12 @@ FK kolonlarında indeks **yoktur** (SQL Server otomatik açmaz). Performans öl�
 ## 7. Çalıştırma
 
 ```powershell
-sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -i database\01_schema.sql
-sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\tests\01_schema_integrity_tests.sql
+sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -v DatabaseName=ZoeNurAnalyticsDb -i database\01_schema.sql
+# Kısıt testleri: yalnız BOŞ şemada → test veritabanında
+sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -v DatabaseName=ZoeNurAnalyticsTestDb -i database\01_schema.sql
+sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -d ZoeNurAnalyticsTestDb -i database\tests\01_schema_integrity_tests.sql
 ```
 
-`-f 65001` zorunludur (Türkçe karakterler). Şema script'i tekrar çalıştırılabilir; şema aynıysa hiçbir şey değiştirmez. Testler yalnız **boş** tablolarda çalışır (F2'den sonra yeniden çalıştırmak için ayrı bir test veritabanı gerekir).
+`-f 65001` zorunludur (Türkçe karakterler). `DatabaseName` zorunludur ve yalnız `ZoeNurAnalyticsDb` veya `ZoeNurAnalyticsTestDb` olabilir (D36). Şema script'i tekrar çalıştırılabilir; şema aynıysa hiçbir şey değiştirmez. Veri üretimi ve kontrol komutları: [README](../README.md#veritabanı).
+
+> Not: Test veritabanında F2 pilotu (90.000 sipariş) kalıcı olarak duruyor. Kısıt testlerini yeniden çalıştırmak için tabloların boş olması gerekir; bu da test veritabanındaki pilot verinin kaldırılmasını gerektirir ve **ayrı onay** ister.

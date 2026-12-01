@@ -79,7 +79,7 @@ dotnet run --project src/ZoeNurAnalytics.WebUI --launch-profile https
 
 Bağlantı cümlesi: `ConnectionStrings:ZoeNurAnalyticsDb` (API User Secrets).
 
-Veritabanı: `ZoeNurAnalyticsDb` @ `MEHMET\SQLEXPRESS` — şema ve SQL komutları [docs/database-schema.md](docs/database-schema.md). `sqlcmd` her zaman `-I -C -b -f 65001` ile çalışır. **Yalnız bu veritabanına** dokunulur; başka veritabanında değişiklik yapılmaz.
+Veritabanı: `ZoeNurAnalyticsDb` @ `MEHMET\SQLEXPRESS` — şema ve SQL komutları [docs/database-schema.md](docs/database-schema.md). `sqlcmd` her zaman `-I -C -b -f 65001` ile çalışır. Yalnız `ZoeNurAnalyticsDb` ve SQL testleri için `ZoeNurAnalyticsTestDb`'ye dokunulur (uygulama bağlantısı test DB'ye yönlendirilmez; test DB onaysız silinmez); başka veritabanında değişiklik yapılmaz. Veri üretimi: [docs/data-generation.md](docs/data-generation.md).
 
 ## 9. Faz modeli ve onay
 

@@ -33,12 +33,38 @@ Testler veritabanına ve ağa çıkmaz (F5'e kadar). `HttpClient` testleri `Http
 
 | Script | Kapsam | Son sonuç |
 |---|---|---|
-| [`database/tests/01_schema_integrity_tests.sql`](../database/tests/01_schema_integrity_tests.sql) | 3 hesaplanan kolon/varsayılan testi + 3 geçerli senaryo + 51 kısıt ihlali (CHECK 547, FK 547, PK/UNIQUE 2627, FK silme koruması). Tek transaction + ROLLBACK; IDENTITY sayacı sıfırlanır | F1: **57/57**, kalan satır 0 |
-| `database/01_schema.sql` (doğrulama bölümü) | Kolon/tip/null/hesaplanan/kısıt adı birebir; güvenilmeyen kısıt yok; beklenmeyen indeks yok | F1: 8 tablo / 58 kolon / 58 kısıt |
+| [`database/tests/01_schema_integrity_tests.sql`](../database/tests/01_schema_integrity_tests.sql) | 3 hesaplanan kolon/varsayılan testi + 3 geçerli senaryo + 51 kısıt ihlali (CHECK 547, FK 547, PK/UNIQUE 2627, FK silme koruması). Tek transaction + ROLLBACK; IDENTITY sayacı sıfırlanır | F1 (ana DB): 57/57 · **F2 (test DB): 57/57**, kalan satır 0 |
+| `database/01_schema.sql` (doğrulama bölümü) | Kolon/tip/null/hesaplanan/kısıt adı birebir; güvenilmeyen kısıt yok; beklenmeyen indeks yok | Her iki DB: 8 tablo / 58 kolon / 58 kısıt |
+| [`database/07_consistency_checks.sql`](../database/07_consistency_checks.sql) | 19 HATA kuralı (ilişkisel, finansal, tarih, hacim) + 6 BİLGİ. Salt okunur | **F2 ana DB: 19/19** (20 sn) · pilot: 18/18 |
+| [`database/tests/02_seed_integrity_tests.sql`](../database/tests/02_seed_integrity_tests.sql) | 22 dağılım aralığı testi; `Fingerprint=1` ile tablo başına SHA-256 parmak izi. Salt okunur | **F2 ana DB: 22/22** (10 sn) · pilot: 22/22 |
 
-Çalıştırma komutları: [database-schema.md](database-schema.md) §7. Kısıt testleri yalnız **boş** şemada çalışır.
+Hangi veritabanında koşar: şema testleri **yalnız boş** şemada → `ZoeNurAnalyticsTestDb`; tutarlılık ve dağılım testleri her ikisinde. Komutlar: [database-schema.md](database-schema.md) §7 ve [README](../README.md#veritabanı).
+
+## Tekrar üretilebilirlik testi (F2)
+
+Test veritabanında, pilot parametreleriyle. Ayrıntı: [data-generation.md](data-generation.md) §5.
+
+| Deney | Yöntem | Sonuç |
+|---|---|---|
+| A ×2 | Dış transaction içinde üret → parmak izi → ROLLBACK | İki koşu aynı |
+| B | Kalıcı üretim | A ile 7/7 tablo aynı |
+| A ↔ B tam döküm | Tüm satırlar PK sırasıyla dosyaya; SHA-256 + satır satır karşılaştırma | 348.589 satır, fark 0 |
+| D | 2 partiden sonra dur → farklı `BatchSize` ile devam | A ile aynı |
+| C (negatif kontrol) | Farklı tohum | İş verisi farklı |
+| İdempotens | B'den sonra aynı parametrelerle tekrar | Değişiklik yok |
+| Koruma | Dolu DB'de farklı tohum | 50111 ile durdu |
 
 ## Manuel doğrulama kaydı
+
+### F2 (01.12.2026)
+
+| Senaryo | Beklenen | Sonuç |
+|---|---|---|
+| `01_schema.sql` ana DB'de (parametreli) | "değişiklik yapılmadı" | ✅ |
+| `DatabaseName=master` | Reddedilir (50000) | ✅ |
+| Test DB oluşturma | DB + 8 tablo | ✅ |
+| Ana DB tam üretim | 2M sipariş, Completed | ✅ 100 sn |
+| Diğer 15 veritabanı | Şema değişikliği yok | ✅ |
 
 ### F1 (01.12.2026)
 

@@ -15,23 +15,23 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 |---|---|---|---|---|
 | G1 | Verimli SQL, Dapper, sunucu taraflı filtreleme ve sorgu optimizasyonu sergilenmeli | ❌ | F3–F5b, F10 | [performance.md](performance.md) A–E tabloları + README |
 | G2 | Satış eğilimi · müşteri hareketleri · bölgesel performans · ürün/kategori tek panelde | ❌ | F7, F9 | Ekranlar + öğe–sorgu eşlemesi |
-| G3 | Veri modeli ve üretim kodu AI araçlarıyla hazırlanır | 🟡 **Veri modeli** AI destekli hazırlandı (F1, [database-schema.md](database-schema.md)); üretim kodu F2 | F1, F2, F10 | README "Veri üretim yöntemi" + `SeedRuns` |
+| G3 | Veri modeli ve üretim kodu AI araçlarıyla hazırlanır | ✅ Veri modeli (F1) ve üretim kodu (F2) AI destekli hazırlandı; yöntem README ve [data-generation.md](data-generation.md)'de, parametreler `SeedRuns`'ta | F1, F2, F10 | README "Veri üretim yöntemi" + `SeedRuns` |
 
 ### 1. Veri seti (§03)
 
 | # | Case şartı | Durum | Faz | Kanıt (beklenen) |
 |---|---|---|---|---|
-| V1 | Orders ≥ 2.000.000 | ❌ | F2 | `COUNT(*)` (`07_consistency_checks.sql`) |
-| V2 | OrderDetails ~3.500.000 | ❌ | F2 | aynı |
-| V3 | Customers ~100.000 (profil + şehir) | ❌ | F2 | aynı |
-| V4 | Products 5.000 / Categories 30 | ❌ | F2 | aynı |
-| V5 | Payments ~2.000.000 / Cities 81 | ❌ | F2 | aynı |
-| V6 | Toplu üretim scripti (C#/Python/SQL) — karar: T-SQL | ❌ | F2 | `database/02_seed.sql` |
+| V1 | Orders ≥ 2.000.000 | ✅ 2.000.000 (`07` C19) | F2 | `COUNT(*)` (`07_consistency_checks.sql`) |
+| V2 | OrderDetails ~3.500.000 | ✅ 3.614.558 (kabul aralığı 3,2M–3,8M) | F2 | aynı |
+| V3 | Customers ~100.000 (profil + şehir) | ✅ 100.000; il, segment, güncel adres | F2 | aynı |
+| V4 | Products 5.000 / Categories 30 | ✅ 5.000 / 30 | F2 | aynı |
+| V5 | Payments ~2.000.000 / Cities 81 | ✅ 2.000.000 / 81 | F2 | aynı |
+| V6 | Toplu üretim scripti (C#/Python/SQL) — karar: T-SQL | ✅ Set tabanlı, deterministik T-SQL | F2 | [`database/02_seed.sql`](../database/02_seed.sql) |
 | V7 | Statik JSON yok; raporlar canlı sorgudan | ❌ | F5–F9 | Kod taraması + canlı uç kaydı |
-| V8 | Şehir ve sezon yoğunluğu farklı | ❌ | F2 | Dağılım sorgusu |
-| V9 | Tekrar alışveriş yapan müşteriler | ❌ | F2 | Dağılım sorgusu |
-| V10 | Çeşitli sipariş durumları | ❌ | F2 | Dağılım sorgusu |
-| V11 | Değişken ürün satışları | ❌ | F2 | Dağılım sorgusu |
+| V8 | Şehir ve sezon yoğunluğu farklı | ✅ İstanbul %22,5 · Ankara %7,2 · Kasım günlük ortalaması genel ortalamanın 1,77 katı (dağılım D06, D17) | F2 | [data-generation.md](data-generation.md) §5 |
+| V9 | Tekrar alışveriş yapan müşteriler | ✅ Sipariş verenlerin %73,2'si tekrar eden (D03) | F2 | aynı |
+| V10 | Çeşitli sipariş durumları | ✅ 5 durum: Teslim %88,1 · İade %6,4 · İptal %4,5 · Yolda %0,6 · Hazırlanıyor %0,4 | F2 | aynı |
+| V11 | Değişken ürün satışları | ✅ Kategori fiyat bantları + Zipf popülerlik; ilk 10 ürün eşit payın 34 katı (D18) | F2 | aynı |
 | V12 | Uygun PK/FK ilişkileri | ✅ 8 PK, 7 FK, 8 UNIQUE; script içi şema doğrulaması + 57 kısıt testi (FK ihlali ve silme koruması dahil) | F1 | [`01_schema.sql`](../database/01_schema.sql) · [ER diyagramı](database-schema.md#2-er-diyagramı) · [testler](../database/tests/01_schema_integrity_tests.sql) |
 
 ### 2. Admin dashboard (§04)
@@ -97,16 +97,16 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | # | Case şartı | Durum | Faz | Kanıt (beklenen) |
 |---|---|---|---|---|
 | P1 | ≥3 kritik sorgu öncesi/sonrası; koşullar ve indeksler açıklanmış | ❌ | F3, F4 | Q1–Q4 tabloları |
-| P2 | README: kurulum adımları | 🟡 Uygulama kurulumu yazılı; veritabanı kurulumu F1–F2 | F10 | README |
+| P2 | README: kurulum adımları | 🟡 Uygulama ve veritabanı kurulumu (şema, veri üretimi, kontroller) yazılı; API'nin veriyi okuması F5 | F10 | README |
 | P3 | README: tablo ilişkileri | ✅ README "Tablo ilişkileri" bölümü + ER diyagramı bağlantısı | F1, F10 | README |
-| P4 | README: veri üretim yöntemi | ❌ | F2, F10 | README |
+| P4 | README: veri üretim yöntemi | ✅ README "Veri üretim yöntemi" + [data-generation.md](data-generation.md) | F2, F10 | README |
 | P5 | README: performans bulguları | ❌ | F4, F10 | README |
 | P6 | GitHub: çalışır uygulama kodu | ❌ (henüz commit yok) | F10 | Repo |
 | P7 | GitHub: veri üretim scripti | ❌ | F10 | Repo |
 | P8 | GitHub: SQL nesneleri | ❌ | F10 | Repo |
 | P9 | GitHub: dashboard ekran görüntüleri | ❌ | F10 | Repo |
 
-**Özet (01.12.2026, F1):** 62 madde · ✅ 2 (V12, P3) · 🟡 3 (G3, T11, P2) · 🎨 23 · ❌ 34
+**Özet (01.12.2026, F2):** 62 madde · ✅ 14 (G3, V1–V6, V8–V12, P3, P4) · 🟡 2 (T11, P2) · 🎨 23 · ❌ 23
 
 ## Bölüm B — Genişletilmiş gereksinimler (case dışı)
 
@@ -118,12 +118,12 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | X-SEC | [security.md](security.md) S1–S12 | 🟡 S4, S11 ✅; S6–S10 kısmen | F0–F10 | security.md |
 | X-PERF1 | A–E aşamalı ölçüm | ❌ | F3–F5b | performance.md |
 | X-PERF2 | Uygulama seviyesi yanıt süresi (medyan, p95) | ❌ | F5b | Ölçüm çıktısı |
-| X-PERF3 | Kapasite tahmini ile gerçek boyut karşılaştırması | ❌ | F2, F4 | `sp_spaceused` |
-| X-DATA1 | Tekrar üretilebilir seed (tohum + anchor) | ❌ | F2 | Aynı tohumla iki üretimin eşitliği |
-| X-DATA2 | D4 alanları + tutarlılık (hesaplanan `TotalAmount`) | 🟡 Şema ve tek satır kuralları ✅ (F1, 57 test); tablolar arası kontrol F2 | F1, F2 | `01_schema.sql` · `07_consistency_checks.sql` |
+| X-PERF3 | Kapasite tahmini ile gerçek boyut karşılaştırması | ✅ Tahmin ~675 MB · gerçek 668,5 MB; veri dosyası 712 MB (%6,95) | F2, F4 | [performance.md](performance.md) §5 |
+| X-DATA1 | Tekrar üretilebilir seed (tohum + anchor) | ✅ Parmak izi 7/7 + sıralı tam döküm (348.589 satır, fark 0) + kesintiden devam = kesintisiz + farklı tohum farklı | F2 | [data-generation.md](data-generation.md) §5 |
+| X-DATA2 | D4 alanları + tutarlılık (hesaplanan `TotalAmount`) | ✅ Şema kuralları (F1, 57 test) + tablolar arası 19/19 kural (2M veride) | F1, F2 | `01_schema.sql` · `07_consistency_checks.sql` |
 | X-DATA4 | Ciro ile Net Tahsilat ayrımı; iptal/iade tahsilat sayılmaz (D26) | 🟡 Şemada modellendi (`Payments.Status` + CHECK'ler, testli); sorgular F5 | F1, F5 | [database-schema.md](database-schema.md) §4 |
 | X-DATA5 | Şema script'i güvenli ve tekrar çalıştırılabilir; farklı yapıda durur | ✅ | F1 | 2. çalıştırma + 2 bozulma senaryosu |
-| X-DATA3 | Sentetik kişisel veri kuralı | ❌ | F2 | Seed incelemesi |
+| X-DATA3 | Sentetik kişisel veri kuralı | ✅ E-posta CHECK + dağılım testi D22 (ihlal 0); telefon yok | F2 | `CK_Customers_Email_Synthetic` · tests/02 |
 | X-KPI1 | Ciro tanımı (R1) tüm ekranlarda tutarlı | ❌ | F7–F9 | KPI = Σ kategori = Σ il testi |
 | X-KPI2 | Başarılı Tamamlanma Oranı (R11) | ❌ | F8 | Birim + SQL testi |
 | X-DES1 | Tek token seti; Sales Intelligence yeniden boyanır | ❌ | F6, F9 | Ekran görüntüsü |

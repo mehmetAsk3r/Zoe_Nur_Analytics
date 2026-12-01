@@ -6,7 +6,8 @@
    veritabanında kalıcı test verisi bırakmaz.
 
    Çalıştırma:
-     sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\tests\01_schema_integrity_tests.sql
+     sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -d ZoeNurAnalyticsTestDb -i database\tests\01_schema_integrity_tests.sql
+   (Tablolar boş olmalı. F2'den sonra ana veritabanı dolu olduğundan testler test veritabanında koşar.)
    Beklenen hata kodları: 0 = başarılı olmalı · 547 = CHECK/FK ihlali · 2627 = PK/UNIQUE ihlali
    ===================================================================== */
 
@@ -15,8 +16,8 @@ SET NOCOUNT ON;
 SET XACT_ABORT OFF;   -- kısıt ihlali yalnız o ifadeyi durdursun, transaction açık kalsın
 GO
 
-IF DB_NAME() <> N'ZoeNurAnalyticsDb'
-    THROW 50010, N'Testler yalnız ZoeNurAnalyticsDb üzerinde çalışır.', 1;
+IF DB_NAME() NOT IN (N'ZoeNurAnalyticsDb', N'ZoeNurAnalyticsTestDb')
+    THROW 50010, N'Testler yalnız ZoeNurAnalyticsDb veya ZoeNurAnalyticsTestDb üzerinde çalışır.', 1;
 IF EXISTS (SELECT 1 FROM dbo.Cities) OR EXISTS (SELECT 1 FROM dbo.Orders)
     THROW 50011, N'Tablolar boş değil; testler yalnız boş şemada çalıştırılır.', 1;
 GO

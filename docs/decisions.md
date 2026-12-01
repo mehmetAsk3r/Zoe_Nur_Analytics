@@ -29,7 +29,7 @@ R1–R11, Faz 2 raporundaki önerilerdir ve F0.4 talimatında "onaylanan kararla
 | R5 | Adres `Customers` tablosunda tutulur (sipariş başına değil); `CreatedAt` ayrı kolon olmaz, `OrderDate` kullanılır | F1 | ⛔ Kısmen değişti → D19, D20 (sipariş anındaki adres de tutulur), D21 |
 | R6 | Kök klasör adı (`Zoe_Nur_Analytics`) **şimdilik değiştirilmez** | — | ✅ Kullanıcı (F0.2) |
 | R7 | `git add/commit/push` **yalnız kullanıcı** tarafından yapılır | Tüm fazlar | ✅ Kullanıcı (F0.2) |
-| R8 | Veri aralığı 36 ay, anchor tarih = üretim günü, tohum `20261201` | F2 | 🔵 F2'de teyit |
+| R8 | Veri aralığı 36 ay, anchor tarih = üretim günü, tohum `20261201` | F2 | ✅ Kullanıcı (F2) → D31 |
 | R9 | Columnstore (performans E aşaması) ölçülür | F4 | 🔵 |
 | R10 | Pasif öğeler: PDF İndir, Harita Detayı, bildirim, profil. "Excel" ve "Raporu Dışa Aktar" = CSV. "Günlük Batch" metni değişir. İlk 20 müşteri tablosunda sayfalama yok | F6–F9 | 🔵 |
 | R11 | Teslimat oranı: **Başarılı Tamamlanma Oranı = Teslim Edildi ÷ (Teslim Edildi + İade + İptal)**; Hazırlanıyor/Kargoda paydada yok; payda 0 → "—" | F8 | 🔵 |
@@ -67,6 +67,21 @@ R1–R11, Faz 2 raporundaki önerilerdir ve F0.4 talimatında "onaylanan kararla
 | D28 | Tablolar arası kurallar (Σ kalem = ara toplam, ödeme = toplam, durum eşleşmesi) trigger ile değil, her üretimden sonra `07_consistency_checks.sql` ile doğrulanır | Trigger toplu üretimi yavaşlatır; veri salt okunur | ✅ (script F2) |
 | D29 | Harmanlama `Turkish_100_CI_AS` | Türkçe arama/sıralama ("istanbul" = "İstanbul"). Not: `tempdb` Latin1 olduğundan F2'de geçici tablolarda `COLLATE DATABASE_DEFAULT` kullanılır | ✅ |
 | D30 | Recovery modeli `SIMPLE` | Veri yeniden üretilebilir; log büyümesi sınırlanır | ✅ |
+
+## F2 — Veri üretimi kararları (01.12.2026)
+
+Ayrıntı: [data-generation.md](data-generation.md).
+
+| # | Karar | Gerekçe | Durum |
+|---|---|---|---|
+| D31 | Üretim parametreleri: 36 ay, `AnchorDate` 2026-12-01 (ilk başarılı üretim), tohum `20261201`, script `seed-1.0.0`. AnchorDate zorunlu parametredir, otomatik değişmez | Kullanıcı kararı (R8) | ✅ |
+| D32 | Rastgelelik `SHA2_256(Seed|akış|anahtar)`'tan türetilir; ağırlıklı seçim tamsayı CDF ile; her ağırlık toplamı < 2³¹ (bigint taşma koruması) | Tekrar üretilebilirlik + taşma riski yok | ✅ |
+| D33 | Parti başına atomik yazım (sipariş + kalem + ödeme). Aynı parametrelerle yarım kalmışsa kaldığı yerden devam; tamamlanmışsa no-op; başka durumda dur. Veri otomatik silinmez. `BatchSize` veri kimliğinin parçası değildir | Yarım/belirsiz veri bırakmamak | ✅ |
+| D34 | Dağılım oranları **sentetik model varsayımıdır**, gerçek istatistik olarak sunulmaz | Kullanıcı kuralı | ✅ |
+| D35 | Ayrı `ZoeNurAnalyticsTestDb`: şema testleri, pilot, tekrar üretilebilirlik ve bütünlük testleri için. En fazla 200.000 sipariş; uygulama bağlantısı yönlendirilmez; onaysız silinmez | Ana DB dolu olduğu için kısıt testleri boş şemada koşmalı | ✅ |
+| D36 | `01_schema.sql` `DatabaseName` sqlcmd değişkeniyle çalışır; yalnız iki izinli ad kabul edilir | Aynı şemanın test DB'de birebir kurulması | ✅ |
+| D37 | Adres geçmişi: müşterilerin %8'i dönem içinde taşınır (öncesi eski adres), siparişlerin %5'i başka adrese | "Geçmiş adres korunur" kuralını veride görünür kılmak | ✅ |
+| D38 | İptalde ödeme: kart/cüzdan → İade Edildi (tahsil edilip geri ödendi), havale/kapıda → İptal (hiç tahsil edilmedi) | D26 matrisiyle uyumlu, gerçekçi | ✅ |
 
 ## 15.10.2026 hazırlık kararlarının durumu (K1–K10)
 

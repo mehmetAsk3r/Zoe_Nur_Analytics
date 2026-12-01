@@ -2,11 +2,12 @@
    SalesPulse (ZoeNur Analytics) — 01_schema.sql
    F1 · İlişkisel şema. Ayrıntı: docs/database-schema.md
 
-   Çalıştırma (UTF-8 kod sayfası ZORUNLU):
-     sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -i database\01_schema.sql
+   Çalıştırma (UTF-8 kod sayfası ZORUNLU; DatabaseName ZORUNLU):
+     sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -v DatabaseName=ZoeNurAnalyticsDb -i database\01_schema.sql
+     (test veritabanı için: -v DatabaseName=ZoeNurAnalyticsTestDb)
 
    Güvenlik ve tekrar çalıştırma:
-   - Yalnız ZoeNurAnalyticsDb'ye dokunur; yoksa oluşturur.
+   - Yalnız ZoeNurAnalyticsDb veya ZoeNurAnalyticsTestDb'ye dokunur; başka ad reddedilir. Yoksa oluşturur.
    - DROP / TRUNCATE / DELETE içermez; mevcut veriyi silmez.
    - Şema yoksa  → 8 tabloyu TEK transaction içinde kurar, doğrular, sonra COMMIT.
    - Şema tam ve beklenenle aynıysa → hiçbir değişiklik yapmaz.
@@ -18,29 +19,33 @@
 SET NOCOUNT ON;
 GO
 
-/* ---------- 0. Veritabanı ---------- */
-IF DB_ID(N'ZoeNurAnalyticsDb') IS NULL
-BEGIN
-    CREATE DATABASE ZoeNurAnalyticsDb COLLATE Turkish_100_CI_AS;
-    PRINT N'Veritabanı oluşturuldu: ZoeNurAnalyticsDb (Turkish_100_CI_AS)';
-END
-ELSE
-    PRINT N'Veritabanı zaten var: ZoeNurAnalyticsDb — üzerine yazılmayacak.';
+/* ---------- 0. Veritabanı (yalnız izinli iki ad) ---------- */
+IF N'$(DatabaseName)' NOT IN (N'ZoeNurAnalyticsDb', N'ZoeNurAnalyticsTestDb')
+    THROW 50000, N'DatabaseName yalnız ZoeNurAnalyticsDb veya ZoeNurAnalyticsTestDb olabilir. Script durduruldu.', 1;
 GO
 
-IF (SELECT collation_name FROM sys.databases WHERE name = N'ZoeNurAnalyticsDb') <> N'Turkish_100_CI_AS'
-    THROW 50001, N'ZoeNurAnalyticsDb beklenen harmanlamada (Turkish_100_CI_AS) değil. Script durduruldu.', 1;
+IF DB_ID(N'$(DatabaseName)') IS NULL
+BEGIN
+    CREATE DATABASE [$(DatabaseName)] COLLATE Turkish_100_CI_AS;
+    PRINT N'Veritabanı oluşturuldu: $(DatabaseName) (Turkish_100_CI_AS)';
+END
+ELSE
+    PRINT N'Veritabanı zaten var: $(DatabaseName) — üzerine yazılmayacak.';
+GO
+
+IF (SELECT collation_name FROM sys.databases WHERE name = N'$(DatabaseName)') <> N'Turkish_100_CI_AS'
+    THROW 50001, N'$(DatabaseName) beklenen harmanlamada (Turkish_100_CI_AS) değil. Script durduruldu.', 1;
 GO
 
 /* Veri sentetik ve yeniden üretilebilir → SIMPLE recovery (log büyümesini sınırlar). Yalnız gerekiyorsa değiştirilir. */
-IF (SELECT recovery_model_desc FROM sys.databases WHERE name = N'ZoeNurAnalyticsDb') <> N'SIMPLE'
-    ALTER DATABASE ZoeNurAnalyticsDb SET RECOVERY SIMPLE;
+IF (SELECT recovery_model_desc FROM sys.databases WHERE name = N'$(DatabaseName)') <> N'SIMPLE'
+    ALTER DATABASE [$(DatabaseName)] SET RECOVERY SIMPLE;
 GO
 
-USE ZoeNurAnalyticsDb;
+USE [$(DatabaseName)];
 GO
 
-IF DB_NAME() <> N'ZoeNurAnalyticsDb'
+IF DB_NAME() <> N'$(DatabaseName)'
     THROW 50002, N'Yanlış veritabanı bağlamı. Script durduruldu.', 1;
 GO
 
