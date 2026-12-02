@@ -391,7 +391,8 @@ UNION ALL
 SELECT N'Beklenmeyen indeks', CONCAT(OBJECT_NAME(i.object_id), '.', i.name)
 FROM sys.indexes i
 JOIN sys.tables t ON t.object_id = i.object_id AND t.is_ms_shipped = 0
-WHERE i.type > 0 AND i.is_primary_key = 0 AND i.is_unique_constraint = 0;
+WHERE i.type > 0 AND i.is_primary_key = 0 AND i.is_unique_constraint = 0
+  AND i.name NOT LIKE N'IX[_]%' AND i.name NOT LIKE N'NCCI[_]%';   -- performans indeksleri 04_indexes.sql'in sorumluluğunda (F4)
 
 IF EXISTS (SELECT 1 FROM @Diff)
 BEGIN

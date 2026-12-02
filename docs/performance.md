@@ -1,8 +1,8 @@
 # Performans
 
-> F3 (01.12.2026): **aşama A (başlangıç) ölçüldü.** B–E aşamaları F4'tedir. §5 kapasite değerleri veri boyutu ölçümüdür, benchmark değildir.
+> F3 (01.12.2026): aşama A ölçüldü. **F4 (02.12.2026): B, C1, C2, D, E ve nihai yapılandırma (F) ölçüldü; beş hedefin beşi karşılandı** (§6.4). §5 kapasite değerleri veri boyutu ölçümüdür, benchmark değildir.
 
-Ölçüm script'i: [database/03_baseline_measure.sql](../database/03_baseline_measure.sql) · Sorgular: [database/queries/baseline/](../database/queries/baseline/) · Ham sonuçlar: [perf/results/](perf/results/) · Planlar: [perf/plans/](perf/plans/)
+Ölçüm: [03_baseline_measure.sql](../database/03_baseline_measure.sql) (A) · [06_after_measure.sql](../database/06_after_measure.sql) (B–F) · Sorgular: [baseline/](../database/queries/baseline/) · [optimized/](../database/queries/optimized/) · İndeksler: [04_indexes.sql](../database/04_indexes.sql) · Prosedürler: [05_procedures.sql](../database/05_procedures.sql) · Ham sonuçlar: [perf/results/](perf/results/) · Planlar: [perf/plans/](perf/plans/)
 
 ## 1. Sorgular ve sabit parametreler
 
@@ -19,12 +19,24 @@ KPI tanımları: [decisions.md](decisions.md) R1, D39–D41. Bütün sorgular uy
 
 Sorgu ve indeks etkileri **ayrı** ölçülür (2×2):
 
-| | Ek indeks yok | Ek indeks var |
+| | Ek indeks yok | Ek indeks var (`Profile=C`) |
 |---|---|---|
-| Özgün sorgu | **A** (F3 ✅) | C1 (F4) |
-| Optimize sorgu | B (F4) | C2 (F4) |
+| Özgün sorgu | **A** (F3 ✅) | **C1** (F4 ✅) |
+| Optimize sorgu | **B** (F4 ✅) | **C2** (F4 ✅) |
 
-Ardından **D** stored procedure ve **E** columnstore (R9). SP'ye taşımak tek başına optimizasyon değildir; fark küçükse olduğu gibi raporlanır. F4'teki her optimize sorgu, §6.3'teki referans sonuçları **birebir** üretmek zorundadır.
+| Aşama | Sorgu kümesi | İndeks düzeni (`04_indexes.sql Profile`) |
+|---|---|---|
+| A | özgün | yalnız PK + UNIQUE |
+| B | optimize | yalnız PK + UNIQUE |
+| C1 / C2 | özgün / optimize | `C`: IX_Orders_OrderDate + IX_Orders_ShipCity_Status_OrderDate |
+| C1cand / C2cand | özgün / optimize | `C_CANDIDATES`: C + IX_OrderDetails_ProductId + IX_Orders_CustomerId_OrderDate (adaylar; Q03 bu koşuda D47 öncesi `LineTotal` sürümüydü) |
+| E | optimize | `E`: C + NCCI_Orders + NCCI_OrderDetails |
+| **F (nihai)** | optimize | `FINAL`: IX_Orders_ShipCity_Status_OrderDate + NCCI_Orders + NCCI_OrderDetails |
+| D | stored procedure (`dbo.usp_*`) | `FINAL` |
+
+SP'ye taşımak tek başına optimizasyon değildir; D, F ile aynı indeks düzeninde karşılaştırılır. Her aşamanın sonucu, §6.3 referanslarıyla ve aynı anda çalıştırılan özgün sorguyla **birebir** karşılaştırılır (`06_after_measure.sql Mode=VERIFY`).
+
+Bir aşamayı yeniden kurmak: `04_indexes_drop.sql Scope=ALL` → `04_indexes.sql Profile=<aşama>` → `06_after_measure.sql Set=<BASELINE|OPTIMIZED|PROC>`.
 
 ## 3. Metrikler ve yöntem
 
@@ -117,13 +129,66 @@ Süre ≈ CPU (DOP 1, bekleme yok); fiziksel okuma 0 (sıcak önbellek). Mantık
 
 Tam değerler ve 17 doğrulama kontrolü: [F3_A_verify.txt](perf/results/F3_A_verify.txt).
 
-## 7. Darboğazlar ve F4 adayları
+### 6.4 F4 — aşama karşılaştırması (medyan ms · mantıksal okuma) · 02.12.2026
 
-| Vaka | Darboğaz (A) | F4 adayı — sorgu (B) | F4 adayı — indeks (C) |
+Aynı ortam, veri ve parametreler; 1 ısınma + 7 ölçüm; her ölçümde `execution_count` tam 1 artışıyla çalıştırmaya bağlandı. Hızlanma ve azalma A'ya göre. Ham: [F4_comparison.csv](perf/results/F4_comparison.csv) ve `F4_<aşama>_runs.csv` / `_summary.csv`.
+
+| Vaka (hedef) | A | B | C1 | C2 | D | E | **F (nihai)** | F: hızlanma · süre ↓ · okuma ↓ |
+|---|---|---|---|---|---|---|---|---|
+| **Q01** (≤ 500) | 2.246,5 · 3.669.966 | 283,2 · 42.526 | 2.849,0 · 3.635.295 | 233,5 · 2.507 | 32,2 · 4.287 | 29,1 · 4.287 | **34,3 · 4.287** ✅ | **×65,5** · %98,5 · %99,9 |
+| **Q02 s.1** (≤ 50) | 144,8 · 43.086 | 137,0 · 43.370 | 0,3 · 647 | 0,4 · 751 | 1,2 · 749 | 1,1 · 749 | **1,3 · 749** ✅ | **×111** · %99,1 · %98,3 |
+| **Q02 s.1000** (≤ 100) | 274,5 · 520.734 | 140,0 · 43.370 | 162,5 · 637.617 | 15,7 · 863 | 17,6 · 861 | 17,4 · 861 | **18,3 · 861** ✅ | **×15,0** · %93,3 · %99,8 |
+| **Q03** (≤ 500) | 2.184,8 · 3.256.666 | 1.041,2 · 54.317 | 2.657,1 · 3.221.995 | 1.863,8 · 19.646 | 262,1 · 6.388 | 222,9 · 6.388 | **235,4 · 6.388** ✅ | **×9,3** · %89,2 · %99,8 |
+| **Q04** (≤ 150) | 401,9 · 85.052 | 208,9 · 42.526 | 195,0 · 5.014 | 139,8 · 2.507 | 26,0 · 3.307 | 22,0 · 3.307 | **25,1 · 3.307** ✅ | **×16,0** · %93,8 · %96,1 |
+
+Min/maks dahil tam tablo ve aday indeks koşuları (C1cand, C2cand) CSV'dedir. CPU süresi her vakada süreye eşittir (DOP 1, bekleme yok).
+
+### 6.5 Bulgular
+
+1. **Sorgu yazımı ilk ve en ucuz kazanç (A→B):** Q01 ×7,9 (3,67M → 42.526 okuma), Q03 ×2,1, Q04 ×1,9, Q02 derin sayfa ×2,0. İndeks gerektirmedi.
+2. **İndeks tek başına çözüm değil (A→C1):** özgün Q01 ve Q03 indeksle **yavaşladı** (2.246 → 2.849 ms; 2.185 → 2.657 ms): Table Spool'lar kalırken plan iç içe döngülere döndü. Özgün Q02 derin sayfada okuma %22 arttı (aramalar 50.000 satır için hâlâ yapılıyor).
+3. **Sorgu + indeks birlikte (C2):** Q02 her iki sayfada hedefin çok altına indi; Q01 ve Q04 rowstore indeksle hedefte.
+4. **Rowstore tarih indeksi Q03'ü yavaşlattı (B→C2: 1.041 → 1.864 ms):** sıralı iki taramanın merge join'i yerine 3,6M kalemle hash join. Aday `IX_OrderDetails_ProductId` da Q03'ü yavaşlattı (C2cand 1.765 ms).
+5. **Columnstore (E) analitik sorgularda belirleyici:** batch mode Express'te de çalışıyor (DOP 1). Q01 ×8, Q03 ×8,4, Q04 ×6,4 (C2'ye göre). Q02 sayfa 1'de plan değişti (0,4 → 1,1 ms, `MemoryGrantWarning`), mutlak etki ihmal edilebilir.
+6. **Stored procedure (D) kendiliğinden hızlandırmadı:** D ile F aynı planları kullanır; farklar ölçüm gürültüsü içinde (Q03 262 / 235 ms, Q01 32 / 34 ms). SP'nin değeri güvenlik (yalnız EXECUTE yetkisi), doğrulama ve sözleşmedir.
+7. **Ölçüm gürültüsü:** dizüstü bilgisayarda bazı koşularda maksimum süre yükseldi (ör. C2 Q03 maks 2.486 ms); karşılaştırmada medyan ve mantıksal okuma esas alındı. Mantıksal okuma her koşuda sabit.
+
+### 6.6 Plan özeti (nihai F)
+
+| Vaka | Kullanılan erişim | Mod | Not |
 |---|---|---|---|
-| Q01 | Kalemlerle JOIN'den sonra 3 ayrı `COUNT(DISTINCT)` → akış Table Spool ile 4 kez yeniden okunuyor (Worktable 3,6M sayfa) | Kalemleri önce sipariş başına topla, sonra sipariş düzeyinde tek geçiş (`COUNT(*)`, koşullu toplam) | `Orders(OrderDate)` INCLUDE `(Status, CustomerId)` |
-| Q02 | Tarih/il/durum için indeks yok → 2M satır tarama + sıralama; derin sayfada 50.000 satır için müşteri/ödeme araması | Önce yalnız sayfanın `OrderId`'lerini bul (keyset/"deferred join"), JOIN'i 50 satıra uygula | `Orders(ShipCityId, Status, OrderDate DESC, OrderId DESC)` INCLUDE `(OrderNo, CustomerId, TotalAmount)` |
-| Q03 | `COUNT(DISTINCT OrderId)` + SUM'lar → Table Spool (Worktable 3,2M sayfa) | Önce (sipariş, kategori) düzeyinde topla, sonra kategoriye | `OrderDetails(ProductId)` INCLUDE `(Quantity, LineTotal)` veya columnstore (E) |
-| Q04 | Orders iki kez taranıyor (biri `COUNT DISTINCT`, biri `HAVING`) | Tek geçiş: müşteri başına sayım + koşullu sayım | `Orders(Status, OrderDate)` INCLUDE `(CustomerId)` |
+| Q01 | `NCCI_Orders` Index Scan → Hash Match ×2 | **Batch** | Spool yok, DISTINCT yok |
+| Q02 | `IX_Orders_ShipCity_Status_OrderDate` seek (sayfa anahtarları) → 50 satır için PK/UQ seek | Row + Batch (sort) | Sort yalnız 50 satırda; `MemoryGrantWarning` (fazla bellek tahsisi, küçük) |
+| Q03 | `NCCI_Orders` + `NCCI_OrderDetails` Index Scan → Hash Match ×4 | **Batch** | Spool yok |
+| Q04 | `NCCI_Orders` Index Scan → Hash Match ×2 + Filter (HAVING) | **Batch** | Tek geçiş |
+
+Plan dosyaları: `perf/plans/<vaka>-<aşama>.sqlplan` (A, B, C1, C2, C1cand, C2cand, D, E, F).
+
+## 7. İndeksler
+
+### 7.1 Nihai mimari (`Profile=FINAL`)
+
+| İndeks | Tür | Anahtar / kolonlar | Hizmet ettiği sorgu | Boyut |
+|---|---|---|---|---|
+| `IX_Orders_ShipCity_Status_OrderDate` | Nonclustered rowstore | `(ShipCityId, Status, OrderDate DESC, OrderId DESC)` | Q02 Order Explorer (filtre + sıralama + OFFSET) | 34,9 MB |
+| `NCCI_Orders` | Nonclustered columnstore | `OrderId, OrderDate, Status, CustomerId, Subtotal` | Q01 KPI, Q04 tekrar alışveriş, Q03 sipariş filtresi | 33,8 MB |
+| `NCCI_OrderDetails` | Nonclustered columnstore | `OrderId, ProductId, Quantity, UnitPrice` | Q03 kategori cirosu | 28,2 MB |
+| **Toplam** | | | | **96,9 MB** (veri dosyası 712 MB'ın ~%14'ü) |
+
+### 7.2 Değerlendirilip alınmayanlar
+
+| İndeks | Boyut | Neden alınmadı |
+|---|---|---|
+| `IX_Orders_OrderDate` INCLUDE `(Status, CustomerId, Subtotal)` | 58,2 MB | C aşamasında Q01/Q04'ü hedefe indirdi ama columnstore varken **hiçbir planda kullanılmadı**; Q03'ü yavaşlattı |
+| `IX_OrderDetails_ProductId` INCLUDE `(Quantity, LineTotal)` | 91,0 MB | Q03'ü **yavaşlattı** (optimizer seçti; merge join yerine hash join) |
+| `IX_Orders_CustomerId_OrderDate` INCLUDE `(Status)` | 40,7 MB | **Hiçbir planda kullanılmadı** (Q04 tarih/columnstore erişimini seçti) |
+
+Depolama karşılaştırması: nihai üç indeks 96,9 MB; C düzeninin iki rowstore indeksi 93,1 MB idi — benzer maliyetle Q01/Q03/Q04'te ~×7–8 daha hızlı.
+
+### 7.3 Columnstore notları (SQL Server Express)
+
+- Express'te nonclustered columnstore ve **batch mode** çalışır (DOP 1). Express'in columnstore segment önbelleği sınırı (~352 MB) bu veri için yeterli (iki indeks 62 MB).
+- **Hesaplanan kolon** (`LineTotal`) columnstore'a alınamaz (hata 35307) → Q03 tutarı tanımıyla hesaplar (D47).
+- Sistem salt okunurdur; columnstore'un yazma maliyeti (delta store, yeniden sıkıştırma) bu proje için risk değildir. Veri yeniden üretilirse indeksler 04 ile yeniden kurulur.
 
 Ortak: Express'te paralellik olmadığından, okuma sayısını düşüren her değişiklik doğrudan süreye yansır.

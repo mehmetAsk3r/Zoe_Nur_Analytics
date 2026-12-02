@@ -1,0 +1,9 @@
+﻿
+IDX|OrderDetails|IX_OrderDetails_ProductId|NONCLUSTERED|91.0
+IDX|OrderDetails|NCCI_OrderDetails|NONCLUSTERED COLUMNSTORE|28.2
+IDX|Orders|IX_Orders_CustomerId_OrderDate|NONCLUSTERED|40.7
+IDX|Orders|IX_Orders_OrderDate|NONCLUSTERED|58.2
+IDX|Orders|IX_Orders_ShipCity_Status_OrderDate|NONCLUSTERED|34.9
+IDX|Orders|NCCI_Orders|NONCLUSTERED COLUMNSTORE|33.8
+
+

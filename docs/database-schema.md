@@ -243,10 +243,32 @@ Telefon tutulmaz (D22).
 6. SKU öneki = kategori kodu.
 7. Hacimler (D7) ve `SeedRuns` satır sayıları = gerçek sayılar.
 
-## 6. İndeksler (bu faz)
+## 6. İndeksler, prosedürler ve erişim
 
-Yalnız kısıtların oluşturduğu indeksler: 8 clustered PK + 8 UNIQUE (`Cities.Name`, `Categories.Code`, `Categories.Name`, `Products.Sku`, `Customers.CustomerNo`, `Customers.Email`, `Orders.OrderNo`, `Payments.OrderId`).
-FK kolonlarında indeks **yoktur** (SQL Server otomatik açmaz). Performans ölçümünün A aşaması bu durumdur; ek indeksler F4'te karşılaştırmalı olarak eklenir.
+**Kısıt indeksleri (F1):** 8 clustered PK + 8 UNIQUE (`Cities.Name`, `Categories.Code`, `Categories.Name`, `Products.Sku`, `Customers.CustomerNo`, `Customers.Email`, `Orders.OrderNo`, `Payments.OrderId`). FK kolonlarında ayrı indeks yoktur.
+
+**Performans indeksleri (F4, [04_indexes.sql](../database/04_indexes.sql) `Profile=FINAL`):**
+
+| İndeks | Tür | Kolonlar | Sorgu |
+|---|---|---|---|
+| `IX_Orders_ShipCity_Status_OrderDate` | Nonclustered rowstore | `(ShipCityId, Status, OrderDate DESC, OrderId DESC)` | Order Explorer |
+| `NCCI_Orders` | Nonclustered columnstore | `OrderId, OrderDate, Status, CustomerId, Subtotal` | KPI, tekrar alışveriş, kategori (sipariş filtresi) |
+| `NCCI_OrderDetails` | Nonclustered columnstore | `OrderId, ProductId, Quantity, UnitPrice` | Kategori cirosu |
+
+`LineTotal` hesaplanan kolon olduğu için columnstore'a alınamaz; sorgular tanımını (`Quantity × UnitPrice`) kullanır (D47). Ölçümler ve alınmayan adaylar: [performance.md](performance.md) §7. `01_schema.sql` doğrulaması `IX_%`/`NCCI_%` indekslerini kendi kapsamı dışında sayar (D54).
+
+**Stored procedure'ler (F4, [05_procedures.sql](../database/05_procedures.sql)):**
+
+| Prosedür | Parametreler | Sonuç kolonları |
+|---|---|---|
+| `dbo.usp_GetDashboardKpis` | `@StartDate date, @EndDate date` | `TotalOrders, Revenue, CustomerCount, RevenueOrders, AverageBasket` |
+| `dbo.usp_SearchOrders` | `@StartDate, @EndDate, @CityId tinyint, @Status tinyint, @PageNumber int = 1, @PageSize int = 50` | `OrderId, OrderNo, CustomerName, CityName, OrderDate, TotalAmount, PaymentMethod, Status` |
+| `dbo.usp_GetTopCategories` | `@StartDate, @EndDate` | `CategoryId, CategoryName, Revenue, UnitsSold, OrderCount` |
+| `dbo.usp_GetRepeatCustomerRate` | `@StartDate, @EndDate` | `PurchasingCustomers, RepeatCustomers, RepeatRatePct` |
+
+Doğrulama hataları (`THROW`): 50701 tarih zorunlu · 50702 tarih sırası · 50703 aralık > 1.100 gün · 50704 il/durum zorunlu · 50705 durum 1–5 · 50706 PageSize ∉ {25, 50, 100} · 50707 PageNumber 1–100.000.
+
+**Erişim (F4, [08_app_login.sql](../database/08_app_login.sql)):** rol `app_salespulse_reader` = yalnız bu 4 prosedürde `EXECUTE`; dbo şemasında `INSERT/UPDATE/DELETE/ALTER` **DENY**; tablolara doğrudan `SELECT` yok (prosedürler sahiplik zinciriyle okur). Login `salespulse_app` onay bekliyor (D52).
 
 ## 7. Çalıştırma
 

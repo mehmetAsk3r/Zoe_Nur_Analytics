@@ -13,7 +13,7 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 
 | # | Case şartı | Durum | Faz | Kanıt (beklenen) |
 |---|---|---|---|---|
-| G1 | Verimli SQL, Dapper, sunucu taraflı filtreleme ve sorgu optimizasyonu sergilenmeli | 🟡 Başlangıç (A) ölçümü + plan analizi + darboğaz tespiti tamam (F3); optimizasyon F4, Dapper F5 | F3–F5b, F10 | [performance.md](performance.md) §6–7 |
+| G1 | Verimli SQL, Dapper, sunucu taraflı filtreleme ve sorgu optimizasyonu sergilenmeli | 🟡 SQL tarafı tamam: A→F ölçülü optimizasyon, 5/5 hedef (F3–F4); Dapper ile tüketim F5 | F3–F5b, F10 | [performance.md](performance.md) §6–7 |
 | G2 | Satış eğilimi · müşteri hareketleri · bölgesel performans · ürün/kategori tek panelde | ❌ | F7, F9 | Ekranlar + öğe–sorgu eşlemesi |
 | G3 | Veri modeli ve üretim kodu AI araçlarıyla hazırlanır | ✅ Veri modeli (F1) ve üretim kodu (F2) AI destekli hazırlandı; yöntem README ve [data-generation.md](data-generation.md)'de, parametreler `SeedRuns`'ta | F1, F2, F10 | README "Veri üretim yöntemi" + `SeedRuns` |
 
@@ -84,11 +84,11 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | T3 | Parametrik sorgular | ❌ | F5 | S1 incelemesi |
 | T4 | JOIN | 🟡 Q01–Q03 SQL sorgularında (F3); uygulama katmanında F5 | F5–F9 | [database/queries/baseline/](../database/queries/baseline/) |
 | T5 | GROUP BY | 🟡 Q03, Q04 (F3); uygulama F5 | F5–F9 | aynı |
-| T6 | HAVING | 🟡 Q04 `HAVING COUNT(*) >= 2` (F3); uygulama F9 | F9 (tekrar alışveriş) | `Q04_RepeatCustomerRate.sql` |
-| T7 | En az 3 anlamlı stored procedure | ❌ | F4 | `05_procedures.sql` |
-| T8 | En az 3 sorgu ihtiyacına uygun indeks | ❌ | F4 | `04_indexes.sql` + eşleşme tablosu |
-| T9 | SQL tarafında OFFSET/FETCH veya keyset | 🟡 Q02 OFFSET/FETCH, sayfa 1 ve 1.000 ölçüldü (F3); SP/uygulama F4–F8 | F4, F8 | `Q02_OrderExplorer.sql` |
-| T10 | Execution plan + sorgu süresi ölçümü | ✅ 5 gerçek plan (`docs/perf/plans/*-A.sqlplan`) + 5 vaka × 7 ölçüm (min/medyan/maks, CPU, okuma, DOP); F4'te her aşama için tekrarlanacak | F3, F4 | [performance.md](performance.md) §6 · [ham CSV](perf/results/F3_A_baseline_runs.csv) |
+| T6 | HAVING | 🟡 Q04 ve `usp_GetRepeatCustomerRate` (`HAVING`, F3–F4); uygulama ekranı F9 | F9 (tekrar alışveriş) | `Q04_RepeatCustomerRate.sql` · `05_procedures.sql` |
+| T7 | En az 3 anlamlı stored procedure | ✅ 4 SP (`usp_GetDashboardKpis`, `usp_SearchOrders`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate`); VERIFY 9/9, girdi doğrulaması 9/9, D aşaması ölçüldü | F4 | [`05_procedures.sql`](../database/05_procedures.sql) · [performance.md](performance.md) §6.4 |
+| T8 | En az 3 sorgu ihtiyacına uygun indeks | ✅ 3 nihai indeks, her biri ölçülmüş bir sorguya hizmet eder (Q02 rowstore; Q01/Q03/Q04 columnstore ×2); 3 aday ölçülüp gerekçeyle reddedildi | F4 | [`04_indexes.sql`](../database/04_indexes.sql) · [performance.md](performance.md) §7 |
+| T9 | SQL tarafında OFFSET/FETCH veya keyset | ✅ `usp_SearchOrders` OFFSET/FETCH + deterministik sıralama; sayfa 1.000 = 18 ms (A: 275 ms); uygulama ekranı F8 | F4, F8 | `05_procedures.sql` |
+| T10 | Execution plan + sorgu süresi ölçümü | ✅ A–F aşamaları için gerçek planlar (`docs/perf/plans/`, 45 dosya) + her aşamada 5 vaka × 7 ölçüm (ham CSV) | F3, F4 | [performance.md](performance.md) §6 · [F4_comparison.csv](perf/results/F4_comparison.csv) |
 | T11 | Katmanlı yapı ve servis ayrımı | 🟡 **Katman yapısı kanıtlı** (6 proje, referanslar, `LayerDependencyTests`); iş servisleri F5'te | F0, F5 | [architecture.md](architecture.md) |
 | T12 | 2M satır C#'a çekilip GroupBy ile raporlanmaz | ❌ (veri erişimi yok) | F5–F9 | Her faz kod taraması |
 
@@ -96,17 +96,17 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 
 | # | Case şartı | Durum | Faz | Kanıt (beklenen) |
 |---|---|---|---|---|
-| P1 | ≥3 kritik sorgu öncesi/sonrası; koşullar ve indeksler açıklanmış | 🟡 "Öncesi" tamam: 4 sorgu (5 vaka), koşullar ve mevcut indeksler yazılı (F3); "sonrası" F4 | F3, F4 | [performance.md](performance.md) §4, §6 |
+| P1 | ≥3 kritik sorgu öncesi/sonrası; koşullar ve indeksler açıklanmış | ✅ 4 sorgu (5 vaka) A→F; koşullar (§4), indeksler ve alınmayanlar (§7), hızlanma ×9,3–×111 | F3, F4 | [performance.md](performance.md) §4, §6.4, §7 |
 | P2 | README: kurulum adımları | 🟡 Uygulama ve veritabanı kurulumu (şema, veri üretimi, kontroller) yazılı; API'nin veriyi okuması F5 | F10 | README |
 | P3 | README: tablo ilişkileri | ✅ README "Tablo ilişkileri" bölümü + ER diyagramı bağlantısı | F1, F10 | README |
 | P4 | README: veri üretim yöntemi | ✅ README "Veri üretim yöntemi" + [data-generation.md](data-generation.md) | F2, F10 | README |
-| P5 | README: performans bulguları | ❌ | F4, F10 | README |
+| P5 | README: performans bulguları | ✅ README "Performans bulguları" + performance.md | F4, F10 | README |
 | P6 | GitHub: çalışır uygulama kodu | ❌ (henüz commit yok) | F10 | Repo |
 | P7 | GitHub: veri üretim scripti | ❌ | F10 | Repo |
 | P8 | GitHub: SQL nesneleri | ❌ | F10 | Repo |
 | P9 | GitHub: dashboard ekran görüntüleri | ❌ | F10 | Repo |
 
-**Özet (01.12.2026, F3):** 62 madde · ✅ 15 (G3, V1–V6, V8–V12, T10, P3, P4) · 🟡 8 (G1, T4, T5, T6, T9, T11, P1, P2) · 🎨 23 · ❌ 16
+**Özet (02.12.2026, F4):** 62 madde · ✅ 20 (G3, V1, V2, V3, V4, V5, V6, V8, V9, V10, V11, V12, T7, T8, T9, T10, P1, P3, P4, P5) · 🟡 6 (G1, T4, T5, T6, T11, P2) · 🎨 23 · ❌ 13
 
 ## Bölüm B — Genişletilmiş gereksinimler (case dışı)
 
@@ -115,8 +115,8 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | X-API1 | API iş kuralı içermez | ✅ (mevcut tek uç: ping) | F0.3 → F5b | `SystemController` |
 | X-API2 | WebUI yalnız Typed HttpClient ile API'ye erişir; CORS yok | ✅ | F0.3 | `LayerDependencyTests` + manuel WebUI→API testi |
 | X-API3 | ProblemDetails + Swagger yalnız Development | ✅ | F0.3 | Prod Swagger 404, Dev 200 |
-| X-SEC | [security.md](security.md) S1–S12 | 🟡 S4, S11 ✅; S6–S10 kısmen | F0–F10 | security.md |
-| X-PERF1 | A–E aşamalı ölçüm | 🟡 A ✅ (F3, sıcak önbellek, 1+7); B–E F4 | F3–F5b | performance.md |
+| X-SEC | [security.md](security.md) S1–S12 | 🟡 S3 rolü ✅ (login onay bekliyor), S4, S11 ✅; S1/S2/S6–S10 kısmen | F0–F10 | security.md |
+| X-PERF1 | A–E aşamalı ölçüm | ✅ A, B, C1, C2, D, E + nihai F (+ 2 aday koşusu); her aşamada sonuç doğrulaması | F3–F4 | performance.md §6.4 |
 | X-PERF2 | Uygulama seviyesi yanıt süresi (medyan, p95) | ❌ | F5b | Ölçüm çıktısı |
 | X-PERF3 | Kapasite tahmini ile gerçek boyut karşılaştırması | ✅ Tahmin ~675 MB · gerçek 668,5 MB; veri dosyası 712 MB (%6,95) | F2, F4 | [performance.md](performance.md) §5 |
 | X-DATA1 | Tekrar üretilebilir seed (tohum + anchor) | ✅ Parmak izi 7/7 + sıralı tam döküm (348.589 satır, fark 0) + kesintiden devam = kesintisiz + farklı tohum farklı | F2 | [data-generation.md](data-generation.md) §5 |

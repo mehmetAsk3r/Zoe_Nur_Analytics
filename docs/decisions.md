@@ -97,6 +97,22 @@ Ayrıntı: [performance.md](performance.md).
 | D44 | Express paralel plan üretmez (`NoParallelPlansInDesktopOrExpressEdition`) → DOP 1 bir ayar değil sürüm sınırıdır; MAXDOP'a dokunulmaz | Plan XML kanıtı | ✅ (gözlem) |
 | D45 | `UPDATE STATISTICS … WITH FULLSCAN` yalnız `ZoeNurAnalyticsDb` 8 tablosunda, aşama A öncesi (01.12.2026) | Kullanıcı onayı; örneklemli istatistikler A'yı adaletsiz kılabilirdi | ✅ |
 
+## F4 — Optimizasyon kararları (02.12.2026)
+
+Ayrıntı: [performance.md](performance.md) §6.4–7.
+
+| # | Karar | Gerekçe | Durum |
+|---|---|---|---|
+| D46 | Q01'de ciro, sipariş düzeyinde saklanan `Orders.Subtotal` üzerinden toplanır (tanım değişmez: Σ LineTotal) | `Subtotal = Σ LineTotal` her üretimde `07` C07 ile 0 ihlal; kalem JOIN'i ve COUNT DISTINCT kalkar. VERIFY, F3 referansı ve kalem yolundan hesaplanan özgün sorguyla birebir karşılaştırır | ✅ |
+| D47 | Q03'te kalem tutarı `LineTotal`'ın tanımıyla hesaplanır: `CAST(Quantity * UnitPrice AS decimal(18,2))` | Hesaplanan kolon columnstore'a alınamaz (hata 35307); sonuç birebir aynı (VERIFY 9/9) | ✅ |
+| D48 | **Nihai indeksler:** `IX_Orders_ShipCity_Status_OrderDate` (Q02) · `NCCI_Orders` (Q01, Q04, Q03) · `NCCI_OrderDetails` (Q03). Toplam 96,9 MB | Ölçüm: beş hedefin beşi (F) | ✅ |
+| D49 | **Alınmayan indeksler:** `IX_Orders_OrderDate` (columnstore varken kullanılmadı, Q03'ü yavaşlattı) · `IX_OrderDetails_ProductId` (Q03'ü yavaşlattı) · `IX_Orders_CustomerId_OrderDate` (hiç kullanılmadı) | "Fayda sağlamayan indeks nihai mimariye girmez" | ✅ |
+| D50 | Columnstore Express'te kullanılır (batch mode, DOP 1) | Express uyumluluğu oluşturma + plan (`ActualExecutionMode=Batch`) ile doğrulandı; segment önbelleği sınırı (~352 MB) içinde | ✅ |
+| D51 | Dört SP (`usp_GetDashboardKpis`, `usp_SearchOrders`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate`): optimize sorgu gövdeleri; dinamik SQL yok; girdi doğrulaması (tarih zorunlu/sıralı/≤ 1.100 gün; PageSize ∈ {25, 50, 100}; PageNumber 1–100.000; Status 1–5) hata kodları 50701–50707; kolon adları DTO ile aynı | SP performans artışı **varsayılmadı**: D ≈ F (ölçüldü). Değeri güvenlik ve sözleşme | ✅ |
+| D52 | Uygulama erişimi: rol `app_salespulse_reader` = yalnız 4 SP'de EXECUTE; dbo şemasında INSERT/UPDATE/DELETE/ALTER DENY. Login `salespulse_app` **kullanıcı onayı bekliyor**; şifre yalnız `SALESPULSE_APP_PASSWORD` ortam değişkeninden | En düşük yetki (S3); rol öz-testi 6/6 | 🔵 login onayı |
+| D53 | Ölçüm atfı: her ölçümde ilgili `dm_exec_query_stats` kaydının `execution_count`'u tam 1 artmalı (SP'lerde ifade, prosedür nesnesi + etiketle bulunur) | Ölçümün doğru çalıştırmaya ait olduğu kesin | ✅ |
+| D54 | `01_schema.sql` "beklenmeyen indeks" kontrolü `IX_%` / `NCCI_%` adlarını dışlar; bunlar `04_indexes.sql`'in sorumluluğundadır | Şema doğrulaması indekslerle de çalışsın | ✅ |
+
 ## 15.10.2026 hazırlık kararlarının durumu (K1–K10)
 
 | # | Karar | Durum |
@@ -143,4 +159,7 @@ Windows 11 Home · Visual Studio 2022 Community, MSBuild 17.14.40 · .NET SDK 9.
 | TD8 | Bağlantı cümlesinde `TrustServerCertificate=True` | Yalnız yerel geliştirme için kabul edilebilir | Yayın öncesi geçerli sertifika |
 | TD9 | WebUI hâlâ şablon Bootstrap/jQuery içeriyor | Ölü bağımlılık | F6'da Tailwind ile değişir |
 | TD10 | SQL Server 2022 Express **RTM** (16.0.1000.6), kümülatif güncelleme (CU) uygulanmamış | Bilinen hata ve güvenlik düzeltmeleri yok | **F3–F4 boyunca bilinçli olarak korunur** (ölçüm karşılaştırılabilirliği). F4 sonrası bakım: aday CU28 (KB5125472, 16.0.4325.4) veya GDR (KB5132747, 16.0.1220.3) — yedek + doğrulama planı F3.0 raporunda |
+| TD12 | `usp_SearchOrders` şimdilik il ve durumu **zorunlu** alır, sıralama sabittir; Order Explorer'ın isteğe bağlı filtreleri (müşteri arama, tutar), kolon sıralaması (beyaz liste) ve toplam kayıt sayısı F8'de eklenecek | Ölçülen sorguyla birebir sözleşme | F8: isteğe bağlı filtrelerde "catch-all" plan sorunu ölçülerek tasarlanır |
+| TD14 | `08_app_login.sql` `CreateLogin=1` yolu şifreyi sqlcmd değişkeniyle SQL metnine yerleştirir; metin plan önbelleğine/Query Store'a düşebilir | Login oluşturulursa şifre sızıntısı riski (henüz login oluşturulmadı) | Onaydan önce yöntem değişecek: login'i şifre metne girmeden (ör. SSMS "New Login" veya `CREATE LOGIN` tek seferlik, önbelleğe alınmayan oturumda) oluşturmak; script yalnız kullanıcı + rol üyeliğini yapar |
+| TD13 | Q02 nihai planında `MemoryGrantWarning` (küçük fazla bellek tahsisi; columnstore sonrası batch sort) | Mutlak etki ~1 ms | İzlenir |
 | TD11 | Model sınırlamaları: ücretsiz kargo oranı %80,8 (ortalama sepet eşiğin çok üstünde) · en yüksek %10 müşterinin ciro payı %78,3 (yoğunlaşma yüksek) | Raporlarda bu oranlar gerçek pazar davranışı gibi yorumlanmamalı | Veri yeniden üretilmez (kullanıcı kararı F3); [data-generation.md](data-generation.md) §6 |

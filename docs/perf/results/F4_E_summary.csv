@@ -1,0 +1,6 @@
+﻿Tag,Label,Runs,MinMs,MedianMs,MaxMs,MedianCpuMs,LogicalReadsMin,LogicalReadsMax,PhysicalReadsMax,RowsMin,RowsMax,DopMin,DopMax
+SUM,Q01,7,27.7,29.1,51.7,29.1,4287,4287,0,1,1,1,1
+SUM,Q02-P1,7,1.0,1.1,1.2,1.1,749,749,0,50,50,1,1
+SUM,Q02-P1000,7,15.9,17.4,21.5,17.4,861,861,0,50,50,1,1
+SUM,Q03,7,211.1,222.9,236.7,222.9,6388,6388,0,10,10,1,1
+SUM,Q04,7,21.7,22.0,24.7,22.0,3307,3307,0,1,1,1,1

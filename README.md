@@ -13,14 +13,16 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 
 ## Mevcut durum
 
-> ⚠️ Altyapı (F0), şema (F1) ve sentetik veri (F2) tamamlandı. Uygulama henüz veriyi **okumuyor** (F5); performans ölçümü yapılmadı (F3).
+> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2) ve SQL performans çalışması (F3–F4) tamamlandı. Uygulama henüz veriyi **okumuyor** (Dapper repository'leri F5).
 
 | Hazır | Henüz yok |
 |---|---|
-| 6 projeli solution, katman referansları | Performans ölçümleri (F3–F4) |
-| Veritabanı şeması: 8 tablo, kısıtlar, 57 kısıt testi | Performans indeksleri ve stored procedure'ler (F4) |
-| **2.000.000 sipariş** · 3.614.558 kalem · 100.000 müşteri (sentetik) | Veriyi okuyan repository ve API uçları (F5) |
+| 6 projeli solution, katman referansları | Veriyi okuyan Dapper repository'leri ve API uçları (F5) |
+| Veritabanı şeması: 8 tablo, kısıtlar, 57 kısıt testi | Uygulama login'i `salespulse_app` (onay bekliyor) |
+| **2.000.000 sipariş** · 3.614.558 kalem · 100.000 müşteri (sentetik) | — |
 | Tablolar arası 19 tutarlılık kuralı + 22 dağılım testi | — |
+| 4 stored procedure · 3 performans indeksi · en düşük yetkili rol | — |
+| Ölçülmüş optimizasyon: A → nihai, ×9–×111 (5/5 hedef) | — |
 | Bağlantı fabrikası ve DI altyapısı | — |
 | API `GET /api/system/ping`, Swagger (Development) | Dashboard, Order Explorer, Sales Intelligence (F7–F9) |
 | WebUI → API Typed HttpClient bağlantısı | Tailwind / Stitch tasarımının uygulanması (F6) |
@@ -68,6 +70,30 @@ ER diyagramı, kolonlar, kısıtlar ve finansal tanımlar: [docs/database-schema
 
 Varsayımlar, sonuçlar ve tekrar üretilebilirlik kanıtı: [docs/data-generation.md](docs/data-generation.md)
 
+## Performans bulguları
+
+2.000.000 sipariş, SQL Server 2022 **Express** (paralel plan yok, DOP 1), sıcak önbellek, 1 ısınma + 7 ölçüm, medyan. Her aşamanın sonucu başlangıç sorgusuyla birebir aynı (doğrulandı).
+
+| Sorgu | Başlangıç (A) | Nihai | Hızlanma | Mantıksal okuma |
+|---|---|---|---|---|
+| Dashboard KPI'ları | 2.246 ms | **34 ms** | ×65 | 3.669.966 → 4.287 |
+| Order Explorer, sayfa 1 | 145 ms | **1,3 ms** | ×111 | 43.086 → 749 |
+| Order Explorer, sayfa 1.000 | 275 ms | **18 ms** | ×15 | 520.734 → 861 |
+| İlk 10 kategori | 2.185 ms | **235 ms** | ×9 | 3.256.666 → 6.388 |
+| Tekrar alışveriş oranı | 402 ms | **25 ms** | ×16 | 85.052 → 3.307 |
+
+**Ne işe yaradı:**
+- Sorguyu yeniden yazmak: `COUNT(DISTINCT)` ve Table Spool kaldırıldı, sipariş düzeyinde ön toplama, Order Explorer'da önce sayfa anahtarları.
+- 1 rowstore indeks: Order Explorer.
+- 2 nonclustered columnstore indeks: batch mode, Express'te de çalışıyor.
+
+**Ne işe yaramadı:**
+- Özgün sorgulara indeks eklemek bazılarını yavaşlattı.
+- İki aday indeks fayda sağlamadığı için alınmadı.
+- Stored procedure'e taşımak tek başına hız kazandırmadı.
+
+Ayrıntı: [docs/performance.md](docs/performance.md)
+
 ## Yerel kurulum
 
 ### Gereksinimler
@@ -88,7 +114,14 @@ sqlcmd -S $S -E -I -C -b -f 65001 -i database\02_seed.sql -v DatabaseName=ZoeNur
 # 3) Tutarlılık ve dağılım kontrolleri (salt okunur)
 sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\07_consistency_checks.sql
 sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -v Fingerprint=0 -i database\tests\02_seed_integrity_tests.sql
+# 4) Performans indeksleri, stored procedure'ler, uygulama rolü (repo kökünden)
+sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\04_indexes.sql -v Profile=FINAL
+sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\05_procedures.sql
+$env:SALESPULSE_APP_PASSWORD = 'unused'   # CreateLogin=0 iken kullanılmaz
+sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\08_app_login.sql -v CreateLogin=0 SelfTest=1
 ```
+
+Login oluşturma (`CreateLogin=1`) güçlü bir şifreyi yalnız `SALESPULSE_APP_PASSWORD` ortam değişkeninden okur; şifre hiçbir dosyaya yazılmaz.
 
 Kısıt testleri (`tests/01`) yalnız **boş** şemada çalışır; bu yüzden ayrı test veritabanı `ZoeNurAnalyticsTestDb`'de koşar ([docs/testing.md](docs/testing.md)).
 
@@ -134,4 +167,4 @@ Ayrıntı ve durum: [docs/roadmap.md](docs/roadmap.md)
 
 ## Bu README'de sonradan doldurulacak bölümler
 
-Case §08 gereği: performans bulguları (F4) · ekran görüntüleri (F10). (Tablo ilişkileri F1'de, veri üretim yöntemi F2'de eklendi.)
+Case §08 gereği: ekran görüntüleri (F10). (Tablo ilişkileri F1'de, veri üretim yöntemi F2'de, performans bulguları F4'te eklendi.)

@@ -40,7 +40,11 @@ Testler veritabanına ve ağa çıkmaz (F5'e kadar). `HttpClient` testleri `Http
 
 | [`database/03_baseline_measure.sql`](../database/03_baseline_measure.sql) `Mode=VERIFY` | Q01–Q04 sonuçları bağımsız sorgularla (farklı hesap yolu: `Subtotal`, `IN` alt sorgusu, pencere fonksiyonu, `ROW_NUMBER`) karşılaştırılır; Q02 sayfa 1.000'in dolu olduğu, Σ kategori cirosu = Q01 cirosu sınanır; referans değerler yazılır | **F3: 17/17** ([F3_A_verify.txt](perf/results/F3_A_verify.txt)) |
 
-F4'te optimize edilen her sorgu aynı VERIFY kontrollerinden ve [performance.md](performance.md) §6.3 referans değerleriyle **birebir** eşitlikten geçmek zorundadır.
+| [`database/06_after_measure.sql`](../database/06_after_measure.sql) `Mode=VERIFY` | Aday küme (BASELINE / OPTIMIZED / PROC) sonuçları (1) F3 referans değerleri/SHA-256 ve (2) aynı anda çalıştırılan özgün sorgu çıktısıyla iki yönlü `EXCEPT`; Q02 ve Q03'te **satır sırası** da karşılaştırılır | **F4: her aşamada 9/9** (B, C1, C2, C1cand, C2cand, E, F, D) |
+| `database/08_app_login.sql` `SelfTest=1` | Geçici `WITHOUT LOGIN` kullanıcıyla: SP EXECUTE izinli; tabloya SELECT, UPDATE, DELETE, DDL reddedilir; beyaz liste dışı PageSize → 50706. Kullanıcı sonunda silinir | **F4: 6/6** |
+| SP girdi doğrulaması (ad hoc, çıktı [F4_sp_validation.txt](perf/results/F4_sp_validation.txt)) | Ters tarih, NULL tarih, > 1.100 gün, NULL il, durum 9, PageSize 999, PageNumber 0, il parametresine metin (SQL injection denemesi → 8114), son sayfadan sonrası (boş, hata yok) | **F4: 9/9**, Orders hâlâ 2.000.000 |
+
+F4'te optimize edilen her sorgu ve SP, [performance.md](performance.md) §6.3 referans değerleriyle **birebir** eşittir.
 
 Hangi veritabanında koşar: şema testleri **yalnız boş** şemada → `ZoeNurAnalyticsTestDb`; tutarlılık ve dağılım testleri her ikisinde. Komutlar: [database-schema.md](database-schema.md) §7 ve [README](../README.md#veritabanı).
 

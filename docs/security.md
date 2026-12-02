@@ -5,14 +5,14 @@ Durum: ✅ Uygulandı ve doğrulandı · 🟡 Kısmen · ⬜ İlgili faz gelmedi
 
 | # | Standart | Uygulama | Doğrulama | Durum |
 |---|---|---|---|---|
-| S1 | Parametrik SQL | DataAccess'te tüm değerler `@param`; string için `DbString` | Kod incelemesi: SQL'de değer birleştirme yok | ⬜ F5 |
-| S2 | Beyaz listeli sıralama ve sayfa boyutu | `ToSqlOrderBy`; 25/50/100 | Birim testi | ⬜ F5 |
-| S3 | En düşük DB yetkisi | `08_app_login.sql`: `db_datareader` + SP'lerde `EXECUTE` | INSERT denemesi reddedilir | ⬜ F4 |
+| S1 | Parametrik SQL | SP'ler yalnız parametre kullanır, dinamik SQL yok (F4); DataAccess'te tüm değerler `@param`, string için `DbString` (F5) | F4: il parametresine metin enjeksiyonu denemesi → tür hatası 8114, veri değişmedi · DataAccess kod incelemesi F5 | 🟡 (SQL ✅, uygulama F5) |
+| S2 | Beyaz listeli sıralama ve sayfa boyutu | `usp_SearchOrders`: PageSize ∈ {25, 50, 100} (50706), PageNumber 1–100.000 (50707), sabit deterministik sıralama; kolon sıralaması için `ToSqlOrderBy` beyaz listesi F8 | F4 SP doğrulaması 9/9 · birim testi F5/F8 | 🟡 (sayfa boyutu ✅, kolon sıralaması F8) |
+| S3 | En düşük DB yetkisi | `08_app_login.sql`: rol `app_salespulse_reader` = **yalnız 4 SP'de EXECUTE**; dbo şemasında INSERT/UPDATE/DELETE/ALTER DENY; tablolara doğrudan SELECT yok. Login `salespulse_app` onay bekliyor; şifre yalnız ortam değişkeninden | F4 öz-testi 6/6 (geçici WITHOUT LOGIN kullanıcı: EXECUTE ✔, SELECT/UPDATE/DELETE/DDL reddedildi) | 🟡 (rol ✅, login onayı) |
 | S4 | User Secrets | `ConnectionStrings:ZoeNurAnalyticsDb` API User Secrets'te (`UserSecretsId` yalnız klasör kimliği, sır değil) | F0.2–F0.4 kaynak taraması: şifre/bağlantı cümlesi yok | ✅ |
 | S5 | CSV injection koruması | `=`, `+`, `-`, `@`, TAB, CR ile başlayan hücreye `'` öneki; en fazla 10.000 satır | Birim testi | ⬜ F8 |
 | S6 | XSS | Razor kodlaması; grafik verisi `JsonSerializer`; `@Html.Raw` yok | Kod taraması | 🟡 (şu an `@Html.Raw` yok) |
 | S7 | CancellationToken | Controller → istemci/repository zincirinde | WebUI ping: iptal testi ✅ · DataAccess ⬜ | 🟡 |
-| S8 | Zaman aşımı | HttpClient `Api:TimeoutSeconds` (10 sn); SQL `CommandTimeout` (30/60 sn) | HttpClient zaman aşımı testi ✅ · SQL ⬜ | 🟡 |
+| S8 | Zaman aşımı | HttpClient `Api:TimeoutSeconds` (10 sn); SQL `CommandTimeout` (30/60 sn); SP'lerde tarih aralığı ≤ 1.100 gün (50703) ağır sorgu yüzeyini sınırlar | HttpClient zaman aşımı testi ✅ · SP aralık sınırı ✅ · SQL CommandTimeout F5 | 🟡 |
 | S9 | Güvenli hata yönetimi | API: `AddProblemDetails` + Production'da `UseExceptionHandler`; WebUI: `/Home/Error`; ağ hataları kullanıcıya kontrollü mesaj | API kapalıyken WebUI 200 + uyarı (F0.3) | 🟡 (DB hataları F5) |
 | S10 | Yalnız yerel API | Kestrel yalnız `localhost` (`127.0.0.1`, `::1`); `AllowedHosts: localhost`; CORS yok; Swagger yalnız Development; CSV ucunda rate limit (F5b) | F0.3: dinleme adresleri, yabancı Host → 400, Prod Swagger → 404 | 🟡 (rate limit F5b) |
 | S11 | Git'e sır gitmemesi | `.gitignore` (`bin/`, `obj/`, `.vs/`, `*.user`), sırlar repo dışında | Commit öncesi `git add --dry-run` + tarama | ✅ (F0.4) |
