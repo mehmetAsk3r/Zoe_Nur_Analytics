@@ -27,7 +27,7 @@ Tarayıcı → WebUI Controller → I<Ad>ApiClient (Typed HttpClient) ─HTTPS�
 ```
 
 - WebUI istemcileri ağ hatalarında istisna fırlatmaz; durum nesnesi döner (bkz. `ApiPingResult`). Çağıranın iptali yukarı iletilir.
-- API hataları `ProblemDetails` olarak döner; Production'da ayrıntı gösterilmez.
+- API hataları `ProblemDetails` olarak döner; hiçbir ortamda ayrıntı (SQL, stack trace) gösterilmez. Hata zinciri: DataAccess sınıflar → Business kendi tipine çevirir → API 400/503/504/500'e eşler; API SQL istemcisini tanımaz (D64). Sözleşme: [api.md](api.md).
 
 ## 3. Klasör haritası
 
@@ -37,7 +37,7 @@ Mevcut (F0) ve planlanan (→ faz) öğeler:
 Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 ├─ AGENTS.md · README.md · global.json · Directory.Build.props · .gitignore · .gitattributes
 ├─ ZoeNurAnalytics.sln
-├─ docs/                                bu dokümanlar
+├─ docs/                                bu dokümanlar · API sözleşmesi: api.md
 ├─ database/
 │  ├─ 01_schema.sql … 08_app_login.sql  F1–F4 ✅ (şema, veri, ölçüm, indeks, SP, rol)
 │  └─ queries/ · tests/
@@ -52,22 +52,31 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 │  │  ├─ Connection/ISqlConnectionFactory.cs · SqlConnectionFactory.cs
 │  │  ├─ Repositories/ I+Dashboard · I+Order · I+SalesIntelligence Repository   F5 (Dapper, SP)
 │  │  │                StoredProcedureRunner (bağlantı + CommandDefinition + hata çevirisi) · RowValue
-│  │  ├─ Errors/StoredProcedureValidationException.cs (SQL 50701–50707)     F5
+│  │  ├─ Errors/ StoredProcedureValidationException (50701–50707) · DataSourceUnavailable · DataSourceTimeout   F5–F5b
 │  │  ├─ Options/DataAccessOptions.cs (CommandTimeoutSeconds)               F5
 │  │  └─ Extensions/ServiceRegistrations.cs              AddDataAccessServices()
 │  ├─ ZoeNurAnalytics.Business/
 │  │  ├─ Services/ I+Dashboard · I+Order · I+SalesIntelligence Service      F5
+│  │  ├─ Errors/ AnalyticsUnavailableException (→503) · AnalyticsTimeoutException (→504)   F5b
 │  │  ├─ Validation/ AnalyticsRequestValidator · ValidationLimits · ValidationErrorCodes
 │  │  │              ValidationFailure · RequestValidationException · StoredProcedureErrorTranslator   F5
 │  │  └─ Extensions/ServiceRegistrations.cs              AddBusinessServices()
 │  ├─ ZoeNurAnalytics.API/
-│  │  ├─ Controllers/SystemController.cs                 GET /api/system/ping
-│  │  └─ Extensions/ServiceRegistrations.cs              AddApiServices()
+│  │  ├─ Controllers/ System (ping) · Dashboard · Orders · SalesIntelligence     F5b — yalnız GET, yalnız Business arayüzleri
+│  │  ├─ Errors/ApiExceptionFilter.cs (bilinen hata → 400/503/504, InvalidFormat)   F5b
+│  │  └─ Extensions/ ServiceRegistrations → AddApiServices() · PipelineExtensions → UseApiPipeline()
 │  └─ ZoeNurAnalytics.WebUI/
+│     ├─ Controllers/ Dashboard · Orders · SalesIntelligence (F6 iskelet) · Home (Sistem Durumu, hata) · Components (yalnız Dev)
+│     ├─ ViewComponents/ SidebarNavigation · ApiStatus · UserProfileHeader · GlobalFilterBar   F6
+│     ├─ Navigation/AppNavigation.cs      tek menü tanımı + aktif sayfa                         F6
+│     ├─ Models/Components/ bileşen modelleri · ComponentStyles (sınıf eşlemeleri)              F6
+│     ├─ Models/ViewModels/ sayfa modelleri · PageSkeletons (veri yok, faz bilgisi)             F6
+│     ├─ Views/Shared/_Layout · Views/Partials/ (_Sidebar, _TopNav, _PageHeader, _KpiCard, _Badge, _FilterBar,
+│     │        _Pagination, _ChartContainer, _TableContainer, _Drawer, _Loading/_Empty/_ErrorState) · Views/Shared/Components/
+│     ├─ Styles/app.css · tailwind.config.js (token'lar) → wwwroot/css/app.css (derlenmiş)       F6
+│     ├─ wwwroot/js/app.js (çekmece) · js/charts/chart-setup.js · lib/ (Chart.js, fontlar, THIRD-PARTY.md)
 │     ├─ Services/Api/ ISystemApiClient · SystemApiClient · ApiOptions · ApiPingResult · ApiConnectionStatus
 │     ├─ Extensions/ServiceRegistrations.cs              RegisterServices()
-│     ├─ Models/HomeIndexViewModel.cs
-│     └─ Views/ (şimdilik şablon + sistem durumu; F6'da Stitch kabuğu)
 ├─ tests/ZoeNurAnalytics.Tests/         Api/ · DataAccess/ · Business/ · WebUI/ · Architecture/ · Integration/ (gerçek DB)
 ├─ Zoe_Nur_Tech/ · Zoe_Nur_Analytics.sln   ESKİ şablon — git dışı, silinmedi (TD6)
 ```
@@ -108,6 +117,8 @@ Yaşam döngüleri (D56): bağlantı fabrikası ve çalıştırıcı Singleton; 
 | `Urls`, `AllowedHosts: localhost` | API, WebUI | `appsettings.json` + `launchSettings.json` (portlar: [AGENTS.md](../AGENTS.md) §8) |
 
 ## 6. Tasarım kaynağı
+
+**Uygulandı (F6):** token'lar, kabuk, bileşenler, derleme ve tasarımdan bilinçli farklar → [frontend.md](frontend.md).
 
 - Ana kaynak: Stitch projesi **ZoeNur E-Commerce Analytics Dashboard** (`1465882974221226894`, 01.12.2026) ve içindeki *Frontend Implementation Guide*.
 - Nihai ekranlar (R2): Dashboard **`ecab9132aa5946babfc2cf72623b9867`**, Sales Intelligence **`b65c7c423ab24a16ad7a98e14561406f`**; tek token seti Dashboard sürümünden (slate tabanı, emerald/blue/indigo/rose/amber rozetleri, Plus Jakarta Sans, Material Symbols).

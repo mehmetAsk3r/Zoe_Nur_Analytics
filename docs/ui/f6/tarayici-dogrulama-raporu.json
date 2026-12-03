@@ -1,0 +1,573 @@
+{
+ "pages": {
+  "dashboard@1920x1080": {
+   "overflowX": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [
+    "dashboard\n                    Genel Bakış"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Genel Bakış",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending"
+   ],
+   "chartReady": true,
+   "chartVersion": "4.6.2",
+   "canvases": 0
+  },
+  "orders@1920x1080": {
+   "overflowX": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [
+    "receipt_long\n                    Sipariş Yönetimi"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Sipariş Yönetimi",
+   "numbersInKpi": 0,
+   "kpiStates": [],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  },
+  "sales@1920x1080": {
+   "overflowX": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [
+    "insights\n                    Satış Analitiği"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Satış Analitiği",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending"
+   ],
+   "chartReady": true,
+   "chartVersion": "4.6.2",
+   "canvases": 0
+  },
+  "status@1920x1080": {
+   "overflowX": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Sistem Durumu",
+   "numbersInKpi": 0,
+   "kpiStates": [],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  },
+  "components@1920x1080": {
+   "overflowX": false,
+   "scrollWidth": 1920,
+   "innerWidth": 1920,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Bileşen Kataloğu",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Loading",
+    "Empty",
+    "Error",
+    "Pending"
+   ],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  },
+  "dashboard@1440x900": {
+   "overflowX": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [
+    "dashboard\n                    Genel Bakış"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Genel Bakış",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending"
+   ],
+   "chartReady": true,
+   "chartVersion": "4.6.2",
+   "canvases": 0,
+   "contrast_failures": []
+  },
+  "orders@1440x900": {
+   "overflowX": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [
+    "receipt_long\n                    Sipariş Yönetimi"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Sipariş Yönetimi",
+   "numbersInKpi": 0,
+   "kpiStates": [],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0,
+   "contrast_failures": []
+  },
+  "sales@1440x900": {
+   "overflowX": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [
+    "insights\n                    Satış Analitiği"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Satış Analitiği",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending"
+   ],
+   "chartReady": true,
+   "chartVersion": "4.6.2",
+   "canvases": 0,
+   "contrast_failures": []
+  },
+  "status@1440x900": {
+   "overflowX": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Sistem Durumu",
+   "numbersInKpi": 0,
+   "kpiStates": [],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0,
+   "contrast_failures": []
+  },
+  "components@1440x900": {
+   "overflowX": false,
+   "scrollWidth": 1440,
+   "innerWidth": 1440,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Bileşen Kataloğu",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Loading",
+    "Empty",
+    "Error",
+    "Pending"
+   ],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0,
+   "contrast_failures": []
+  },
+  "dashboard@1024x768": {
+   "overflowX": false,
+   "scrollWidth": 1024,
+   "innerWidth": 1024,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [
+    "dashboard\n                    Genel Bakış"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Genel Bakış",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending"
+   ],
+   "chartReady": true,
+   "chartVersion": "4.6.2",
+   "canvases": 0
+  },
+  "orders@1024x768": {
+   "overflowX": false,
+   "scrollWidth": 1024,
+   "innerWidth": 1024,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [
+    "receipt_long\n                    Sipariş Yönetimi"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Sipariş Yönetimi",
+   "numbersInKpi": 0,
+   "kpiStates": [],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  },
+  "sales@1024x768": {
+   "overflowX": false,
+   "scrollWidth": 1024,
+   "innerWidth": 1024,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [
+    "insights\n                    Satış Analitiği"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Satış Analitiği",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending"
+   ],
+   "chartReady": true,
+   "chartVersion": "4.6.2",
+   "canvases": 0
+  },
+  "status@1024x768": {
+   "overflowX": false,
+   "scrollWidth": 1024,
+   "innerWidth": 1024,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Sistem Durumu",
+   "numbersInKpi": 0,
+   "kpiStates": [],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  },
+  "components@1024x768": {
+   "overflowX": false,
+   "scrollWidth": 1024,
+   "innerWidth": 1024,
+   "sidebarVisible": true,
+   "menuButtonVisible": false,
+   "activeNav": [],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Bileşen Kataloğu",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Loading",
+    "Empty",
+    "Error",
+    "Pending"
+   ],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  },
+  "dashboard@768x1024": {
+   "overflowX": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "sidebarVisible": false,
+   "menuButtonVisible": true,
+   "activeNav": [
+    "dashboard\n                    Genel Bakış"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Genel Bakış",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending"
+   ],
+   "chartReady": true,
+   "chartVersion": "4.6.2",
+   "canvases": 0
+  },
+  "orders@768x1024": {
+   "overflowX": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "sidebarVisible": false,
+   "menuButtonVisible": true,
+   "activeNav": [
+    "receipt_long\n                    Sipariş Yönetimi"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Sipariş Yönetimi",
+   "numbersInKpi": 0,
+   "kpiStates": [],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  },
+  "sales@768x1024": {
+   "overflowX": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "sidebarVisible": false,
+   "menuButtonVisible": true,
+   "activeNav": [
+    "insights\n                    Satış Analitiği"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Satış Analitiği",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending"
+   ],
+   "chartReady": true,
+   "chartVersion": "4.6.2",
+   "canvases": 0
+  },
+  "status@768x1024": {
+   "overflowX": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "sidebarVisible": false,
+   "menuButtonVisible": true,
+   "activeNav": [],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Sistem Durumu",
+   "numbersInKpi": 0,
+   "kpiStates": [],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  },
+  "components@768x1024": {
+   "overflowX": false,
+   "scrollWidth": 768,
+   "innerWidth": 768,
+   "sidebarVisible": false,
+   "menuButtonVisible": true,
+   "activeNav": [],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Bileşen Kataloğu",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Loading",
+    "Empty",
+    "Error",
+    "Pending"
+   ],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  },
+  "dashboard@390x844": {
+   "overflowX": false,
+   "scrollWidth": 390,
+   "innerWidth": 390,
+   "sidebarVisible": false,
+   "menuButtonVisible": true,
+   "activeNav": [
+    "dashboard\n                    Genel Bakış"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Genel Bakış",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending"
+   ],
+   "chartReady": true,
+   "chartVersion": "4.6.2",
+   "canvases": 0
+  },
+  "orders@390x844": {
+   "overflowX": false,
+   "scrollWidth": 390,
+   "innerWidth": 390,
+   "sidebarVisible": false,
+   "menuButtonVisible": true,
+   "activeNav": [
+    "receipt_long\n                    Sipariş Yönetimi"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Sipariş Yönetimi",
+   "numbersInKpi": 0,
+   "kpiStates": [],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  },
+  "sales@390x844": {
+   "overflowX": false,
+   "scrollWidth": 390,
+   "innerWidth": 390,
+   "sidebarVisible": false,
+   "menuButtonVisible": true,
+   "activeNav": [
+    "insights\n                    Satış Analitiği"
+   ],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Satış Analitiği",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending"
+   ],
+   "chartReady": true,
+   "chartVersion": "4.6.2",
+   "canvases": 0
+  },
+  "status@390x844": {
+   "overflowX": false,
+   "scrollWidth": 390,
+   "innerWidth": 390,
+   "sidebarVisible": false,
+   "menuButtonVisible": true,
+   "activeNav": [],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Sistem Durumu",
+   "numbersInKpi": 0,
+   "kpiStates": [],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  },
+  "components@390x844": {
+   "overflowX": false,
+   "scrollWidth": 390,
+   "innerWidth": 390,
+   "sidebarVisible": false,
+   "menuButtonVisible": true,
+   "activeNav": [],
+   "fontJakarta": true,
+   "fontIcons": true,
+   "bodyFont": "\"Plus Jakarta Sans\", sans-serif",
+   "h1": "Bileşen Kataloğu",
+   "numbersInKpi": 0,
+   "kpiStates": [
+    "Loading",
+    "Empty",
+    "Error",
+    "Pending"
+   ],
+   "chartReady": false,
+   "chartVersion": null,
+   "canvases": 0
+  }
+ },
+ "interactions": {
+  "mobile_menu": {
+   "expanded_before": "false",
+   "drawer_visible": true,
+   "expanded_after_open": "true",
+   "focus_inside": true,
+   "body_scroll_locked": true,
+   "active_in_drawer": [
+    "receipt_long\n                    Sipariş Yönetimi"
+   ],
+   "focus_trapped_after_12_tabs": true,
+   "closed_by_escape": true,
+   "focus_returned_to_button": true,
+   "expanded_after_close": "false",
+   "closed_by_backdrop": true,
+   "navigated_via_drawer": "https://localhost:7120/SalesIntelligence"
+  },
+  "keyboard": {
+   "first_tab": "İçeriğe geç",
+   "skip_link_visible": true,
+   "focus_on_main": "main",
+   "third_tab_element": "dashboard Genel Bakış",
+   "focus_outline": "solid 3px"
+  },
+  "drawer": {
+   "visible": true,
+   "focus_inside": true,
+   "closed_by_escape": true,
+   "focus_returned": true
+  }
+ },
+ "external_requests": [],
+ "console_errors": [],
+ "failed_requests": []
+}

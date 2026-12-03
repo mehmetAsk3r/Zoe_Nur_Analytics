@@ -3,16 +3,17 @@
 ## Çalıştırma
 
 ```powershell
-dotnet test ZoeNurAnalytics.sln                                                        # hepsi (106) — veritabanı gerekir
-dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # yalnız birim + mimari (92), DB gerekmez
-dotnet test ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, yalnız okuma (13)
-dotnet test ZoeNurAnalytics.sln --filter "Category=Performance"                         # Dapper çağrı süresi (1) — TEK BAŞINA çalıştırın
+dotnet test ZoeNurAnalytics.sln                                                        # hepsi (285) — veritabanı gerekir
+dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # birim + mimari + HTTP + WebUI (260), DB gerekmez
+dotnet test ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, yalnız okuma (23)
+dotnet test ZoeNurAnalytics.sln --filter "Category=Performance"                         # Dapper + HTTP süresi (2) — TEK BAŞINA çalıştırın
 dotnet test ZoeNurAnalytics.sln --filter "FullyQualifiedName~SystemApiClientTests"     # tek sınıf
 ```
 
 - Birim ve mimari testleri veritabanına ve ağa çıkmaz. `HttpClient` testleri `HttpMessageHandler` stub'ı, servis testleri elle yazılmış sahte repository'ler kullanır (mock kütüphanesi yok).
 - **Veritabanı testleri** (D60): bağlantı API User Secrets'taki `ConnectionStrings:ZoeNurAnalyticsDb`'den (ya da `ConnectionStrings__ZoeNurAnalyticsDb` ortam değişkeninden) okunur; yalnız `ZoeNurAnalyticsDb` kabul edilir. Bağlantı yoksa ya da başka veritabanını gösteriyorsa testler **kırmızı** olur — atlanmış ya da başarılı görünmez. Yalnız okuma yapılır (4 SP + iki katalog sorgusu).
 - Ölçüm testi tam paketle birlikte koşarsa sonuç parameter sniffing'den etkilenebilir ([performance.md](performance.md) §8.3, TD15); sayı raporlanacaksa tek başına çalıştırılır.
+- **HTTP testleri** (F5b, D67): API test içinde gerçek Kestrel ile `127.0.0.1:0`'da, uygulamanın kendi `AddApiServices` + `UseApiPipeline` koduyla başlar (`Api/TestApiHost.cs`); yeni NuGet paketi yok. Veritabanı gerektirmeyen HTTP testlerinde Business servisleri gerçek, repository'ler test çiftidir. SQL Server servisi hiçbir testte durdurulmaz.
 
 ## Test türleri
 
@@ -25,9 +26,9 @@ dotnet test ZoeNurAnalytics.sln --filter "FullyQualifiedName~SystemApiClientTest
 | SQL tutarlılık | Σ kalem = `Subtotal`, durum–tarih kuralları, hacimler | F2 |
 | Manuel | Faz kapanışında senaryo tablosu | Her faz |
 
-## Mevcut testler (F5: 106 / 106 geçti · 02.12.2026)
+## Mevcut testler (F6: 285 / 285 geçti · 03.12.2026)
 
-F0.4'ün 24 testi korunuyor; F5'te 82 test eklendi (68 birim/mimari + 13 entegrasyon + 1 ölçüm).
+F0.4'ün 24 testi korunuyor; F5'te 82, F5b'de 55, **F6'da 124** test eklendi (WebUI sayfa/navigasyon/API durumu 28 · bileşen 25 · ön yüz dosyaları 71; hepsi DB'siz).
 
 | Dosya | Test | Doğruladığı |
 |---|---|---|
@@ -35,9 +36,16 @@ F0.4'ün 24 testi korunuyor; F5'te 82 test eklendi (68 birim/mimari + 13 entegra
 | `Business/OrderServiceTests.cs` | 38 | Bütün değerler + token iletimi · varsayılan sayfalama (1/50) · durum 0/6/255 ve eksik · il 0/82/255 ve eksik · il sınırları 1/81 · sayfa no 0/-1/100.001/`int.MaxValue` · sınırlar 1/100.000 · sayfa boyutu 0/10/49/51/1.000/-50 · 25/50/100 · ters tarih · **bütün hatalar tek seferde** · sayfadan fazla satır → hata · **SP kodlarının 7/7 eşlemesi** (mesajda SQL ayrıntısı yok) · iptal yayılır. Her geçersiz durumda repository **hiç çağrılmaz** |
 | `Business/SalesIntelligenceServiceTests.cs` | 4 | İki metotta tarih + token iletimi · geçersiz aralıkta repository çağrılmaz · 10'dan fazla kategori → hata |
 | `Business/BusinessServiceRegistrationTests.cs` | 11 | 7 kaydın yaşam döngüsü (çalıştırıcı Singleton, repository/servis Scoped) · `ValidateScopes` + `ValidateOnBuild` ile çözülme · timeout varsayılanı 30 · 0 ve 301 → `OptionsValidationException` |
-| `Architecture/AssemblyDependencyTests.cs` | 4 | Business derlemesinde ASP.NET Core / Dapper / SqlClient yok · DataAccess'te ASP.NET Core yok · Entity yalnız çalışma zamanı · hiçbir katmanda EF Core yok |
+| `Architecture/AssemblyDependencyTests.cs` | 7 | Business derlemesinde ASP.NET Core / Dapper / SqlClient yok · DataAccess'te ASP.NET Core yok · Entity yalnız çalışma zamanı · hiçbir katmanda EF Core yok · **API derlemesinde Dapper/SqlClient yok · 3 analitik controller yalnız Business servis arayüzü alır · bütün action'lar GET** |
 | `Integration/StoredProcedureIntegrationTests.cs` | 13 | **F3 referansları:** KPI değerleri · Order Explorer s.1 ve s.1.000 SHA-256 (+ 50 satır, sıra SQL'den, durum) · ilk 10 kategori SHA-256 · tekrar oranı · boş aralık: 0'lar ve `null` oranlar · **DTO ↔ SP kolon adı/sırası/tipi 4/4** · Business atlanırsa SP reddi (50706, 50702) tipli istisnaya çevrilir · hazır iptal · çalışan sorgunun iptali |
 | `Integration/DataAccessPerformanceTests.cs` | 1 | 5 senaryo × (1 ısınma + 7 ölçüm); her ölçülen çağrının sonucu referansla aynı |
+| `Api/ApiHttpTests.cs` | 41 | Gerçek HTTP, DB gerekmez: ping · KPI 200 + camelCase + **decimal ölçeği** (`1234.50`) · sipariş filtrelerinin aynen iletilmesi · boş sonuç 200 · **14 Business doğrulama senaryosu** (alan + kod; repository hiç çağrılmaz) · **6 biçim hatası** (`InvalidFormat`, il parametresine enjeksiyon denemesi dahil) · **gerçek SqlClient bağlantı hatası → 503** · zaman aşımı → 504 · SP reddi → 400 · beklenmeyen hata → 500 (Production ve Development; gövdede sızıntı yok) · **istemci iptali repository'ye iner** · POST/PUT/DELETE 405 · bilinmeyen yol 404 · Swagger Dev (5 yol, açıklama, örnek, hata kodları) / Prod 404 · yabancı Host 400 |
+| `Integration/ApiHttpIntegrationTests.cs` | 8 | Gerçek DB + gerçek HTTP: KPI, Order Explorer s.1 ve s.1.000, ilk 10 kategori, tekrar oranı **F3 referansıyla birebir** (JSON'dan geri okunan değerlerle SHA-256) · HTTP sonucu = doğrudan servis sonucu · boş aralık 200 · geçersiz istek 400 |
+| `Integration/DataAccessTimeoutIntegrationTests.cs` | 2 | Gerçek komut zaman aşımı (1 sn + `WAITFOR`) → `DataSourceTimeoutException` · ulaşılamayan sunucu → `DataSourceUnavailableException` |
+| `Integration/ApiPerformanceTests.cs` | 1 | 5 senaryo × (1 ısınma + 7 ölçüm) HTTP; durum, boyut, her yanıt referansla aynı |
+| `WebUI/WebUiPageTests.cs` | 28 | Gerçek HTTP (WebUI gerçek Kestrel, `TestWebUiHost`): 4 rota 200 + başlık + **tek aktif menü öğesi** (masaüstü + mobil) · bilinmeyen yol 404 · menü bağlantıları, mobil menü düğmesi, "İçeriğe geç" · bileşen kataloğu yalnız Development · **API bağlı → rozet, istek başına tek ping** · **API kapalı (gerçek HttpClient, ulaşılamayan adres) → sayfalar 200 + kontrollü mesaj** · Sistem Durumu `data-api-status` · **sahte değer yok** (Ready yok, canvas yok, satır yok, ₺/% + rakam yok, tasarımdaki sahte metinler yok) · yalnız yerel kaynak, Bootstrap/jQuery yok · Chart.js yalnız grafik sayfalarında · yerel dosyalar sunuluyor · şablon kalıntıları 404 · hata sayfası ayrıntısız |
+| `WebUI/WebUiComponentTests.cs` | 25 | Rozet renkleri (5 durum, rehber §2) · sayfalama hesabı (4 durum + pasif) · navigasyon aktifliği · sayfa iskeletlerinde Ready/değer yok · **gerçek Razor çıktısı** (test derlemesindeki `ComponentTestController`): KPI değeri yalnız Ready'de · rozet · durum bileşenleri `role` · sayfalama aralığı ve pasif düğmeler · **grafik yapılandırmasındaki `<script>` kodlanıyor** · tablo durumu kaydırma alanı dışında · filtre pasif/etkin · çekmece `role="dialog"` |
+| `WebUI/FrontendAssetTests.cs` | 71 | **Derlenmiş CSS her bileşen sınıfını içeriyor** (Tailwind safelist; 50 bileşen sınıfı + 5 kabuk sınıfı) · CSS yalnız yerel font · `tailwind.config.js` D-B token'ları · yerel kütüphaneler + lisanslar · THIRD-PARTY envanteri · Bootstrap/jQuery klasörleri yok · `Views`'ta `Html.Raw(` ve dış URL yok · WebUI derlemesi Business/DataAccess/Dapper/SqlClient referans etmiyor |
 | `DataAccess/DataAccessServiceRegistrationTests.cs` | 5 | Fabrika singleton · her çağrıda yeni, kapalı `SqlConnection` · bağlantı cümlesi eksikse açılışta hata (null/boş/boşluk) |
 | `Api/SystemControllerTests.cs` | 1 | Ping 200, `status=ok`, servis adı, sabit `TimeProvider` saati |
 | `WebUI/SystemApiClientTests.cs` | 9 | Başarı + doğru yol · API kapalı · HttpClient zaman aşımı · çağıran iptali yukarı iletilir · HTTP 500 · bozuk JSON · `null` · `status=down` · HTML yanıt |
@@ -83,6 +91,37 @@ Test veritabanında, pilot parametreleriyle. Ayrıntı: [data-generation.md](dat
 | Koruma | Dolu DB'de farklı tohum | 50111 ile durdu |
 
 ## Manuel doğrulama kaydı
+
+### F6 (03.12.2026) — tarayıcı testleri (C# testlerinden AYRI)
+
+Gerçek **Chrome** (Playwright 1.65, `channel=chrome`, geçici sanal ortamda; projeye bağımlılık eklenmedi), gerçek süreçler (API 7110 + WebUI 7120, HTTPS, Development). Ham rapor: [ui/f6/tarayici-dogrulama-raporu.json](ui/f6/tarayici-dogrulama-raporu.json) · görüntüler: [ui/f6/](ui/f6/)
+
+| Senaryo | Sonuç |
+|---|---|
+| 5 çözünürlük (1920×1080 · 1440×900 · 1024×768 · 768×1024 · 390×844) × 5 sayfa | 25/25 açıldı · **yatay taşma 0** |
+| ≥ 1024 px kenar çubuğu, < 1024 px menü düğmesi | 25/25 doğru |
+| Aktif menü öğesi | Her sayfada doğru (masaüstü + çekmece) |
+| Plus Jakarta Sans (ğüşıöçİĞÜŞÖÇ) + Material Symbols yüklü | 25/25 |
+| KPI kartlarında rakam · çizilen grafik | 0 · 0 (Chart.js 4.6.2 yüklü, `ZN.charts.ready`) |
+| Dış istek · konsol hatası · başarısız istek | 0 · 0 · 0 |
+| Kontrast (1440 px, görünür etkin metin, WCAG AA) | 0 ihlal (devre dışı öğeler kapsam dışı) |
+| Mobil menü (390): aç → odak içeride → 12× Tab yine içeride → Esc kapanır → odak düğmeye döner → arka plan tıklamasıyla kapanır → çekmeceden sayfa geçişi | ✅ hepsi · `aria-expanded` false→true→false · arka plan kayması kilitli |
+| Klavye: ilk Tab "İçeriğe geç" (görünür) → Enter → odak `main` · menüde odak çerçevesi | ✅ (`solid 3px`) |
+| Genel çekmece (bileşen kataloğu): aç, odak içeride, Esc, odak geri | ✅ |
+| Stitch ile yan yana (1280 px, 2×) | D-B ve S-B karşılaştırma görüntüleri; kalan farklar [frontend.md](frontend.md) §7 |
+
+### F5b (03.12.2026) — gerçek süreç, HTTPS 7110, gerçek User Secrets bağlantısı
+
+| Senaryo | Development | Production |
+|---|---|---|
+| `GET /api/system/ping` | 200 | 200 |
+| `/swagger/v1/swagger.json` | 200 (22 KB) | **404** |
+| Dört analitik uç (2025, il 34, durum 3) | 200 · 116 / 9.382 / 1.100 / 75 B | 200 · aynı |
+| Ters tarih | 400 `application/problem+json` | 400 |
+| Yabancı Host başlığı | 400 (ASP.NET host filtresi, `text/html`) | 400 |
+| `http://localhost:5110` | 307 → HTTPS | 307 |
+| Dinleme | yalnız `127.0.0.1`, `::1` | aynı |
+| Veritabanı önce/sonra | satır sayıları, `Orders` sağlama toplamı, 4 SP, 19 indeks **aynı** | |
 
 ### F2 (01.12.2026)
 

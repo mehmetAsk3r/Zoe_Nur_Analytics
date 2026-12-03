@@ -128,6 +128,35 @@ Kullanıcı onayları (F5 talimatı): geliştirmede **Windows kimlik doğrulamas
 | D61 | **Veri erişim ölçümü ayrı metriktir:** istemci duvar saati (havuzdan bağlantı + SP + ağ + eşleme), 1 ısınma + 7 ölçüm; SQL benchmark'ıyla (sunucu `dm_exec_query_stats`) aynı tabloda karıştırılmaz | performance.md §8 | ✅ |
 | D62 | Roadmap F5 kapsamı daraltıldı: `AnalyticsFilter` yerine ekran ihtiyacına göre `DateRangeRequest` + `OrderSearchRequest`; `ToSqlOrderBy` (kolon sıralaması) ve CSV üreticisi **F8**'e (Order Explorer'ın işi; kullanıcı kararı TD12) | "Kullanılmayacak model oluşturma" (F5 talimatı) | ✅ |
 
+## F5b — API kararları (03.12.2026)
+
+Sözleşme: [api.md](api.md). Kullanıcı onayları (F5b talimatı): uçlar `/api/dashboard/kpis`, `/api/orders`, `/api/sales-intelligence/top-categories`, `/api/sales-intelligence/repeat-customer-rate`; sarmalayıcı yok; boş liste 200; 504 yalnız zaman aşımı anlamında; TD14–TD16 korunur, SQL Server yapılandırması değişmez.
+
+| # | Karar | Gerekçe | Durum |
+|---|---|---|---|
+| D63 | **Uçlar yalnız GET**, sorgu dizesi camelCase, mevcut istek modelleri `[FromQuery]` ile; yanıt doğrudan DTO / `PagedResult<T>` (sarmalayıcı yok); kod alanları (`status`, `paymentMethod`) sayı | Salt okunur sistem; DTO'lar zaten SP sözleşmesi; WebUI etiketleri kendisi basar | ✅ |
+| D64 | **Hata eşleme zinciri:** DataAccess sınıflar (bağlantı açılırken hata → `DataSourceUnavailableException`; sorgu sırasında SqlClient -2 → `DataSourceTimeoutException`; 50701–50707 → `StoredProcedureValidationException`), Business kendi tipine çevirir (`AnalyticsUnavailableException`, `AnalyticsTimeoutException`, `RequestValidationException`), API yalnız Business tiplerini eşler: **400 / 503 / 504**; istemci iptali 499 (gövdesiz); diğer her şey 500. Biçim (model bağlama) hataları da aynı 400 biçiminde, kod `InvalidFormat`; alan adları camelCase | API SQL istemcisini tanımaz (testle korunur); kullanıcı tek biçim görür; 504 yalnız veri kaynağı zaman aşımı | ✅ |
+| D65 | `UseExceptionHandler` **her ortamda** (Development dahil) + `UseStatusCodePages`: beklenmeyen hata ayrıntısız 500 ProblemDetails; geliştirici hata sayfası (stack trace) API yanıtına çıkmaz | F5b şartı: stack trace yanıtta yok; Development'ta da testle doğrulandı | ✅ |
+| D66 | Controller'larda `[Produces("application/json")]` **kullanılmaz** (sonuç filtresi olarak hata yanıtlarının `application/problem+json` tipini eziyordu); içerik tipi yalnız `ProducesResponseType` meta verisinde | Testte yakalandı (6 test kırmızı) | ✅ |
+| D67 | **HTTP testleri yeni paket olmadan:** API, test içinde gerçek Kestrel ile `127.0.0.1:0`'da, uygulamanın kendi `AddApiServices` + `UseApiPipeline` koduyla başlar (`TestApiHost`); `Microsoft.AspNetCore.Mvc.Testing` eklenmedi. Hata senaryoları: Business gerçek, repository test çifti; bağlantı hatası için ulaşılamayan adres (`127.0.0.1,1`); zaman aşımı için 1 sn timeout + `WAITFOR` (salt okunur). SQL Server servisi durdurulmaz | Gerçek HTTP; gereksiz NuGet yok (F5b şartı) | ✅ |
+| D68 | **HTTP yanıt süresi ayrı metrik:** istemci gönderimi → gövdenin tamamı okundu; yerel geri döngü HTTP, Production ortamı, 1 ısınma + 7 ölçüm; SQL (F4) ve Dapper (F5) tablolarıyla karıştırılmaz | performance.md §9 | ✅ |
+| D69 | API ve Entity'de XML yorum dosyası (Swagger açıklama + örnek); bu iki projede CS1591 (açıklamasız public üye) bastırılır | "0 uyarı" korunur | ✅ |
+
+## F6 — Ön yüz kararları (03.12.2026)
+
+Ayrıntı: [frontend.md](frontend.md). Kullanıcı kararları (F6 talimatı): Stitch onaylı ekranlar D-B + S-B, ortak token D-B; yeni tasarım yok; yerel kütüphaneler, CDN yok; React/Angular/Vue/zorunlu Node.js yok; gerçek veri F7–F9; Git yazma işlemleri kalıcı olarak yalnız kullanıcıda (AGENTS §10); F5b commit'i beklenmeden geliştirme.
+
+| # | Karar | Gerekçe | Durum |
+|---|---|---|---|
+| D70 | **Token'lar tek merkezde:** D-B'nin Tailwind yapılandırması (49 renk, köşe yarıçapları, Plus Jakarta Sans) `tailwind.config.js`'e birebir kopyalandı. Bileşen sınıf eşlemeleri C#'ta tam metin (`ComponentStyles`); Tailwind `Models/ViewComponents/Navigation` .cs dosyalarını da tarar | Tasarımla birebir; çalışma anında birleştirilen sınıf CSS'ten düşmesin (test: her bileşen sınıfı derlenmiş CSS'te) | ✅ |
+| D71 | **Sahte veri yok:** analitik bileşenler F6'da `Pending` durumundadır ve bağlanacakları fazı söyler; değer yalnız `Ready`'de yazılır. Tasarımdaki kişi adı/fotoğrafı, "CANLI VERİ AKIŞI", "Son güncelleme", örnek sayılar alınmadı; sahte telemetri rozeti yerine **gerçek API bağlantı durumu** | Case + AGENTS §6.6; çalışmayan öğe çalışıyor gibi görünmez | ✅ |
+| D72 | Kontrast için tek sapma: metin olarak kullanılan `text-outline` (#94a3b8, 2,6:1) yerine `text-on-surface-variant` (#64748b, 4,8:1); kaydırma çubukları gizlenmez | WCAG AA (tarayıcı denetimi: etkin metinlerde 0 ihlal) | ✅ |
+| D73 | Onaylı ekranlarda karşılığı olmayan parçalar (yükleniyor/boş/hata durumu, genel çekmece, mobil çekmece, "İçeriğe geç") **D-B token'larıyla** kuruldu; sipariş detay çekmecesinin içeriği (Stitch ekranı onaylı değil) F8'de | Yeni tasarım uydurmadan eksik durumları karşılamak | ✅ |
+| D74 | WebUI HTML kodlayıcısı bütün Unicode aralıklarını güvenli sayar (`AddWebEncoders` + `UnicodeRanges.All`): Türkçe harfler `&#x131;` olmaz; `< > & " '` yine kodlanır | Testte bulundu: varsayılan kodlayıcı Türkçe metni sayısal koda çeviriyordu | ✅ |
+| D75 | **Tailwind derlemesi:** Standalone CLI v3.4.19, sürüm + SHA-256 sabit (`tools/tailwind/tailwind.ps1`); ikili depoya girmez, **derlenmiş `app.css` girer**; `dotnet build` CLI varsa CSS'i artımlı üretir, yoksa sessizce atlar (0 uyarı) | Node.js/npm yok; CLI olmayan makinede aynı CSS | ✅ |
+| D76 | Bootstrap, jQuery, jQuery Validation(+Unobtrusive), şablon `Privacy` sayfası, `_Layout.cshtml.css`, `_ValidationScriptsPartial` **kaldırıldı** | Kullanılmıyorlardı (form yok); tek CSS sistemi | ✅ |
+| D77 | Varsayılan sayfa **Genel Bakış** (`/` → Dashboard); API bağlantı kontrolü `/Home` "Sistem Durumu" sayfasında ve her sayfanın kenar çubuğunda (istek başına tek ping). Bileşen kataloğu `/Components` **yalnız Development**. Partial'lar `Views/Partials/` (Stitch rehberi), adla çağrılır. WebUI istek kültürü `tr-TR` | Rehberdeki dizin yapısı; F0.3 kontrolü korunur | ✅ |
+
 ## 15.10.2026 hazırlık kararlarının durumu (K1–K10)
 
 | # | Karar | Durum |

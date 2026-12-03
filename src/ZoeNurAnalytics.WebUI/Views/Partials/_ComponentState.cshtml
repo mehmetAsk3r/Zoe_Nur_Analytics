@@ -1,0 +1,24 @@
+@model (ComponentState State, StateMessageModel? Message)
+@* Bileşen durumunu doğru durum parçasına yönlendirir (grafik, tablo ve çekmece ortak kullanır). *@
+@{
+    var message = Model.Message ?? Model.State switch
+    {
+        ComponentState.Loading => StateMessages.Loading(),
+        ComponentState.Error => StateMessages.Error(),
+        _ => StateMessages.Empty(),
+    };
+    var partialName = Model.State switch
+    {
+        ComponentState.Loading => "_LoadingState",
+        ComponentState.Error => "_ErrorState",
+        _ => "_EmptyState",
+    };
+}
+@if (Model.State == ComponentState.Pending)
+{
+    <partial name="_StateMessage" model="message" view-data='new ViewDataDictionary(ViewData) { ["StateKind"] = "Pending" }' />
+}
+else
+{
+    <partial name="@partialName" model="message" />
+}

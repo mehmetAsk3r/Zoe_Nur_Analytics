@@ -32,6 +32,21 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
+        var (configuration, connectionString) = await ResolveAsync();
+        ConnectionString = connectionString;
+
+        var services = new ServiceCollection().AddLogging();
+        DataAccessRegistrations.AddDataAccessServices(services, configuration);
+        services.AddBusinessServices();
+        _provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+    }
+
+    /// <summary>
+    /// Bağlantı cümlesini bulur ve yalnız <see cref="ExpectedDatabase"/>'i gösterdiğini doğrular; aksi hâlde HATA verir.
+    /// HTTP entegrasyon sunucusu da aynı kuralı kullanır.
+    /// </summary>
+    public static async Task<(IConfiguration Configuration, string ConnectionString)> ResolveAsync()
+    {
         var configuration = new ConfigurationBuilder()
             .AddUserSecrets(ApiUserSecretsId)
             .AddEnvironmentVariables()
@@ -56,12 +71,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
             }
         }
 
-        ConnectionString = connectionString;
-
-        var services = new ServiceCollection().AddLogging();
-        DataAccessRegistrations.AddDataAccessServices(services, configuration);
-        services.AddBusinessServices();
-        _provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        return (configuration, connectionString);
     }
 
     public async Task DisposeAsync()

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using ZoeNurAnalytics.Business.Errors;
 using ZoeNurAnalytics.DataAccess.Errors;
 
 namespace ZoeNurAnalytics.Business.Validation;
@@ -29,7 +30,11 @@ internal static class StoredProcedureErrorTranslator
         _ => throw new ArgumentOutOfRangeException(nameof(sqlErrorNumber), sqlErrorNumber, "Bilinmeyen SP doğrulama kodu."),
     };
 
-    /// <summary>Repository çağrısını sarar: SP reddini <see cref="RequestValidationException"/>'a çevirir.</summary>
+    /// <summary>
+    /// Repository çağrısını sarar ve veri katmanı hatalarını iş katmanı tiplerine çevirir; API yalnız bunları bilir:
+    /// SP reddi → <see cref="RequestValidationException"/> · bağlantı yok → <see cref="AnalyticsUnavailableException"/> ·
+    /// komut zaman aşımı → <see cref="AnalyticsTimeoutException"/>. İptal ve beklenmeyen hatalar olduğu gibi geçer.
+    /// </summary>
     public static async Task<T> RunAsync<T>(Func<Task<T>> repositoryCall, ILogger logger, string operation)
     {
         try
@@ -42,6 +47,14 @@ internal static class StoredProcedureErrorTranslator
                 "Sözleşme kayması: {Operation} için Business doğrulamasından geçen girdi SP tarafından reddedildi (SQL {SqlErrorNumber}).",
                 operation, ex.SqlErrorNumber);
             throw new RequestValidationException([Map(ex.SqlErrorNumber)]);
+        }
+        catch (DataSourceUnavailableException ex)
+        {
+            throw new AnalyticsUnavailableException(ex);
+        }
+        catch (DataSourceTimeoutException ex)
+        {
+            throw new AnalyticsTimeoutException(ex);
         }
     }
 }

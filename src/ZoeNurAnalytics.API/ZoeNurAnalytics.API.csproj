@@ -2,6 +2,9 @@
 
   <PropertyGroup>
     <UserSecretsId>2891a5b2-8dd0-45ca-976f-907b4e1786a7</UserSecretsId>
+    <!-- Swagger açıklamaları XML yorumlarından; açıklamasız public üye uyarısı (CS1591) bu projede beklenen durum -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

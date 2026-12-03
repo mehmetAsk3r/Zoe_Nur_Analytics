@@ -1,0 +1,25 @@
+@using ZoeNurAnalytics.WebUI.Services.Api
+@model ApiPingResult
+@*
+    D-B "System Status Bottom Badge" kalıbı. İçerik GERÇEK: SystemApiClient.PingAsync sonucu.
+    Nokta yanıp sönmez (canlı telemetri izlenimi vermemek için); renk durumu söyler, metin de yazar.
+*@
+<a asp-controller="Home" asp-action="Index" data-api-status="@Model.Status"
+   class="p-3.5 bg-slate-50 border border-slate-200/60 mx-3.5 mb-5 rounded-xl flex items-center justify-between hover:bg-slate-100 transition-colors"
+   title="Sistem Durumu sayfasını aç">
+    <span class="flex flex-col">
+        <span class="text-xs text-on-surface font-semibold">API Bağlantısı</span>
+        @if (Model.IsConnected)
+        {
+            <span class="text-[11px] text-on-surface-variant font-mono">Bağlı · @Model.ElapsedMilliseconds ms</span>
+        }
+        else
+        {
+            <span class="text-[11px] text-rose-700 font-mono">Bağlı değil</span>
+        }
+    </span>
+    <span class="flex items-center gap-1.5" role="status">
+        <span class="sr-only">@(Model.IsConnected ? "API bağlı" : "API bağlı değil")</span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 @(Model.IsConnected ? "bg-emerald-500" : "bg-rose-500")" aria-hidden="true"></span>
+    </span>
+</a>

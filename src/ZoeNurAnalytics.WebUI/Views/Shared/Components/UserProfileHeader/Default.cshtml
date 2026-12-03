@@ -1,0 +1,13 @@
+@model ZoeNurAnalytics.WebUI.ViewComponents.UserProfileHeaderViewComponent.Model
+@*
+    D-B "Executive Profile" kalıbı. Kimlik doğrulama yok: kişi adı/fotoğrafı uydurulmaz, açılır menü yok.
+    Fotoğraf yerine baş harf (dış kaynaktan görsel yüklenmez).
+*@
+<div class="flex items-center gap-2.5 py-1 px-2 rounded-lg" title="Kimlik doğrulama yok: uygulama yalnız bu bilgisayarda çalışır.">
+    <span class="w-8 h-8 rounded-full bg-blue-50 text-primary ring-1 ring-slate-200 flex items-center justify-center text-[11px] font-bold" aria-hidden="true">@Model.Initials</span>
+    <span class="hidden sm:flex flex-col text-left">
+        <span class="text-xs font-semibold text-on-surface leading-tight">@Model.DisplayName</span>
+        <span class="text-[11px] text-on-surface-variant leading-tight">@Model.Role</span>
+    </span>
+    <span class="sr-only sm:hidden">@Model.DisplayName, @Model.Role</span>
+</div>

@@ -1,0 +1,55 @@
+@using ZoeNurAnalytics.Entity.Orders
+@{
+    ViewData["Title"] = "Bileşen Kataloğu";
+    var statuses = Enum.GetValues<OrderStatus>();
+}
+@* Yalnız Development. Analitik sayı YOK; sayfalama örneğindeki sayılar yalnız sayfa numarasıdır. *@
+<partial name="_PageHeader" model='new PageHeaderModel("Bileşen Kataloğu", "widgets", "Yeniden kullanılabilir bileşenlerin durumları (yalnız geliştirme ortamı).") { Badge = new BadgeModel("Geliştirme", BadgeTone.Slate) }' />
+
+<section class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/60 flex flex-col gap-3" aria-labelledby="cat-badges">
+    <h2 id="cat-badges" class="text-base font-bold text-on-surface">Rozetler (sipariş durumu · rehber §2)</h2>
+    <div class="flex flex-wrap gap-2" data-catalog="badges">
+        @foreach (var status in statuses)
+        {
+            <partial name="_Badge" model="ComponentStyles.ForOrderStatus(status)" />
+        }
+        <partial name="_Badge" model='ComponentStyles.Pending("F7")' />
+        <partial name="_Badge" model='new BadgeModel("Kurumsal", BadgeTone.Primary)' />
+        <partial name="_Badge" model='new BadgeModel("Bireysel", BadgeTone.Slate)' />
+    </div>
+</section>
+
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-label="KPI kartı durumları" data-catalog="kpi">
+    <partial name="_KpiCard" model='new KpiCardModel("Yükleniyor", "shopping_cart", KpiAccent.Blue) { State = ComponentState.Loading }' />
+    <partial name="_KpiCard" model='new KpiCardModel("Boş", "payments", KpiAccent.Lavender) { State = ComponentState.Empty, StateMessage = StateMessages.Empty() }' />
+    <partial name="_KpiCard" model='new KpiCardModel("Hata", "group", KpiAccent.Mint) { State = ComponentState.Error, StateMessage = StateMessages.Error() }' />
+    <partial name="_KpiCard" model='new KpiCardModel("Yakında", "shopping_bag", KpiAccent.Orange) { StateMessage = StateMessages.Pending("F7") }' />
+</section>
+
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <partial name="_ChartContainer" model='new ChartContainerModel("cat-chart-loading", "Grafik — yükleniyor", "Durum: Loading") { State = ComponentState.Loading, HeightClass = "h-56" }' />
+    <partial name="_ChartContainer" model='new ChartContainerModel("cat-chart-error", "Grafik — hata", "Durum: Error") { State = ComponentState.Error, HeightClass = "h-56" }' />
+</div>
+
+<partial name="_TableContainer" model='new TableContainerModel("Tablo — boş sonuç", "Durum: Empty · sayfalama etkin", [new("Sipariş No"), new("Müşteri"), new("Durum", "text-center")]) { State = ComponentState.Empty, Pagination = new PaginationModel(1, 50, 0) }' />
+
+<partial name="_FilterBar" model='new FilterBarModel("Filtre çubuğu — pasif", [new("Tarih Aralığı", "calendar_month", "Tarih aralığı seçin"), new("İl", "location_on", "İl seçin", "text-secondary")]) { Presets = ["Son 30 Gün"], PendingBadge = ComponentStyles.Pending("F8") }' />
+
+<section class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/60 flex flex-col gap-3" aria-labelledby="cat-pagination">
+    <h2 id="cat-pagination" class="text-base font-bold text-on-surface">Sayfalama (yalnız sayfa numaraları)</h2>
+    <partial name="_Pagination" model="new PaginationModel(2, 50, 50)" />
+    <partial name="_Pagination" model="new PaginationModel(1, 50, 0) { IsEnabled = false }" />
+</section>
+
+<section class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/60 flex flex-col gap-3" aria-labelledby="cat-drawer">
+    <h2 id="cat-drawer" class="text-base font-bold text-on-surface">Çekmece</h2>
+    <div>
+        <button type="button" data-zn-drawer-open="cat-drawer-demo" aria-controls="cat-drawer-demo" aria-expanded="false"
+                class="flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-on-primary text-xs font-semibold shadow-sm hover:bg-primary-container">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">right_panel_open</span>
+            Çekmeceyi aç
+        </button>
+    </div>
+</section>
+
+<partial name="_Drawer" model='new DrawerModel("cat-drawer-demo", "Sipariş Detayı") { Subtitle = "İçerik F8 aşamasında", StateMessage = StateMessages.Pending("F8") }' />

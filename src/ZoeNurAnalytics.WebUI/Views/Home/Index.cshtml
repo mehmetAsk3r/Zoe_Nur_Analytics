@@ -1,21 +1,37 @@
 ﻿@model HomeIndexViewModel
+@*
+    Sistem Durumu — F0.3'teki API bağlantı kontrolü, F6 tasarım diliyle. data-api-status özniteliği korunur.
+*@
 @{
     ViewData["Title"] = "Sistem Durumu";
     var status = Model.ApiStatus;
-    var alertClass = status.IsConnected ? "alert-success" : "alert-warning";
+    var badge = status.IsConnected
+        ? new BadgeModel("Bağlı", BadgeTone.Emerald)
+        : new BadgeModel("Bağlı değil", BadgeTone.Rose);
 }
+<partial name="_PageHeader" model='new PageHeaderModel("Sistem Durumu", "monitor_heart", "API sürecinin ayakta olup olmadığını gösterir; veritabanı durumunu göstermez.")' />
 
-<h1 class="h3 mb-3">SalesPulse — Sistem Durumu</h1>
-
-<div class="alert @alertClass" role="status" data-api-status="@status.Status">
-    <strong>API:</strong>
-    <span>@(status.IsConnected ? "Bağlı" : "Bağlı değil")</span>
-    <span class="ms-2">@status.Message</span>
-    <small class="d-block mt-1 text-muted">Yanıt süresi: @status.ElapsedMilliseconds ms</small>
-    @if (status.Response is not null)
-    {
-        <small class="d-block text-muted">Servis: @status.Response.Service · Sunucu saati (UTC): @status.Response.ServerTimeUtc.ToString("u")</small>
-    }
-</div>
-
-<p class="text-muted small">Bu kontrol yalnızca API sürecinin ayakta olduğunu gösterir; veritabanı durumunu göstermez.</p>
+<section class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/60 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col gap-4"
+         role="status" data-api-status="@status.Status">
+    <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+            <h2 class="text-base font-bold text-on-surface">API Bağlantısı</h2>
+            <p class="text-xs text-on-surface-variant">@status.Message</p>
+        </div>
+        <partial name="_Badge" model="badge" />
+    </div>
+    <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+        <div>
+            <dt class="text-on-surface-variant">Yanıt süresi</dt>
+            <dd class="font-mono font-semibold text-on-surface">@status.ElapsedMilliseconds ms</dd>
+        </div>
+        <div>
+            <dt class="text-on-surface-variant">Servis</dt>
+            <dd class="font-mono font-semibold text-on-surface">@(status.Response?.Service ?? "—")</dd>
+        </div>
+        <div>
+            <dt class="text-on-surface-variant">Sunucu saati (UTC)</dt>
+            <dd class="font-mono font-semibold text-on-surface">@(status.Response?.ServerTimeUtc.ToString("u") ?? "—")</dd>
+        </div>
+    </dl>
+</section>

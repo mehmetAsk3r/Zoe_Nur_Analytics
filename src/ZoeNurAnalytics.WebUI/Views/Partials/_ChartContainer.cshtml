@@ -1,0 +1,37 @@
+@model ChartContainerModel
+@*
+    Grafik kutusu — Stitch D-B "Main Trend Visualization" (kart · başlık · alt başlık · lejant · grafik alanı).
+    Ready: <canvas data-zn-chart="{json}"> — JSON öznitelik olarak KODLANIR (Razor), Html.Raw yok; chart-setup.js okur.
+    Diğer durumlar: grafik alanında durum bloğu (sahte çubuk/çizgi çizilmez).
+*@
+<section class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/60 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col gap-4"
+         aria-labelledby="@(Model.Id)-title">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+            <h2 id="@(Model.Id)-title" class="text-lg font-bold text-on-surface tracking-tight">@Model.Title</h2>
+            <p class="text-xs text-on-surface-variant mt-0.5">@Model.Subtitle</p>
+        </div>
+        @if (Model.Legend.Count > 0)
+        {
+            <ul class="flex flex-wrap items-center gap-5" aria-label="Lejant">
+                @foreach (var item in Model.Legend)
+                {
+                    <li class="flex items-center gap-2">
+                        <span class="@item.SwatchClass" aria-hidden="true"></span>
+                        <span class="text-xs font-medium text-slate-700">@item.Label</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+    <div class="relative w-full @Model.HeightClass bg-slate-50/70 border border-slate-200/60 rounded-xl p-5 flex flex-col justify-center">
+        @if (Model.State == ComponentState.Ready && Model.ConfigJson is not null)
+        {
+            <canvas id="@Model.Id" data-zn-chart="@Model.ConfigJson" role="img" aria-label="@Model.Title"></canvas>
+        }
+        else
+        {
+            <partial name="_ComponentState" model="(Model.State, Model.StateMessage)" />
+        }
+    </div>
+</section>

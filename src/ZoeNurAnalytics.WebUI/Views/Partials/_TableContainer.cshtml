@@ -1,0 +1,46 @@
+@model TableContainerModel
+@*
+    Tablo kutusu — Stitch D-B "En Çok Satan İlk 10 Ürün" (kart · başlık · yoğun tablo · başlık satırı stili).
+    Ready: satırlar Model.RowsPartial ile çizilir (Model.RowsModel). Diğer durumlarda tek satırlık durum bloğu.
+    Dar ekranda tablo yatay kayar (overflow-x-auto); sayfa yatay taşmaz.
+*@
+<section class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/60 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between overflow-hidden">
+    <div>
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+                <h3 class="text-base font-bold text-on-surface">@Model.Title</h3>
+                <p class="text-xs text-on-surface-variant">@Model.Subtitle</p>
+            </div>
+        </div>
+        <div class="overflow-x-auto mt-3">
+            <table class="w-full text-left border-collapse">
+                <caption class="sr-only">@Model.Title</caption>
+                <thead>
+                    <tr class="bg-slate-50 h-9 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200/60">
+                        @for (var i = 0; i < Model.Columns.Count; i++)
+                        {
+                            var column = Model.Columns[i];
+                            var corner = i == 0 ? "rounded-l-lg" : i == Model.Columns.Count - 1 ? "rounded-r-lg" : "";
+                            <th scope="col" class="px-3 whitespace-nowrap @column.AlignClass @corner">@column.Title</th>
+                        }
+                    </tr>
+                </thead>
+                @if (Model.State == ComponentState.Ready && Model.RowsPartial is not null)
+                {
+                    <tbody class="divide-y divide-slate-100 text-xs">
+                        <partial name="@Model.RowsPartial" model="Model.RowsModel" />
+                    </tbody>
+                }
+            </table>
+        </div>
+        @if (Model.State != ComponentState.Ready || Model.RowsPartial is null)
+        {
+            @* Durum bloğu yatay kayan tablonun DIŞINDA: dar ekranda tablo genişliğine göre ortalanıp kesilmesin. *@
+            <partial name="_ComponentState" model="(Model.State, Model.StateMessage)" />
+        }
+    </div>
+    @if (Model.Pagination is not null)
+    {
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</section>

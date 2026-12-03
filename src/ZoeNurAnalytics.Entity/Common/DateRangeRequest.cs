@@ -8,7 +8,11 @@ namespace ZoeNurAnalytics.Entity.Common;
 /// </summary>
 public class DateRangeRequest
 {
+    /// <summary>Başlangıç tarihi (dahil), yyyy-MM-dd. Zorunlu.</summary>
+    /// <example>2025-01-01</example>
     public DateOnly? StartDate { get; init; }
 
+    /// <summary>Bitiş tarihi (dahil — günün tamamı), yyyy-MM-dd. Zorunlu; başlangıçtan önce olamaz; aralık en fazla 1.100 gün.</summary>
+    /// <example>2025-12-31</example>
     public DateOnly? EndDate { get; init; }
 }

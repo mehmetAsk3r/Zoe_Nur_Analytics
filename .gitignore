@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Tailwind CSS v3.4 Standalone CLI (tools/tailwind/tailwind.ps1 indirir; ikili dosya depoya girmez)
+tools/tailwind/*.exe

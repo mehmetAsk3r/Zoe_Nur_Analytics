@@ -43,6 +43,48 @@ public class AssemblyDependencyTests
     }
 
     [Fact]
+    public void Api_HasNoDapperOrSqlDependency()
+    {
+        var references = ReferencedAssemblies(typeof(ZoeNurAnalytics.API.Controllers.DashboardController).Assembly);
+
+        Assert.DoesNotContain("Dapper", references);
+        Assert.DoesNotContain("Microsoft.Data.SqlClient", references);
+    }
+
+    [Fact]
+    public void AnalyticsControllers_DependOnlyOnBusinessServiceInterfaces()
+    {
+        var controllers = typeof(ZoeNurAnalytics.API.Controllers.DashboardController).Assembly.GetTypes()
+            .Where(t => t.Name.EndsWith("Controller", StringComparison.Ordinal) && t.Name != "SystemController")
+            .ToList();
+
+        Assert.Equal(3, controllers.Count);
+        foreach (var controller in controllers)
+        {
+            var parameters = controller.GetConstructors().Single().GetParameters();
+            Assert.All(parameters, p =>
+            {
+                Assert.True(p.ParameterType.IsInterface, $"{controller.Name}: {p.ParameterType.Name}");
+                Assert.Equal("ZoeNurAnalytics.Business.Services", p.ParameterType.Namespace);
+            });
+        }
+    }
+
+    [Fact]
+    public void Api_ExposesOnlyGetEndpoints()
+    {
+        var actions = typeof(ZoeNurAnalytics.API.Controllers.DashboardController).Assembly.GetTypes()
+            .Where(t => t.Name.EndsWith("Controller", StringComparison.Ordinal))
+            .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            .ToList();
+
+        Assert.NotEmpty(actions);
+        Assert.All(actions, a => Assert.True(
+            a.GetCustomAttributes(typeof(Microsoft.AspNetCore.Mvc.HttpGetAttribute), false).Length == 1,
+            $"{a.DeclaringType!.Name}.{a.Name} GET değil"));
+    }
+
+    [Fact]
     public void NoLayer_UsesEntityFramework()
     {
         var assemblies = new[] { typeof(DateRangeRequest).Assembly, typeof(DashboardRepository).Assembly, typeof(DashboardService).Assembly };

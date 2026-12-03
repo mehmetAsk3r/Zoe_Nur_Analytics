@@ -1,0 +1,24 @@
+@model SalesIntelligencePageViewModel
+@*
+    Satış Analitiği — F6 İSKELETİ (Stitch S-B, D-B token'larıyla). Nihai ekran F9'da.
+*@
+<partial name="_PageHeader" model="Model.Header" />
+
+<partial name="_FilterBar" model="Model.Filter" />
+
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-label="Karşılaştırmalı göstergeler">
+    @foreach (var kpi in Model.Kpis)
+    {
+        <partial name="_KpiCard" model="kpi" />
+    }
+</section>
+
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <partial name="_ChartContainer" model="Model.PeriodComparison" />
+    <partial name="_TableContainer" model="Model.TopCategories" />
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
+    <script src="~/js/charts/chart-setup.js" asp-append-version="true"></script>
+}

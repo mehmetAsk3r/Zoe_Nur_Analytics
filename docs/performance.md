@@ -2,6 +2,7 @@
 
 > F3 (01.12.2026): aşama A ölçüldü. **F4 (02.12.2026): B, C1, C2, D, E ve nihai yapılandırma (F) ölçüldü; beş hedefin beşi karşılandı** (§6.4). §5 kapasite değerleri veri boyutu ölçümüdür, benchmark değildir.
 > **F5 (02.12.2026): C# veri erişim (Dapper) süresi ayrı metrik olarak ölçüldü** (§8) ve **parameter sniffing riski** bulundu (§8.3, TD15).
+> **F5b (03.12.2026): HTTP yanıt süresi ayrı metrik olarak ölçüldü** (§9).
 
 Ölçüm: [03_baseline_measure.sql](../database/03_baseline_measure.sql) (A) · [06_after_measure.sql](../database/06_after_measure.sql) (B–F) · Sorgular: [baseline/](../database/queries/baseline/) · [optimized/](../database/queries/optimized/) · İndeksler: [04_indexes.sql](../database/04_indexes.sql) · Prosedürler: [05_procedures.sql](../database/05_procedures.sql) · Ham sonuçlar: [perf/results/](perf/results/) · Planlar: [perf/plans/](perf/plans/)
 
@@ -236,3 +237,28 @@ Neden: SP planı önbelleğe ilk giren çağrının parametreleriyle derlenir. P
 `AUTO_CLOSE = ON` (TD16) her boşta kalmada önbelleği sıfırladığı için planı fiilen "o anki ilk kullanıcı" belirler. F3/F4 ölçümleri bundan etkilenmedi: her vaka aynı oturumda ısınma çalıştırmasıyla başladı ve aynı parametreleri kullandı.
 
 Düzeltme SP/DB değişikliği gerektirir; F5 kapsamında **yapılmadı**, karar bekliyor ([decisions.md](decisions.md) TD15, TD16). Ham: [F5_dataaccess_runs_sniffed_plan.csv](perf/results/F5_dataaccess_runs_sniffed_plan.csv).
+
+## 9. F5b — HTTP yanıt süresi · 03.12.2026
+
+> Üç ayrı metrik, üç ayrı yer (D61, D68): **SQL** = sunucu `dm_exec_query_stats` (§6) · **Dapper** = repository çağrısı (§8) · **HTTP** = istemcinin isteği göndermesinden yanıt gövdesinin tamamı okunana kadar (Kestrel + MVC + model bağlama + Business + Dapper + SQL + JSON). Aynı tabloda karıştırılmaz.
+
+### 9.1 Yöntem
+
+- Test: `Integration/ApiPerformanceTests.cs` (`Category=Performance`); API test içinde gerçek Kestrel ile, **Production** ortamı, yerel geri döngü **HTTP** (`127.0.0.1`, keep-alive; TLS yok).
+- 1 ısınma + 7 ölçüm; her yanıtın gövdesi F3 referansıyla doğrulandı (doğrulama süreye dahil değil). Eşik iddiası yok.
+- Dapper ölçümü **aynı koşuda** tekrarlandı (ikisi aynı koşullarda karşılaştırılabilsin). Koşu öncesi plan önbelleği boştu (TD16); ilk çağrılar referans parametreleriyle → doğru plan.
+- ⚠️ **Makine yüklüydü** (Visual Studio açık; boşta ~2,5 GB RAM, CPU %21). Mutlak süreler F5'in izole ölçümünden yüksek (ör. Dapper Q01 28 → 40–47 ms); karşılaştırma aynı koşudaki Dapper ile yapılmalı.
+
+### 9.2 Sonuç (iki koşu, medyan ms; ham: [F5b_api_runs.csv](perf/results/F5b_api_runs.csv), [F5b_api_runs_2.csv](perf/results/F5b_api_runs_2.csv) · özet: [F5b_summary.csv](perf/results/F5b_summary.csv))
+
+| Vaka | HTTP min | **HTTP medyan** | HTTP maks | Durum | Yanıt (bayt) | Aynı koşuda Dapper medyan |
+|---|---|---|---|---|---|---|
+| Q01 Dashboard KPI | 37,8 · 37,9 | **49,9 · 48,5** | 63,4 · 81,0 | 200 | 116 | 40,0 · 47,1 |
+| Q02 sayfa 1 | 2,4 · 1,9 | **3,6 · 2,5** | 5,8 · 6,1 | 200 | 9.382 | 3,2 · 2,1 |
+| Q02 sayfa 1.000 | 20,7 · 23,2 | **23,8 · 26,0** | 27,5 · 62,2 | 200 | 9.455 | 23,7 · 26,3 |
+| Q03 ilk 10 kategori | 264,4 · 269,9 | **324,5 · 288,0** | 373,8 · 398,9 | 200 | 1.100 | 272,3 · 320,0 |
+| Q04 tekrar alışveriş | 28,3 · 26,5 | **29,3 · 29,9** | 35,9 · 36,9 | 200 | 75 | 28,3 · 29,3 |
+
+**Yorum:** HTTP katmanının (Kestrel + MVC + JSON) eklediği süre, aynı koşudaki Dapper süresinin oynaklığı içinde kalıyor; en küçük değerler arasındaki fark ~0–1 ms. Süreyi belirleyen SQL'dir; en ağır uç ilk 10 kategori (~0,3 sn). Yanıtlar küçük (en büyüğü 50 satırlık sayfa, ~9,4 KB).
+
+**Ölçülmeyenler:** HTTPS (TLS) maliyeti, eşzamanlı yük, p95/p99, soğuk başlangıç (TD16) ve sniffing'li plan (TD15; tam pakette Q03 ~8–9 sn gözlendi, §8.3).

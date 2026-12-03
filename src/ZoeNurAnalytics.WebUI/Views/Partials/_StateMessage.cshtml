@@ -1,0 +1,23 @@
+@model StateMessageModel
+@*
+    Ortak durum bloğu (yükleniyor · boş · hata · henüz bağlanmadı). Stitch'te karşılığı yok; D-B token'larıyla (D73).
+    ViewData["StateKind"]: Loading | Empty | Error | Pending
+*@
+@{
+    var kind = ViewData["StateKind"] as string ?? "Empty";
+    var (iconBox, role, live) = kind switch
+    {
+        "Error" => ("bg-rose-50 text-rose-600 border-rose-200", "alert", "assertive"),
+        "Loading" => ("bg-blue-50 text-primary border-blue-100", "status", "polite"),
+        "Pending" => ("bg-amber-50 text-amber-700 border-amber-200", "status", "polite"),
+        _ => ("bg-slate-50 text-on-surface-variant border-slate-200", "status", "polite"),
+    };
+    var spin = kind == "Loading" ? "animate-spin" : "";
+}
+<div class="flex flex-col items-center justify-center text-center gap-2 px-6 py-8" role="@role" aria-live="@live" data-state="@kind">
+    <span class="w-10 h-10 rounded-xl border flex items-center justify-center @iconBox" aria-hidden="true">
+        <span class="material-symbols-outlined text-[22px] @spin">@Model.Icon</span>
+    </span>
+    <p class="text-sm font-semibold text-on-surface">@Model.Title</p>
+    <p class="text-xs text-on-surface-variant max-w-sm">@Model.Message</p>
+</div>

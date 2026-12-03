@@ -1,0 +1,26 @@
+@model IReadOnlyList<NavigationLink>
+@* Aktif/pasif sınıflar Stitch D-B ve S-B'deki "Sync active state" betiğinden birebir. *@
+<nav class="flex flex-col gap-1 mt-2.5" aria-label="Sayfalar">
+    @foreach (var link in Model)
+    {
+        if (link.IsActive)
+        {
+            <a asp-controller="@link.Item.Controller" asp-action="@link.Item.Action" aria-current="page" data-nav="@link.Item.Key"
+               class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-primary-container/10 text-primary font-semibold border-l-4 border-primary transition-all shadow-sm">
+                <span class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">@link.Item.Icon</span>
+                    <span>@link.Item.Title</span>
+                </span>
+                <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            </a>
+        }
+        else
+        {
+            <a asp-controller="@link.Item.Controller" asp-action="@link.Item.Action" data-nav="@link.Item.Key"
+               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-on-surface-variant hover:bg-slate-100 hover:text-on-surface transition-all font-medium">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">@link.Item.Icon</span>
+                <span>@link.Item.Title</span>
+            </a>
+        }
+    }
+</nav>

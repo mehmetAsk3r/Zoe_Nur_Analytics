@@ -39,7 +39,7 @@ Kural testle korunur: `tests/ZoeNurAnalytics.Tests/Architecture/LayerDependencyT
 
 - `net8.0` (Akademi gereği) · SDK `global.json` ile **9.0.313** · ortak ayarlar `Directory.Build.props` (Nullable uyarısı = hata).
 - Paket sürümleri sabittir; değiştirmek karar gerektirir → [docs/decisions.md](docs/decisions.md).
-- Ücretli/abonelikli teknoloji yok. Frontend: Tailwind CSS v3.4 Standalone CLI + Chart.js (F6'dan itibaren).
+- Ücretli/abonelikli teknoloji yok. **Frontend (F6):** Tailwind CSS v3.4 Standalone CLI (Node.js yok) + Chart.js 4.6.2 + Plus Jakarta Sans + Material Symbols — hepsi **yerel**, CDN yok; React/Angular/Vue yok. Tasarım token'ları tek merkez: `src/ZoeNurAnalytics.WebUI/tailwind.config.js` (Stitch D-B). Ayrıntı ve bileşen kuralları: [docs/frontend.md](docs/frontend.md).
 
 ## 5. İsimlendirme ve klasörler
 
@@ -70,6 +70,7 @@ dotnet build ZoeNurAnalytics.sln
 dotnet test  ZoeNurAnalytics.sln
 dotnet run --project src/ZoeNurAnalytics.API   --launch-profile https
 dotnet run --project src/ZoeNurAnalytics.WebUI --launch-profile https
+./tools/tailwind/tailwind.ps1            # Tailwind CSS derle (ilk kez: -Install · geliştirme: -Watch)
 ```
 
 | Uygulama | HTTPS | HTTP | Not |
@@ -91,7 +92,11 @@ Veritabanı: `ZoeNurAnalyticsDb` @ `MEHMET\SQLEXPRESS` — şema ve SQL komutlar
 
 ## 10. Git yetkisi
 
-- `git add`, `commit`, `push` **yalnızca kullanıcı** tarafından yapılır.
+Git'in kontrolü **tamamen kullanıcıdadır** (kalıcı kural, F6 talimatı). Geliştirme onayı hiçbir koşulda Git yazma yetkisi anlamına gelmez.
+
+- **Yasak (ajan için):** `git add` · `commit` · `push` · `pull` · `fetch` · `merge` · `rebase` · `reset` · `restore` · `checkout` · `stash` · `clean` · branch oluşturma/silme/değiştirme · Git yapılandırmasını ya da geçmişini değiştirme · otomatik commit mekanizması · başka bir araç veya script üzerinden Git yazma işlemi.
+- **İzinli (salt okunur):** `git status` · `git log` · `git diff` · `git show` · `git rev-parse`.
+- Commit mesajı yalnız **önerilir**; commit'i kullanıcı atar. Commit'lenmemiş önceki faz değişiklikleri korunur (geri alınmaz, silinmez) ve raporda ayrı gösterilir.
 - Eski `Zoe_Nur_Tech/` ve `Zoe_Nur_Analytics.sln` yerel olarak `.git/info/exclude` ile dışlanmıştır; silinmez.
 
 ## 11. Dokümanlar
@@ -107,6 +112,8 @@ Veritabanı: `ZoeNurAnalyticsDb` @ `MEHMET\SQLEXPRESS` — şema ve SQL komutlar
 | [docs/security.md](docs/security.md) | Standart eklenince veya doğrulanınca |
 | [docs/testing.md](docs/testing.md) | Her faz kapanışında |
 | [docs/case-compliance.md](docs/case-compliance.md) | Her faz kapanışında; **yalnız kanıtla ✅** |
+| [docs/api.md](docs/api.md) | API sözleşmesi değişince (F5b'den) |
+| [docs/frontend.md](docs/frontend.md) | Tasarım token'ı, bileşen ya da ön yüz derlemesi değişince (F6'dan) |
 
 Obsidian öğrenme ve ilerleme kaydıdır; teknik doğruluğun kaynağı bu repodur.
 

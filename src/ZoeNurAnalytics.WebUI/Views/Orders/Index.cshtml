@@ -1,0 +1,10 @@
+@model OrderExplorerPageViewModel
+@*
+    Sipariş Yönetimi / Order Explorer — F6 İSKELETİ. Nihai ekran (gelişmiş filtreler, sıralama, toplam sayı,
+    sipariş detay çekmecesi, CSV) F8'de; veri /api/orders'tan. Hiçbir kayıt gösterilmez.
+*@
+<partial name="_PageHeader" model="Model.Header" />
+
+<partial name="_FilterBar" model="Model.Filter" />
+
+<partial name="_TableContainer" model="Model.Orders" />

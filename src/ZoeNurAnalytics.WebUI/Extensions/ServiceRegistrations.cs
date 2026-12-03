@@ -12,7 +12,14 @@ public static class ServiceRegistrations
     /// </summary>
     public static IServiceCollection RegisterServices(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddControllersWithViews();
+        // Türkçe harfler (ı, ş, ğ, İ…) HTML'de &#x131; gibi sayısal koda çevrilmesin. Güvenlik değişmez:
+        // < > & " ' yine kodlanır; yalnız harf aralıkları "güvenli" sayılır (D74).
+        services.AddWebEncoders(options =>
+            options.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
+
+        // Paylaşılan parçalar Stitch rehberindeki yerde: Views/Partials/_Ad.cshtml (ad ile çağrılır: "_Badge").
+        services.AddControllersWithViews()
+            .AddRazorOptions(options => options.ViewLocationFormats.Add("/Views/Partials/{0}.cshtml"));
 
         services.AddOptions<ApiOptions>()
             .Bind(configuration.GetSection(ApiOptions.SectionName))

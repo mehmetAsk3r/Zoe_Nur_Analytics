@@ -1,0 +1,38 @@
+@model NavigationItem?
+@*
+    Üst bar — Stitch D-B "Header Bar". Arama kutusu ve bildirim zili henüz uygulanmadı: görünüm korunur,
+    ama DEVRE DIŞIDIR ve açıkça işaretlidir (sahte kırmızı bildirim noktası yok). Mobilde menü düğmesi eklenir.
+*@
+<header class="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/60 z-40 flex items-center justify-between px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 sm:gap-6 min-w-0">
+        <button type="button" class="lg:hidden w-9 h-9 -ml-1 rounded-lg flex items-center justify-center text-on-surface hover:bg-slate-100 border border-transparent hover:border-slate-200"
+                data-zn-drawer-open="zn-mobile-nav" aria-controls="zn-mobile-nav" aria-expanded="false" aria-label="Menüyü aç">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        </button>
+
+        <nav aria-label="Konum" class="flex items-center gap-1.5 text-xs text-on-surface-variant font-medium min-w-0">
+            <a asp-controller="Dashboard" asp-action="Index" class="hover:text-primary transition-colors shrink-0">Ana Sayfa</a>
+            <span class="material-symbols-outlined text-[15px] text-outline" aria-hidden="true">chevron_right</span>
+            <span class="text-on-surface font-semibold truncate" aria-current="page">@(Model?.Title ?? ViewData["Title"])</span>
+        </nav>
+
+        <div class="relative hidden xl:flex items-center w-80" title="Genel arama henüz yok (Order Explorer araması F8'de).">
+            <span class="material-symbols-outlined absolute left-3 text-[18px] text-outline" aria-hidden="true">search</span>
+            <label for="zn-global-search" class="sr-only">Arama (henüz kullanılamıyor)</label>
+            <input id="zn-global-search" type="text" disabled aria-disabled="true"
+                   placeholder="Arama yakında"
+                   class="w-full h-9 pl-9 pr-16 rounded-lg bg-slate-100 border border-transparent font-sans text-xs text-on-surface placeholder:text-on-surface-variant cursor-not-allowed" />
+            <span class="absolute right-2 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-50 text-amber-700 border border-amber-200">Yakında</span>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+        <button type="button" disabled aria-disabled="true" title="Bildirimler henüz yok."
+                class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant border border-transparent cursor-not-allowed opacity-60"
+                aria-label="Bildirimler (henüz kullanılamıyor)">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+        </button>
+        <div class="h-6 w-px bg-outline-variant" aria-hidden="true"></div>
+        <vc:user-profile-header></vc:user-profile-header>
+    </div>
+</header>

@@ -1,0 +1,64 @@
+@model FilterBarModel
+@*
+    Filtre çubuğu — Stitch S-B "Global Analysis Filters" (başlık · hızlı aralık hapları · 4'lü alan ızgarası · eylem satırı).
+    IsEnabled = false: alanlar gerçek <button disabled> (klavye ve ekran okuyucu "kullanılamaz" görür), "Yakında" rozeti.
+    Seçili değer uydurulmaz: alanlar yalnız yer tutucu metin gösterir.
+*@
+@{
+    var disabled = !Model.IsEnabled;
+}
+<section class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/60 p-4 flex flex-col gap-4" aria-label="@Model.Title">
+    <div class="flex items-center justify-between flex-wrap gap-2 pb-2">
+        <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">tune</span>
+            <h2 class="text-base font-bold text-on-surface">@Model.Title</h2>
+            @if (disabled && Model.PendingBadge is not null)
+            {
+                <partial name="_Badge" model="Model.PendingBadge" />
+            }
+        </div>
+        @if (Model.Presets.Count > 0)
+        {
+            <div class="flex items-center gap-1.5 bg-surface-container-low p-1 rounded-lg overflow-x-auto max-w-full" role="group" aria-label="Hızlı aralık">
+                <span class="text-on-surface-variant text-[11px] font-semibold px-2 whitespace-nowrap">Hızlı Aralık:</span>
+                @foreach (var preset in Model.Presets)
+                {
+                    <button type="button" disabled="@disabled" class="px-2.5 py-1 rounded text-on-surface-variant text-[11px] font-semibold whitespace-nowrap hover:bg-surface-container-lowest/60 disabled:cursor-not-allowed disabled:hover:bg-transparent">@preset</button>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        @for (var i = 0; i < Model.Fields.Count; i++)
+        {
+            var field = Model.Fields[i];
+            var id = $"zn-filter-{i}";
+            <div class="flex flex-col gap-1.5 min-w-0">
+                <label for="@id" class="text-[11px] font-semibold text-on-surface-variant flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[15px] @field.IconTone" aria-hidden="true">@field.Icon</span>
+                    @field.Label
+                </label>
+                <button id="@id" type="button" disabled="@disabled"
+                        class="flex items-center justify-between gap-2 px-3 h-9 rounded-lg bg-surface-container-low text-on-surface-variant text-xs text-left hover:bg-surface-container transition-colors disabled:cursor-not-allowed disabled:hover:bg-surface-container-low">
+                    <span class="font-medium truncate">@field.Placeholder</span>
+                    <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">expand_more</span>
+                </button>
+            </div>
+        }
+    </div>
+
+    <div class="flex items-center justify-between flex-wrap gap-3 pt-2">
+        <div class="flex items-center gap-2 text-on-surface-variant text-xs">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">info</span>
+            <span>@(Model.Note ?? "Filtreler sunucu tarafında uygulanır.")</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="button" disabled="@disabled" class="h-9 px-4 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-variant text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60">Sıfırla</button>
+            <button type="button" disabled="@disabled" class="flex items-center gap-1.5 h-9 px-5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">filter_alt</span>
+                <span>Filtreleri Uygula</span>
+            </button>
+        </div>
+    </div>
+</section>

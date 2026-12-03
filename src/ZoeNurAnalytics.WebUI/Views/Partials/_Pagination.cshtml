@@ -1,0 +1,41 @@
+@model PaginationModel
+@*
+    Sayfalama — Stitch S-B "Table Pagination & Footer Insights" (bilgi metni + kare sayfa düğmeleri).
+    Toplam kayıt API'de yok (TD12): "toplam X kayıt" yalnız TotalCount doluysa yazılır; uydurulmaz.
+    Sayfa bağlantıları F8'de sorgu dizesine bağlanır; şimdilik önceki/sonraki düğmeleri model durumuna göre etkin/pasif.
+*@
+@{
+    var btn = "w-8 h-8 rounded-lg flex items-center justify-center text-xs transition-colors";
+    var idle = "bg-surface-container-low text-on-surface-variant hover:bg-surface-container disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface-container-low";
+}
+<nav class="flex items-center justify-between flex-wrap gap-3 pt-3" aria-label="Sayfalama" data-pagination-enabled="@Model.IsEnabled.ToString().ToLowerInvariant()">
+    <div class="text-on-surface-variant text-xs">
+        @if (!Model.IsEnabled)
+        {
+            <span>Sayfalama henüz kullanılamıyor.</span>
+        }
+        else if (Model.ItemCount == 0)
+        {
+            <span>Bu sayfada kayıt yok.</span>
+        }
+        else if (Model.TotalCount is long total)
+        {
+            <span>Toplam <strong>@total.ToString("N0")</strong> kayıt arasından <strong>@Model.FirstItem.ToString("N0") - @Model.LastItem.ToString("N0")</strong> arası gösteriliyor</span>
+        }
+        else
+        {
+            <span><strong>@Model.FirstItem.ToString("N0") - @Model.LastItem.ToString("N0")</strong> arası gösteriliyor</span>
+        }
+    </div>
+    <div class="flex items-center gap-1">
+        <button type="button" class="@btn @idle" disabled="@(!Model.HasPrevious)" aria-label="Önceki sayfa">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chevron_left</span>
+        </button>
+        <span class="@btn bg-primary text-on-primary font-bold" aria-current="page">
+            <span class="sr-only">Sayfa </span>@Model.PageNumber.ToString("N0")
+        </span>
+        <button type="button" class="@btn @idle" disabled="@(!Model.HasNext)" aria-label="Sonraki sayfa">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chevron_right</span>
+        </button>
+    </div>
+</nav>

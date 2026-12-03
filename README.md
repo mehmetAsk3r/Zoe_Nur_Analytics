@@ -13,11 +13,11 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 
 ## Mevcut durum
 
-> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2), SQL performans çalışması (F3–F4) ve **Dapper veri erişim + iş katmanı (F5)** tamamlandı. Veri C# servislerinden okunabiliyor; HTTP uçları (F5b) ve ekranlar (F6–F9) henüz yok.
+> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2), SQL performans çalışması (F3–F4), Dapper veri erişim + iş katmanı (F5), REST API (F5b) ve **ön yüz temeli (F6: tasarım sistemi, uygulama kabuğu, bileşenler)** tamamlandı. Ekranlar henüz veri göstermiyor; analitik bölümler hangi fazda bağlanacağını yazıyor (F7–F9).
 
 | Hazır | Henüz yok |
 |---|---|
-| 6 projeli solution, katman referansları | API veri uçları (F5b) |
+| 6 projeli solution, katman referansları | — |
 | Veritabanı şeması: 8 tablo, kısıtlar, 57 kısıt testi | Uygulama login'i `salespulse_app` (onay bekliyor) |
 | **2.000.000 sipariş** · 3.614.558 kalem · 100.000 müşteri (sentetik) | — |
 | Tablolar arası 19 tutarlılık kuralı + 22 dağılım testi | — |
@@ -25,9 +25,9 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 | **Dapper repository'leri (3) + iş servisleri (3)**: doğrulama, SP hata çevirisi, iptal; sonuçlar F3 referansıyla birebir | — |
 | Ölçülmüş optimizasyon: A → nihai, ×9–×111 (5/5 hedef) | — |
 | Bağlantı fabrikası ve DI altyapısı | — |
-| API `GET /api/system/ping`, Swagger (Development) | Dashboard, Order Explorer, Sales Intelligence (F7–F9) |
-| WebUI → API Typed HttpClient bağlantısı | Tailwind / Stitch tasarımının uygulanması (F6) |
-| 106 otomatik test (92 birim/mimari + 13 gerçek DB + 1 ölçüm) | — |
+| **REST API:** 4 salt okunur GET ucu + ping, ProblemDetails hata zinciri (400/503/504), Swagger (Development) — [docs/api.md](docs/api.md) | Dashboard, Order Explorer, Sales Intelligence ekranları (F7–F9) |
+| **Ön yüz (F6):** Stitch D-B tasarım sistemi (Tailwind v3.4, yerel font ve ikonlar, CDN yok) · kenar çubuğu + üst bar + mobil çekmece · 10 bileşen · Chart.js altyapısı — [docs/frontend.md](docs/frontend.md) | Ekranlarda canlı veri (F7–F9) |
+| 285 otomatik test (260 birim/mimari/HTTP/WebUI + 23 gerçek DB + 2 ölçüm) + gerçek tarayıcı doğrulaması | — |
 
 Ayrıntı: [docs/roadmap.md](docs/roadmap.md) · Case uyumu: [docs/case-compliance.md](docs/case-compliance.md)
 
@@ -93,7 +93,7 @@ Varsayımlar, sonuçlar ve tekrar üretilebilirlik kanıtı: [docs/data-generati
 - İki aday indeks fayda sağlamadığı için alınmadı.
 - Stored procedure'e taşımak tek başına hız kazandırmadı.
 
-C# veri erişim katmanı (Dapper) bu sürelere kayda değer bir ek yük getirmedi: repository çağrısı medyanı Q01 28 ms, Order Explorer 1,3 / 18 ms, kategoriler 221 ms, tekrar oranı 24 ms (ayrı metrik, istemci duvar saati).
+C# veri erişim katmanı (Dapper) ve HTTP katmanı bu sürelere kayda değer bir ek yük getirmedi: Dapper ile HTTP yanıtı aynı koşuda ölçüldüğünde fark ölçüm oynaklığı içinde (~0–1 ms en küçük değerlerde). Süreyi belirleyen SQL; en ağır uç ilk 10 kategori (~0,3 sn).
 
 **Açık risk:** stored procedure planı ilk çağrının tarih aralığına göre derlenir (parameter sniffing). Dar bir aralık önce gelirse kategoriler raporu ~7,5 sn'ye çıkıyor; düzeltme karar bekliyor (TD15).
 
@@ -144,8 +144,8 @@ dotnet user-secrets set "ConnectionStrings:ZoeNurAnalyticsDb" "<bağlantı cüml
 
 ```powershell
 dotnet build ZoeNurAnalytics.sln
-dotnet test  ZoeNurAnalytics.sln                                                        # 106 test, veritabanı gerekir
-dotnet test  ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # 92 test, DB gerekmez
+dotnet test  ZoeNurAnalytics.sln                                                        # 285 test, veritabanı gerekir
+dotnet test  ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # 260 test, DB gerekmez
 ```
 
 Veritabanı testleri bağlantı bulamazsa **başarısız** olur (atlanmış görünmez). Ayrıntı: [docs/testing.md](docs/testing.md).
@@ -159,7 +159,23 @@ dotnet run --project src/ZoeNurAnalytics.API   --launch-profile https   # https:
 dotnet run --project src/ZoeNurAnalytics.WebUI --launch-profile https   # https://localhost:7120
 ```
 
-WebUI ana sayfası API bağlantı durumunu gösterir. API kapalıysa kontrollü bir uyarı görünür.
+API uçları (yalnız GET, tarihler `yyyy-MM-dd`, iki uç dahil). Ayrıntılı sözleşme ve hata kodları: [docs/api.md](docs/api.md)
+
+```
+GET /api/dashboard/kpis?startDate=2025-01-01&endDate=2025-12-31
+GET /api/orders?startDate=2025-01-01&endDate=2025-12-31&cityId=34&status=3&pageNumber=1&pageSize=50
+GET /api/sales-intelligence/top-categories?startDate=2025-01-01&endDate=2025-12-31
+GET /api/sales-intelligence/repeat-customer-rate?startDate=2025-01-01&endDate=2025-12-31
+```
+
+WebUI açılış sayfası **Genel Bakış**'tır. Her sayfanın kenar çubuğunda API bağlantı durumu görünür (ayrıntı: **Sistem Durumu**, `/Home`); API kapalıysa sayfalar yine açılır, rozet "Bağlı değil" der.
+
+**Ön yüz CSS'i** (Tailwind CSS v3.4 Standalone CLI, Node.js gerekmez). Derlenmiş `app.css` depoda olduğu için yalnız stil değiştirirken gerekir:
+
+```powershell
+./tools/tailwind/tailwind.ps1 -Install   # CLI'ı indir + SHA-256 doğrula (bir kez)
+./tools/tailwind/tailwind.ps1 -Watch     # geliştirme sırasında
+```
 
 ## Yol haritası
 

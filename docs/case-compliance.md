@@ -13,7 +13,7 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 
 | # | Case şartı | Durum | Faz | Kanıt (beklenen) |
 |---|---|---|---|---|
-| G1 | Verimli SQL, Dapper, sunucu taraflı filtreleme ve sorgu optimizasyonu sergilenmeli | 🟡 SQL tarafı tamam: A→F ölçülü optimizasyon, 5/5 hedef (F3–F4); **Dapper ile tüketim F5 ✅** (4 SP, sonuçlar F3 referansıyla birebir); API ve ekranlar F5b–F9 | F3–F5b, F10 | [performance.md](performance.md) §6–7 |
+| G1 | Verimli SQL, Dapper, sunucu taraflı filtreleme ve sorgu optimizasyonu sergilenmeli | 🟡 SQL tarafı tamam: A→F ölçülü optimizasyon, 5/5 hedef (F3–F4); Dapper ile tüketim F5 ✅; **REST API F5b ✅** (filtre ve sayfalama sunucuda, sonuçlar F3 ile birebir); ekranlar F7–F9 | F3–F5b, F10 | [performance.md](performance.md) §6–9 · [api.md](api.md) |
 | G2 | Satış eğilimi · müşteri hareketleri · bölgesel performans · ürün/kategori tek panelde | ❌ | F7, F9 | Ekranlar + öğe–sorgu eşlemesi |
 | G3 | Veri modeli ve üretim kodu AI araçlarıyla hazırlanır | ✅ Veri modeli (F1) ve üretim kodu (F2) AI destekli hazırlandı; yöntem README ve [data-generation.md](data-generation.md)'de, parametreler `SeedRuns`'ta | F1, F2, F10 | README "Veri üretim yöntemi" + `SeedRuns` |
 
@@ -27,7 +27,7 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | V4 | Products 5.000 / Categories 30 | ✅ 5.000 / 30 | F2 | aynı |
 | V5 | Payments ~2.000.000 / Cities 81 | ✅ 2.000.000 / 81 | F2 | aynı |
 | V6 | Toplu üretim scripti (C#/Python/SQL) — karar: T-SQL | ✅ Set tabanlı, deterministik T-SQL | F2 | [`database/02_seed.sql`](../database/02_seed.sql) |
-| V7 | Statik JSON yok; raporlar canlı sorgudan | ❌ | F5–F9 | Kod taraması + canlı uç kaydı |
+| V7 | Statik JSON yok; raporlar canlı sorgudan | 🟡 API katmanında ✅: dört uç her istekte SP çalıştırır, sonuçlar canlı DB ile doğrulandı (F5b); ekranlar F7–F9 | F5–F9 | [api.md](api.md) · entegrasyon testleri |
 | V8 | Şehir ve sezon yoğunluğu farklı | ✅ İstanbul %22,5 · Ankara %7,2 · Kasım günlük ortalaması genel ortalamanın 1,77 katı (dağılım D06, D17) | F2 | [data-generation.md](data-generation.md) §5 |
 | V9 | Tekrar alışveriş yapan müşteriler | ✅ Sipariş verenlerin %73,2'si tekrar eden (D03) | F2 | aynı |
 | V10 | Çeşitli sipariş durumları | ✅ 5 durum: Teslim %88,1 · İade %6,4 · İptal %4,5 · Yolda %0,6 · Hazırlanıyor %0,4 | F2 | aynı |
@@ -38,11 +38,11 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 
 | # | Case şartı | Durum | Faz | Kanıt (beklenen) |
 |---|---|---|---|---|
-| D1 | Açık zemin, beyaz kartlar | 🎨 | F6 | Ekran görüntüsü + token tablosu |
-| D2 | Pastel mavi, lavanta, mint, yumuşak turuncu | 🎨 (yalnız Dashboard sürümü `ecab9132`'de dördü var) | F6 | Token–renk eşlemesi |
-| D3 | Solda sabit sidebar | 🎨 | F6 | Ekran görüntüsü |
-| D4 | Üstte arama, bildirim, profil | 🎨 | F6 | Ekran (pasif öğeler işaretli, R10) |
-| D5 | Yapay zekâ teması / chatbot yok | 🎨 | F6 | Ekran görüntüsü |
+| D1 | Açık zemin, beyaz kartlar | ✅ `surface #f8fafc` zemin + `surface-container-lowest #ffffff` kartlar (D-B token'ları); 1920/1440/1024/768/390 ekran görüntüleri | F6 | [frontend.md](frontend.md) §2 · [ui/f6/](ui/f6/) |
+| D2 | Pastel mavi, lavanta, mint, yumuşak turuncu | ✅ D-B'nin dört pastel vurgusu KPI kartlarında (`KpiAccent` → `ComponentStyles`), derlenmiş CSS'te testle | F6 | `ComponentStyles.cs` · `FrontendAssetTests` |
+| D3 | Solda sabit sidebar | ✅ ≥ 1024 px sabit kenar çubuğu, aktif sayfa işaretli (`aria-current`); < 1024 px aynı menü çekmecede | F6 | Ekran görüntüleri · tarayıcı raporu |
+| D4 | Üstte arama, bildirim, profil | 🟡 Üç öğe de üst barda; **arama ve bildirim pasif** ("Yakında", devre dışı); profil kimlik doğrulama olmadığı için "Yerel kullanıcı" | F6, F8 | Ekran (pasif öğeler işaretli) |
+| D5 | Yapay zekâ teması / chatbot yok | ✅ Kabukta ve sayfalarda yapay zekâ teması/sohbet öğesi yok | F6 | Ekran görüntüleri |
 | D6 | KPI: toplam sipariş · ciro · müşteri · ortalama sepet | 🎨 | F7 | Ekran + SQL (R1) |
 | D7 | Aylık satış eğilimi — son 12 ay satış + sipariş sayısı | 🎨 | F7 | Chart.js çift eksen |
 | D8 | Kategori performansı — ciroya göre ilk 10 | 🎨 | F7 | Ekran + sorgu |
@@ -106,20 +106,20 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | P8 | GitHub: SQL nesneleri | ❌ | F10 | Repo |
 | P9 | GitHub: dashboard ekran görüntüleri | ❌ | F10 | Repo |
 
-**Özet (02.12.2026, F5):** 62 madde · ✅ 26 (G3, V1, V2, V3, V4, V5, V6, V8, V9, V10, V11, V12, T1, T2, T3, T4, T5, T7, T8, T9, T10, T11, P1, P3, P4, P5) · 🟡 4 (G1, T6, T12, P2) · 🎨 23 · ❌ 9
+**Özet (03.12.2026, F6):** 62 madde · ✅ 30 (G3, V1, V2, V3, V4, V5, V6, V8, V9, V10, V11, V12, D1, D2, D3, D5, T1, T2, T3, T4, T5, T7, T8, T9, T10, T11, P1, P3, P4, P5) · 🟡 6 (G1, V7, D4, T6, T12, P2) · 🎨 18 · ❌ 8
 
-Önceki: F4 ✅ 20 · 🟡 6 · ❌ 13.
+Önceki: F5b ✅ 26 · 🟡 5 · 🎨 23 · ❌ 8 · F5 ✅ 26 · 🟡 4 · ❌ 9 · F4 ✅ 20 · 🟡 6 · ❌ 13.
 
 ## Bölüm B — Genişletilmiş gereksinimler (case dışı)
 
 | # | Gereksinim | Durum | Faz | Kanıt |
 |---|---|---|---|---|
-| X-API1 | API iş kuralı içermez | ✅ (mevcut tek uç: ping) | F0.3 → F5b | `SystemController` |
+| X-API1 | API iş kuralı içermez | ✅ 3 controller yalnız Business servis arayüzlerini kullanır (kurucu parametreleri mimari testiyle); doğrulama ve hata çevirisi Business'ta; API derlemesi Dapper/SqlClient referans etmez | F0.3 → F5b | `AssemblyDependencyTests` |
 | X-API2 | WebUI yalnız Typed HttpClient ile API'ye erişir; CORS yok | ✅ | F0.3 | `LayerDependencyTests` + manuel WebUI→API testi |
-| X-API3 | ProblemDetails + Swagger yalnız Development | ✅ | F0.3 | Prod Swagger 404, Dev 200 |
-| X-SEC | [security.md](security.md) S1–S12 | 🟡 S1, S4, S7, S8, S11 ✅; S3 rolü ✅ (login onay bekliyor); S2/S6/S9/S10/S12 kısmen | F0–F10 | security.md |
+| X-API3 | ProblemDetails + Swagger yalnız Development | ✅ Bütün hata yanıtları ProblemDetails (400/404/500/503/504); Swagger açıklama, parametre, örnek ve hata yanıtlarıyla; Dev 200 / Prod 404 (test + gerçek süreç) | F0.3, F5b | [api.md](api.md) |
+| X-SEC | [security.md](security.md) S1–S12 | 🟡 S1, S4, S7, S8, S9, S11 ✅; S3 rolü ✅ (login onay bekliyor); S2/S6/S10/S12 kısmen | F0–F10 | security.md |
 | X-PERF1 | A–E aşamalı ölçüm | ✅ A, B, C1, C2, D, E + nihai F (+ 2 aday koşusu); her aşamada sonuç doğrulaması | F3–F4 | performance.md §6.4 |
-| X-PERF2 | Uygulama seviyesi yanıt süresi (medyan, p95) | ❌ HTTP ucu yok. F5'te yalnız **Dapper çağrı süresi** ölçüldü (ayrı metrik, [performance.md](performance.md) §8) | F5b | Ölçüm çıktısı |
+| X-PERF2 | Uygulama seviyesi yanıt süresi (medyan, p95) | 🟡 HTTP yanıt süresi ölçüldü (F5b, 5 senaryo × 7 ölçüm, min/medyan/maks, durum, boyut). 7 ölçümle p95 anlamlı değil → maks verildi; yük altında p95 ölçümü yapılmadı | F5b | [performance.md](performance.md) §9 |
 | X-PERF3 | Kapasite tahmini ile gerçek boyut karşılaştırması | ✅ Tahmin ~675 MB · gerçek 668,5 MB; veri dosyası 712 MB (%6,95) | F2, F4 | [performance.md](performance.md) §5 |
 | X-DATA1 | Tekrar üretilebilir seed (tohum + anchor) | ✅ Parmak izi 7/7 + sıralı tam döküm (348.589 satır, fark 0) + kesintiden devam = kesintisiz + farklı tohum farklı | F2 | [data-generation.md](data-generation.md) §5 |
 | X-DATA2 | D4 alanları + tutarlılık (hesaplanan `TotalAmount`) | ✅ Şema kuralları (F1, 57 test) + tablolar arası 19/19 kural (2M veride) | F1, F2 | `01_schema.sql` · `07_consistency_checks.sql` |
@@ -128,8 +128,8 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | X-DATA3 | Sentetik kişisel veri kuralı | ✅ E-posta CHECK + dağılım testi D22 (ihlal 0); telefon yok | F2 | `CK_Customers_Email_Synthetic` · tests/02 |
 | X-KPI1 | Ciro tanımı (R1) her ekranda tutarlı | 🟡 SQL düzeyinde kanıtlandı: Σ 30 kategori cirosu = Q01 cirosu (F3 VERIFY); ekranlar F7–F9 | F3, F7–F9 | perf/results/F3_A_verify.txt |
 | X-KPI2 | Başarılı Tamamlanma Oranı (R11) | ❌ | F8 | Birim + SQL testi |
-| X-DES1 | Tek token seti; Sales Intelligence yeniden boyanır | ❌ | F6, F9 | Ekran görüntüsü |
-| X-DES2 | Mobil: < 1024 px'te çekmece sidebar | ❌ | F6 | 375 / 768 / 1440 px görüntüleri |
-| X-DES3 | Her UI öğesi çalışıyor ya da açıkça pasif | ❌ | F6–F9 | Pasif öğe listesi |
+| X-DES1 | Tek token seti; Sales Intelligence yeniden boyanır | 🟡 Tek token seti ✅ (`tailwind.config.js` = D-B); Satış Analitiği iskeleti D-B bileşenleriyle; nihai ekran F9 | F6, F9 | [frontend.md](frontend.md) |
+| X-DES2 | Mobil: < 1024 px'te çekmece sidebar | ✅ 390 / 768 px'te çekmece, 1024 / 1440 / 1920 px'te sabit kenar çubuğu; yatay taşma 0 (gerçek Chrome); Esc, arka plan, odak tuzağı | F6 | [ui/f6/](ui/f6/) · tarayıcı raporu |
+| X-DES3 | Her UI öğesi çalışıyor ya da açıkça pasif | 🟡 F6 kabuğunda: menü, mobil çekmece, API rozeti, Sistem Durumu çalışıyor; arama, bildirim, filtreler, sayfalama, dışa aktar, yenile **pasif ve "Yakında" işaretli** ([frontend.md](frontend.md) §7); ekranlar F7–F9 | F6–F9 | Pasif öğe listesi |
 | X-GOV1 | 9 proje dokümanı mevcut ve kodla uyumlu | ✅ | F0.4 | Bu dosyalar |
 | X-GOV2 | Nullable uyarısı = hata | ✅ | F0.2 | `Directory.Build.props` + build 0/0 |

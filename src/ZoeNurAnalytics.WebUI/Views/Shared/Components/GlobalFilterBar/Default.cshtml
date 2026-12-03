@@ -1,0 +1,33 @@
+@model ZoeNurAnalytics.WebUI.ViewComponents.GlobalFilterBarViewComponent.Model
+@*
+    Global tarih filtresi — D-B başlık eylem çubuğu (hızlı aralık sekmeleri · tarih seçici · dışa aktar · yenile).
+    PASİF (F7'de bağlanır): hiçbir sekme seçili görünmez, tarih uydurulmaz, düğmeler devre dışı.
+*@
+@{
+    var hint = $"Bu filtre {Model.Phase} aşamasında etkinleşecek.";
+}
+<div class="flex flex-wrap items-center gap-2.5" role="group" aria-label="Tarih filtresi (henüz kullanılamıyor)" title="@hint">
+    <div class="flex items-center bg-slate-100/90 p-1 rounded-lg border border-slate-200/60 overflow-x-auto max-w-full">
+        @foreach (var preset in Model.Presets)
+        {
+            <button type="button" disabled aria-disabled="true"
+                    class="px-2.5 py-1 text-xs text-on-surface-variant rounded font-medium whitespace-nowrap cursor-not-allowed">@preset</button>
+        }
+    </div>
+    <button type="button" disabled aria-disabled="true"
+            class="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-on-surface-variant shadow-sm cursor-not-allowed">
+        <span class="material-symbols-outlined text-[16px] text-slate-400" aria-hidden="true">calendar_today</span>
+        <span>Tarih aralığı</span>
+        <span class="material-symbols-outlined text-[16px] text-slate-400" aria-hidden="true">expand_more</span>
+    </button>
+    <button type="button" disabled aria-disabled="true"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-on-surface-variant text-xs font-semibold cursor-not-allowed">
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">download</span>
+        <span>Raporu Dışa Aktar</span>
+    </button>
+    <button type="button" disabled aria-disabled="true"
+            class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary/50 text-white text-xs font-semibold shadow-sm cursor-not-allowed">
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">sync</span>
+        <span>Verileri Yenile</span>
+    </button>
+</div>

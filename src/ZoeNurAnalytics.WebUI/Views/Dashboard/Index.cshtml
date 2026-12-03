@@ -1,0 +1,22 @@
+@model DashboardPageViewModel
+@*
+    Genel Bakış — F6 İSKELETİ (Stitch D-B). Bölümler tasarımdaki sırayla; veriler F7'de API'den
+    (/api/dashboard/kpis, /api/sales-intelligence/top-categories). Hiçbir sayı yok.
+*@
+<partial name="_PageHeader" model="Model.Header" />
+
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-label="Ana göstergeler">
+    @foreach (var kpi in Model.Kpis)
+    {
+        <partial name="_KpiCard" model="kpi" />
+    }
+</section>
+
+<partial name="_ChartContainer" model="Model.Trend" />
+
+<partial name="_TableContainer" model="Model.TopCategories" />
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
+    <script src="~/js/charts/chart-setup.js" asp-append-version="true"></script>
+}

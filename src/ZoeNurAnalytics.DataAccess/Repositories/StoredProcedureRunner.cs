@@ -64,9 +64,20 @@ public sealed class StoredProcedureRunner
 
         // Her çağrıda yeni bağlantı; açık bağlantı saklanmaz, havuzlamayı ADO.NET yapar.
         await using var connection = _connectionFactory.CreateConnection();
+
+        // 1) Bağlantı aşaması: buradaki her SQL/havuz hatası "veri kaynağı yok" demektir (API: 503).
         try
         {
             await connection.OpenAsync(cancellationToken);
+        }
+        catch (Exception ex) when (ex is SqlException or InvalidOperationException && !cancellationToken.IsCancellationRequested)
+        {
+            throw new DataSourceUnavailableException(ex);
+        }
+
+        // 2) Sorgu aşaması.
+        try
+        {
             return await query(connection, command);
         }
         catch (SqlException ex) when (StoredProcedureValidationException.IsValidationNumber(ex.Number))
@@ -77,6 +88,11 @@ public sealed class StoredProcedureRunner
         {
             // SqlClient iptali "Operation cancelled by user" SqlException'ı olarak bildirebilir; tek tipe indirgenir.
             throw new OperationCanceledException("Sorgu iptal edildi.", ex, cancellationToken);
+        }
+        catch (SqlException ex) when (ex.Number == DataSourceTimeoutException.SqlClientTimeoutNumber)
+        {
+            // Komut zaman aşımı (API: 504). Diğer sorgu hataları sınıflanmaz → beklenmeyen hata (API: 500).
+            throw new DataSourceTimeoutException(_commandTimeoutSeconds, ex);
         }
     }
 }

@@ -4,4 +4,24 @@
     <ProjectReference Include="..\ZoeNurAnalytics.Entity\ZoeNurAnalytics.Entity.csproj" />
   </ItemGroup>
 
+  <!--
+    Tailwind CSS v3.4 Standalone CLI (tools/tailwind). CLI varsa ve kaynaklar değiştiyse build'den önce
+    wwwroot/css/app.css yeniden üretilir (artımlı: Inputs/Outputs). CLI yoksa adım SESSİZCE atlanır;
+    depodaki derlenmiş app.css kullanılır. Atlamak için: dotnet build -p:SkipTailwind=true
+  -->
+  <PropertyGroup>
+    <TailwindCli>$(MSBuildProjectDirectory)\..\..\tools\tailwind\tailwindcss-windows-x64.exe</TailwindCli>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <TailwindInput Include="Styles\app.css;tailwind.config.js;Views\**\*.cshtml;wwwroot\js\**\*.js;Models\**\*.cs;ViewComponents\**\*.cs;Navigation\**\*.cs" />
+  </ItemGroup>
+
+  <Target Name="BuildTailwindCss" BeforeTargets="BeforeBuild"
+          Condition="Exists('$(TailwindCli)') And '$(SkipTailwind)' != 'true'"
+          Inputs="@(TailwindInput)" Outputs="wwwroot\css\app.css">
+    <Exec Command="&quot;$(TailwindCli)&quot; -c tailwind.config.js -i Styles\app.css -o wwwroot\css\app.css --minify"
+          WorkingDirectory="$(MSBuildProjectDirectory)" EnvironmentVariables="BROWSERSLIST_IGNORE_OLD_DATA=1" StandardOutputImportance="low" StandardErrorImportance="low" />
+  </Target>
+
 </Project>

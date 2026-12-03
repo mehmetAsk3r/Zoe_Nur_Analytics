@@ -1,49 +1,58 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@*
+    Uygulama kabuğu — Stitch D-B "Genel Bakış" (ecab9132…): sabit sol kenar çubuğu (w-64) + sabit üst bar (h-16) + ana alan.
+    Eklenenler (tasarımda yok): < 1024 px mobil çekmece (X-DES2), "İçeriğe geç" bağlantısı, odak göstergeleri.
+    Bütün kaynaklar yerel (wwwroot); CDN yok.
+*@
+@{
+    var current = AppNavigation.Find(ViewContext.RouteData.Values["controller"] as string);
+    var pageTitle = ViewData["Title"] as string ?? current?.Title ?? "SalesPulse";
+}
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ZoeNurAnalytics.WebUI</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/ZoeNurAnalytics.WebUI.styles.css" asp-append-version="true" />
+    <title>@pageTitle · ZoeNur Analytics</title>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ZoeNurAnalytics.WebUI</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+<body class="bg-surface font-sans text-sm text-on-surface antialiased">
+    <a href="#main"
+       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-primary focus:font-semibold focus:shadow-md">
+        İçeriğe geç
+    </a>
+
+    @* Masaüstü (≥ 1024 px): sabit kenar çubuğu *@
+    <aside class="hidden lg:flex fixed left-0 top-0 h-full w-64 bg-surface-container-lowest z-50 flex-col justify-between border-r border-outline-variant/60 shadow-[1px_0_12px_rgba(0,0,0,0.03)]"
+           aria-label="Ana menü">
+        <partial name="_Sidebar" />
+    </aside>
+
+    @* Mobil ve tablet (< 1024 px): soldan açılan çekmece — aynı menü *@
+    <div id="zn-mobile-nav" class="fixed inset-0 z-[60] hidden lg:hidden" data-zn-drawer
+         role="dialog" aria-modal="true" aria-label="Ana menü">
+        <div class="absolute inset-0 bg-slate-900/40" data-zn-drawer-close aria-hidden="true"></div>
+        <aside class="relative h-full w-72 max-w-[85vw] bg-surface-container-lowest flex flex-col justify-between shadow-xl overflow-y-auto">
+            <button type="button" data-zn-drawer-close aria-label="Menüyü kapat"
+                    class="absolute top-5 right-3 w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-slate-100 hover:text-on-surface">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+            </button>
+            <partial name="_Sidebar" />
+        </aside>
+    </div>
+
+    <div class="lg:pl-64 flex flex-col min-h-screen">
+        <partial name="_TopNav" model="current" />
+
+        <main id="main" tabindex="-1" class="w-full pt-16 bg-surface flex-1 px-4 sm:px-6 lg:px-8 pb-6 focus:outline-none">
+            @* Stitch D-B: main "pt-16 … py-6" — pt-16 baskın, içerik üst barın hemen altından başlar (F6 görsel karşılaştırması). *@
+            <div class="max-w-[1600px] mx-auto flex flex-col gap-6">
+                @RenderBody()
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - ZoeNurAnalytics.WebUI - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/app.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,55 @@
+@model KpiCardModel
+@*
+    KPI kartı — Stitch D-B "4 Executive KPI Cards" (üst renk şeridi · başlık · ikon kutusu · değer · değişim · alt satır).
+    Değer YALNIZ Ready durumunda yazılır; diğer durumlarda sayı uydurulmaz, durum açıklanır.
+*@
+@{
+    var style = Model.Style;
+    var message = Model.StateMessage;
+}
+<article class="bg-surface-container-lowest p-5 rounded-2xl border @style.Border shadow-sm relative overflow-hidden hover:shadow-md transition-shadow"
+         data-kpi-state="@Model.State" aria-busy="@(Model.State == ComponentState.Loading ? "true" : "false")">
+    <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r @style.TopBar" aria-hidden="true"></div>
+    <div>
+        <div class="flex items-center justify-between gap-3">
+            <h3 class="text-xs uppercase tracking-wider font-semibold text-slate-500">@Model.Title</h3>
+            <span class="w-8 h-8 shrink-0 rounded-lg @style.IconBox flex items-center justify-center border" aria-hidden="true">
+                <span class="material-symbols-outlined text-[19px]">@Model.Icon</span>
+            </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2.5 min-h-[2.25rem]">
+            @if (Model.State == ComponentState.Ready && Model.Value is not null)
+            {
+                <span class="text-2xl 2xl:text-3xl font-extrabold text-on-surface tracking-tight">@Model.Value</span>
+                @if (Model.Change is not null)
+                {
+                    <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold border @style.ChangePill">@Model.Change</span>
+                }
+            }
+            else if (Model.State == ComponentState.Loading)
+            {
+                <span class="h-7 w-32 rounded-md bg-slate-100 animate-pulse" aria-hidden="true"></span>
+                <span class="sr-only">Yükleniyor</span>
+            }
+            else
+            {
+                <span class="text-2xl font-extrabold text-slate-300 tracking-tight" aria-hidden="true">—</span>
+                <span class="sr-only">Değer yok</span>
+            }
+        </div>
+    </div>
+    <div class="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+        @if (Model.State == ComponentState.Ready && Model.FooterLabel is not null)
+        {
+            <span class="text-on-surface-variant">@Model.FooterLabel</span>
+            <span class="font-mono font-semibold text-on-surface">@Model.FooterValue</span>
+        }
+        else if (message is not null)
+        {
+            <span class="flex items-center gap-1.5 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">@message.Icon</span>
+                <span>@message.Message</span>
+            </span>
+        }
+    </div>
+</article>
