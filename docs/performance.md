@@ -1,6 +1,7 @@
 # Performans
 
 > F3 (01.12.2026): aşama A ölçüldü. **F4 (02.12.2026): B, C1, C2, D, E ve nihai yapılandırma (F) ölçüldü; beş hedefin beşi karşılandı** (§6.4). §5 kapasite değerleri veri boyutu ölçümüdür, benchmark değildir.
+> **F5 (02.12.2026): C# veri erişim (Dapper) süresi ayrı metrik olarak ölçüldü** (§8) ve **parameter sniffing riski** bulundu (§8.3, TD15).
 
 Ölçüm: [03_baseline_measure.sql](../database/03_baseline_measure.sql) (A) · [06_after_measure.sql](../database/06_after_measure.sql) (B–F) · Sorgular: [baseline/](../database/queries/baseline/) · [optimized/](../database/queries/optimized/) · İndeksler: [04_indexes.sql](../database/04_indexes.sql) · Prosedürler: [05_procedures.sql](../database/05_procedures.sql) · Ham sonuçlar: [perf/results/](perf/results/) · Planlar: [perf/plans/](perf/plans/)
 
@@ -55,7 +56,7 @@ Bir aşamayı yeniden kurmak: `04_indexes_drop.sql Scope=ALL` → `04_indexes.sq
 5. Ortam her oturumda kaydedilir ([perf/results/F3_A_environment.txt](perf/results/F3_A_environment.txt)).
 6. SQL Server sürümü F3–F4 boyunca **değişmez** (16.0.1000.6 RTM; TD10).
 7. **Express paralel plan üretmez** (`NonParallelPlanReason = NoParallelPlansInDesktopOrExpressEdition`): tüm ölçümler DOP 1'dir; MAXDOP ayarının etkisi yoktur.
-8. Uygulama seviyesi ölçüm F5b'dedir.
+8. C# veri erişim süresi F5'te ayrı ölçüldü (§8); HTTP uç noktası seviyesi F5b'dedir.
 
 Çalıştırma (repo kökünden):
 
@@ -192,3 +193,46 @@ Depolama karşılaştırması: nihai üç indeks 96,9 MB; C düzeninin iki rowst
 - Sistem salt okunurdur; columnstore'un yazma maliyeti (delta store, yeniden sıkıştırma) bu proje için risk değildir. Veri yeniden üretilirse indeksler 04 ile yeniden kurulur.
 
 Ortak: Express'te paralellik olmadığından, okuma sayısını düşüren her değişiklik doğrudan süreye yansır.
+
+## 8. F5 — C# veri erişim (Dapper) süresi · 02.12.2026
+
+> **Bu tablo SQL benchmark'ı DEĞİLDİR** ve §6.4 ile aynı tabloda karıştırılmaz (D61). §6 sunucu tarafı süreyi (`dm_exec_query_stats`) ölçer; burada ölçülen, istemcideki repository çağrısının **duvar saati** süresidir: havuzdan bağlantı + SP çalıştırma + ağ (yerel) + Dapper eşlemesi.
+
+### 8.1 Yöntem
+
+- Test: `tests/ZoeNurAnalytics.Tests/Integration/DataAccessPerformanceTests.cs` (`Category=Performance`), çalıştırma `dotnet test --filter "Category=Performance"`; ham CSV için `ZOENUR_PERF_OUTPUT` ortam değişkeni.
+- Protokol §4 ile aynı: sıcak önbellek, **1 ısınma + 7 ölçüm**, min / medyan / maks. Parametreler §1. Debug derlemesi, aynı makine, aynı SQL Server (RTM).
+- Ölçülen yalnız repository çağrısıdır; her ölçümden sonra sonuç F3 referansıyla (değer / SHA-256) doğrulanır, doğrulama süreye dahil değildir.
+- Süre için eşik iddiası yoktur (makineye bağlı).
+
+### 8.2 Sonuç (plan referans parametreleriyle derlenmiş — izole koşu)
+
+| Vaka | Dapper min | **Dapper medyan** | Dapper maks | Bilgi: F4 nihai SQL medyanı (§6.4, farklı metrik) |
+|---|---|---|---|---|
+| Q01 Dashboard KPI | 27,67 | **28,37 ms** | 31,64 | 34,3 ms |
+| Q02 sayfa 1 | 0,96 | **1,30 ms** | 2,39 | 1,3 ms |
+| Q02 sayfa 1.000 | 17,62 | **18,03 ms** | 18,95 | 18,3 ms |
+| Q03 ilk 10 kategori | 205,48 | **220,83 ms** | 250,98 | 235,4 ms |
+| Q04 tekrar alışveriş | 22,67 | **24,21 ms** | 27,04 | 25,1 ms |
+
+Ham: [F5_dataaccess_runs.csv](perf/results/F5_dataaccess_runs.csv) · özet: [F5_dataaccess_summary.csv](perf/results/F5_dataaccess_summary.csv). Aynı gün ilk izole koşu: Q01 31,8 · Q02 1,3 / 17,6 · Q03 268,5 · Q04 31,8 ms (medyan) — oynaklık bu düzeyde.
+
+**Yorum:** Dapper + bağlantı havuzu katmanının eklediği süre, SQL süresinin ölçüm oynaklığı içinde kalıyor; uygulama tarafında SQL'in kazandırdığını yiyen bir maliyet gözlenmedi. (İki metrik farklı yerde ölçüldüğü için "Dapper SQL'den hızlı" çıkarımı **yapılmaz**.)
+
+### 8.3 Bulgu: parameter sniffing (TD15) ve `AUTO_CLOSE` (TD16)
+
+Tam test paketinde aynı ölçüm çok farklı çıktı:
+
+| Vaka | İzole (doğru plan) | Tam paket (başka parametreyle derlenmiş plan) |
+|---|---|---|
+| Q01 | 28,37 ms | **543,02 ms** |
+| Q02 sayfa 1 | 1,30 ms | 10,20 ms |
+| Q02 sayfa 1.000 | 18,03 ms | 24,78 ms |
+| Q03 | 220,83 ms | **7.540,47 ms** |
+| Q04 | 24,21 ms | 24,25 ms |
+
+Neden: SP planı önbelleğe ilk giren çağrının parametreleriyle derlenir. Paket içinde boş aralık (2021) ve ters aralık testleri bazen referans çağrısından önce koşar. Kanıt ([F5_sniffing_probe.txt](perf/results/F5_sniffing_probe.txt), yalnız okuma): önbellek boşken önce 2021 → plan `ParameterCompiledValue='2021-01-01'`, Nested Loops; ardından 2025 aralığı **8.112 / 7.515 ms**. Ters aralıklı çağrı 50702 ile reddedilse de planı önbelleğe alır (Business doğrulaması bu yolu kapatır; dar ama geçerli aralık kapatmaz).
+
+`AUTO_CLOSE = ON` (TD16) her boşta kalmada önbelleği sıfırladığı için planı fiilen "o anki ilk kullanıcı" belirler. F3/F4 ölçümleri bundan etkilenmedi: her vaka aynı oturumda ısınma çalıştırmasıyla başladı ve aynı parametreleri kullandı.
+
+Düzeltme SP/DB değişikliği gerektirir; F5 kapsamında **yapılmadı**, karar bekliyor ([decisions.md](decisions.md) TD15, TD16). Ham: [F5_dataaccess_runs_sniffed_plan.csv](perf/results/F5_dataaccess_runs_sniffed_plan.csv).

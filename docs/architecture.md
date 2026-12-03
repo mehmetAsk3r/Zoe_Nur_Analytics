@@ -39,15 +39,26 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 ├─ ZoeNurAnalytics.sln
 ├─ docs/                                bu dokümanlar
 ├─ database/
-│  ├─ 01_schema.sql                     F1 ✅ (şema: database-schema.md)
-│  └─ tests/01_schema_integrity_tests.sql
+│  ├─ 01_schema.sql … 08_app_login.sql  F1–F4 ✅ (şema, veri, ölçüm, indeks, SP, rol)
+│  └─ queries/ · tests/
 ├─ src/
 │  ├─ ZoeNurAnalytics.Entity/
+│  │  ├─ Common/ DateRangeRequest · PagedResult<T>                          F5
+│  │  ├─ Dashboard/ DashboardKpiDto                                          F5
+│  │  ├─ Orders/ OrderSearchRequest · OrderListItemDto · OrderStatus · PaymentMethod   F5
+│  │  ├─ SalesIntelligence/ TopCategoryDto · RepeatCustomerRateDto           F5
 │  │  └─ Diagnostics/SystemPingResponse.cs
 │  ├─ ZoeNurAnalytics.DataAccess/
 │  │  ├─ Connection/ISqlConnectionFactory.cs · SqlConnectionFactory.cs
+│  │  ├─ Repositories/ I+Dashboard · I+Order · I+SalesIntelligence Repository   F5 (Dapper, SP)
+│  │  │                StoredProcedureRunner (bağlantı + CommandDefinition + hata çevirisi) · RowValue
+│  │  ├─ Errors/StoredProcedureValidationException.cs (SQL 50701–50707)     F5
+│  │  ├─ Options/DataAccessOptions.cs (CommandTimeoutSeconds)               F5
 │  │  └─ Extensions/ServiceRegistrations.cs              AddDataAccessServices()
 │  ├─ ZoeNurAnalytics.Business/
+│  │  ├─ Services/ I+Dashboard · I+Order · I+SalesIntelligence Service      F5
+│  │  ├─ Validation/ AnalyticsRequestValidator · ValidationLimits · ValidationErrorCodes
+│  │  │              ValidationFailure · RequestValidationException · StoredProcedureErrorTranslator   F5
 │  │  └─ Extensions/ServiceRegistrations.cs              AddBusinessServices()
 │  ├─ ZoeNurAnalytics.API/
 │  │  ├─ Controllers/SystemController.cs                 GET /api/system/ping
@@ -57,7 +68,7 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 │     ├─ Extensions/ServiceRegistrations.cs              RegisterServices()
 │     ├─ Models/HomeIndexViewModel.cs
 │     └─ Views/ (şimdilik şablon + sistem durumu; F6'da Stitch kabuğu)
-├─ tests/ZoeNurAnalytics.Tests/         Api/ · DataAccess/ · WebUI/ · Architecture/
+├─ tests/ZoeNurAnalytics.Tests/         Api/ · DataAccess/ · Business/ · WebUI/ · Architecture/ · Integration/ (gerçek DB)
 ├─ Zoe_Nur_Tech/ · Zoe_Nur_Analytics.sln   ESKİ şablon — git dışı, silinmedi (TD6)
 ```
 
@@ -69,14 +80,30 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 | ViewModel | WebUI `Models/` | Sayfaya özel; DTO'yu sarar |
 | Tablo entity'si | — | **Yok**: sistem salt okunur, sorgular projeksiyon döndürür |
 
-Planlanan ortak modeller (F5): `AnalyticsFilter` (`StartDate`, `EndDate`, `CityId?`, `CategoryId?`, `Status?`), `PagedResult<T>`.
-Global filtre URL query string'inde taşınır; bitiş tarihi SQL'de `< @EndDate + 1 gün`.
+Ortak modeller (F5): `DateRangeRequest` (`StartDate?`, `EndDate?`), `OrderSearchRequest : DateRangeRequest` (`CityId?`, `Status?`, `PageNumber`, `PageSize`), `PagedResult<T>` (toplam sayı F8'de). Kategori filtresi gibi ek alanlar ihtiyaç duyan ekranın fazında eklenir (D62).
+İstek alanları nullable'dır ("gönderilmedi" ile geçerli değer ayrılır); doğrulama Business'tadır (D57). Tarihler `DateOnly`, iki uç dahil: SQL'de `OrderDate >= @StartDate AND OrderDate < @EndDate + 1 gün`.
+
+### Veri erişim akışı (F5)
+
+```
+Servis: istek doğrula (ValidationLimits = SP sınırları) ── geçersiz → RequestValidationException (DB'ye gidilmez)
+   │ geçerli, null olmayan değerler + CancellationToken
+   ▼
+Repository: DynamicParameters (açık DbType) → StoredProcedureRunner
+   │ yeni bağlantı → OpenAsync(ct) → Dapper QuerySingleAsync/QueryAsync(CommandDefinition: StoredProcedure, timeout, ct) → await using kapat
+   │ SqlException 50701–50707 → StoredProcedureValidationException · iptal → OperationCanceledException
+   ▼
+nullable satır sınıfı → DTO (boş toplam → 0, tanımsız oran → null, beklenmeyen NULL/kod → InvalidDataException)
+```
+
+Yaşam döngüleri (D56): bağlantı fabrikası ve çalıştırıcı Singleton; repository ve servisler Scoped.
 
 ## 5. Yapılandırma
 
 | Anahtar | Proje | Kaynak |
 |---|---|---|
-| `ConnectionStrings:ZoeNurAnalyticsDb` | API | User Secrets (repoda yok) |
+| `ConnectionStrings:ZoeNurAnalyticsDb` | API (ve entegrasyon testleri, aynı User Secrets) | User Secrets (repoda yok); geliştirmede Windows kimlik doğrulaması |
+| `DataAccess:CommandTimeoutSeconds` | API | `appsettings.json` (30; 1–300, `ValidateOnStart`) |
 | `Api:BaseUrl`, `Api:TimeoutSeconds` | WebUI | `appsettings.json` — açılışta doğrulanır (`ValidateOnStart`) |
 | `Urls`, `AllowedHosts: localhost` | API, WebUI | `appsettings.json` + `launchSettings.json` (portlar: [AGENTS.md](../AGENTS.md) §8) |
 

@@ -1,0 +1,11 @@
+Run,Case,MinMs,MedianMs,MaxMs
+isolated,Q01,27.67,28.37,31.64
+isolated,Q02-P1,0.96,1.30,2.39
+isolated,Q02-P1000,17.62,18.03,18.95
+isolated,Q03,205.48,220.83,250.98
+isolated,Q04,22.67,24.21,27.04
+sniffed_plan,Q01,529.15,543.02,559.19
+sniffed_plan,Q02-P1,9.21,10.20,11.10
+sniffed_plan,Q02-P1000,24.54,24.78,25.46
+sniffed_plan,Q03,5019.66,7540.47,7691.98
+sniffed_plan,Q04,23.39,24.25,25.18

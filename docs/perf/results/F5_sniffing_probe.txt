@@ -1,0 +1,66 @@
+F5 · Parameter sniffing kanıtı (02.12.2026, MEHMET\SQLEXPRESS, ZoeNurAnalyticsDb)
+Yalnız okuma: SP çalıştırma + DMV. Önbellek temizlenmedi; AUTO_CLOSE önbelleği zaten boşaltmıştı (CACHE_BEFORE = 0).
+
+=== SCRIPT ===
+/* F5 · parameter sniffing kanıtı — YALNIZ OKUMA (SP çalıştırma + DMV). Önbellek temizlenmez. */
+SET NOCOUNT ON;
+DECLARE @t0 datetime2(7);
+DECLARE @ms TABLE (Step nvarchar(60), Ms int);
+DECLARE @r TABLE (CategoryId smallint, CategoryName nvarchar(60), Revenue decimal(38,2), UnitsSold int, OrderCount int);
+
+SELECT 'CACHE_BEFORE' AS Tag, COUNT(*) AS cached_proc_plans FROM sys.dm_exec_procedure_stats WHERE database_id = DB_ID() AND OBJECT_NAME(object_id, database_id) = N'usp_GetTopCategories';
+
+SET @t0 = SYSDATETIME(); INSERT @r EXEC dbo.usp_GetTopCategories @StartDate = '2021-01-01', @EndDate = '2021-12-31';
+INSERT @ms VALUES (N'1) 2021 (boş aralık) — ilk çağrı, plan derlenir', DATEDIFF(ms, @t0, SYSDATETIME()));
+DELETE @r;
+SET @t0 = SYSDATETIME(); INSERT @r EXEC dbo.usp_GetTopCategories @StartDate = '2025-01-01', @EndDate = '2025-12-31';
+INSERT @ms VALUES (N'2) 2025 — aynı plan yeniden kullanılır', DATEDIFF(ms, @t0, SYSDATETIME()));
+DELETE @r;
+SET @t0 = SYSDATETIME(); INSERT @r EXEC dbo.usp_GetTopCategories @StartDate = '2025-01-01', @EndDate = '2025-12-31';
+INSERT @ms VALUES (N'3) 2025 — tekrar', DATEDIFF(ms, @t0, SYSDATETIME()));
+
+SELECT 'TIMING' AS Tag, Step, Ms FROM @ms;
+
+SELECT 'PLAN' AS Tag,
+       ps.execution_count,
+       p.query_plan.value('declare namespace s="http://schemas.microsoft.com/sqlserver/2004/07/showplan"; (//s:ParameterList/s:ColumnReference[@Column="@StartDate"]/@ParameterCompiledValue)[1]', 'nvarchar(40)') AS CompiledStart,
+       p.query_plan.value('declare namespace s="http://schemas.microsoft.com/sqlserver/2004/07/showplan"; (//s:ParameterList/s:ColumnReference[@Column="@EndDate"]/@ParameterCompiledValue)[1]', 'nvarchar(40)') AS CompiledEnd,
+       p.query_plan.exist('declare namespace s="http://schemas.microsoft.com/sqlserver/2004/07/showplan"; //s:RelOp[@EstimatedExecutionMode="Batch"]') AS HasBatchMode,
+       p.query_plan.exist('declare namespace s="http://schemas.microsoft.com/sqlserver/2004/07/showplan"; //s:RelOp[@PhysicalOp="Nested Loops"]') AS HasNestedLoops
+FROM sys.dm_exec_procedure_stats ps
+CROSS APPLY sys.dm_exec_query_plan(ps.plan_handle) p
+WHERE ps.database_id = DB_ID() AND OBJECT_NAME(ps.object_id, ps.database_id) = N'usp_GetTopCategories';
+
+=== ÇIKTI (ilk çalıştırma) ===
+CACHE_BEFORE|0
+TIMING|1) 2021 (boş aralık) — ilk çağrı, plan derlenir|18
+TIMING|2) 2025 — aynı plan yeniden kullanılır|8112
+TIMING|3) 2025 — tekrar|7515
+PLAN|execution_count=3|CompiledStart='2021-01-01'|CompiledEnd='2021-12-31'|HasBatchMode=1|HasNestedLoops=1
+
+Karşılaştırma: aynı SP, plan 2025 parametreleriyle derlendiğinde (F5_dataaccess_runs.csv) Q03 medyan 220,83 ms; F4 SQL ölçümü 235,4 ms.
+AUTO_CLOSE: is_auto_close_on = 1; SQL hata günlüğünde 01.12 22:36 – 02.12 02:46 arasında 138 'Starting up database' kaydı.
+
+=== EK: ters aralıklı (reddedilen) çağrı da planı önbelleğe alıyor mu? ===
+/* F5 · ters aralıklı çağrı planı önbelleğe alıyor mu? YALNIZ OKUMA. */
+SET NOCOUNT ON;
+SELECT 'BEFORE' AS Tag, COUNT(*) AS cached
+FROM sys.dm_exec_cached_plans cp CROSS APPLY sys.dm_exec_sql_text(cp.plan_handle) t
+WHERE t.objectid = OBJECT_ID('dbo.usp_GetDashboardKpis') AND t.dbid = DB_ID();
+
+BEGIN TRY
+    EXEC dbo.usp_GetDashboardKpis @StartDate = '2025-12-31', @EndDate = '2025-01-01';
+END TRY
+BEGIN CATCH
+    SELECT 'CALL' AS Tag, ERROR_NUMBER() AS err;
+END CATCH;
+
+SELECT 'AFTER' AS Tag, COUNT(*) AS cached,
+       MAX(p.query_plan.value('declare namespace s="http://schemas.microsoft.com/sqlserver/2004/07/showplan"; (//s:ParameterList/s:ColumnReference[@Column="@StartDate"]/@ParameterCompiledValue)[1]', 'nvarchar(40)')) AS compiled_start
+FROM sys.dm_exec_cached_plans cp
+CROSS APPLY sys.dm_exec_sql_text(cp.plan_handle) t
+CROSS APPLY sys.dm_exec_query_plan(cp.plan_handle) p
+WHERE t.objectid = OBJECT_ID('dbo.usp_GetDashboardKpis') AND t.dbid = DB_ID();
+
+ÇIKTI: BEFORE|0 · CALL|50702 · AFTER|1|compiled_start='2025-12-31'
+Sonuç: EVET. Business doğrulaması ters/boş tarihli isteği DB'ye ulaştırmadığı için bu yolu kapatır; geçerli ama dar aralık (ör. tek gün) aynı riski taşır (TD15).

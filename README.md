@@ -13,20 +13,21 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 
 ## Mevcut durum
 
-> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2) ve SQL performans çalışması (F3–F4) tamamlandı. Uygulama henüz veriyi **okumuyor** (Dapper repository'leri F5).
+> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2), SQL performans çalışması (F3–F4) ve **Dapper veri erişim + iş katmanı (F5)** tamamlandı. Veri C# servislerinden okunabiliyor; HTTP uçları (F5b) ve ekranlar (F6–F9) henüz yok.
 
 | Hazır | Henüz yok |
 |---|---|
-| 6 projeli solution, katman referansları | Veriyi okuyan Dapper repository'leri ve API uçları (F5) |
+| 6 projeli solution, katman referansları | API veri uçları (F5b) |
 | Veritabanı şeması: 8 tablo, kısıtlar, 57 kısıt testi | Uygulama login'i `salespulse_app` (onay bekliyor) |
 | **2.000.000 sipariş** · 3.614.558 kalem · 100.000 müşteri (sentetik) | — |
 | Tablolar arası 19 tutarlılık kuralı + 22 dağılım testi | — |
-| 4 stored procedure · 3 performans indeksi · en düşük yetkili rol | — |
+| 4 stored procedure · 3 performans indeksi · en düşük yetkili rol | Parameter sniffing düzeltmesi (TD15) — karar bekliyor |
+| **Dapper repository'leri (3) + iş servisleri (3)**: doğrulama, SP hata çevirisi, iptal; sonuçlar F3 referansıyla birebir | — |
 | Ölçülmüş optimizasyon: A → nihai, ×9–×111 (5/5 hedef) | — |
 | Bağlantı fabrikası ve DI altyapısı | — |
 | API `GET /api/system/ping`, Swagger (Development) | Dashboard, Order Explorer, Sales Intelligence (F7–F9) |
 | WebUI → API Typed HttpClient bağlantısı | Tailwind / Stitch tasarımının uygulanması (F6) |
-| 24 otomatik test | — |
+| 106 otomatik test (92 birim/mimari + 13 gerçek DB + 1 ölçüm) | — |
 
 Ayrıntı: [docs/roadmap.md](docs/roadmap.md) · Case uyumu: [docs/case-compliance.md](docs/case-compliance.md)
 
@@ -92,6 +93,10 @@ Varsayımlar, sonuçlar ve tekrar üretilebilirlik kanıtı: [docs/data-generati
 - İki aday indeks fayda sağlamadığı için alınmadı.
 - Stored procedure'e taşımak tek başına hız kazandırmadı.
 
+C# veri erişim katmanı (Dapper) bu sürelere kayda değer bir ek yük getirmedi: repository çağrısı medyanı Q01 28 ms, Order Explorer 1,3 / 18 ms, kategoriler 221 ms, tekrar oranı 24 ms (ayrı metrik, istemci duvar saati).
+
+**Açık risk:** stored procedure planı ilk çağrının tarih aralığına göre derlenir (parameter sniffing). Dar bir aralık önce gelirse kategoriler raporu ~7,5 sn'ye çıkıyor; düzeltme karar bekliyor (TD15).
+
 Ayrıntı: [docs/performance.md](docs/performance.md)
 
 ## Yerel kurulum
@@ -133,14 +138,17 @@ Gizli bilgi repoda tutulmaz. API projesinde tanımlayın:
 dotnet user-secrets set "ConnectionStrings:ZoeNurAnalyticsDb" "<bağlantı cümlesi>" --project src/ZoeNurAnalytics.API
 ```
 
-> Veritabanı dolu (F2), ancak API henüz veritabanına bağlantı açmaz (repository'ler F5'te); bu anahtar şimdilik yalnızca açılış doğrulaması içindir. Uygulama bağlantısı her zaman `ZoeNurAnalyticsDb`'yi gösterir; test veritabanı yalnız SQL testleri içindir.
+> Geliştirmede Windows kimlik doğrulaması kullanılır (`Integrated Security=True`); şifre gerekmez. Repository'ler bu bağlantıyı kullanır; veritabanı testleri de aynı User Secrets kaydını okur. Uygulama bağlantısı her zaman `ZoeNurAnalyticsDb`'yi gösterir; test veritabanı yalnız SQL testleri içindir.
 
 ### Build ve test
 
 ```powershell
 dotnet build ZoeNurAnalytics.sln
-dotnet test  ZoeNurAnalytics.sln
+dotnet test  ZoeNurAnalytics.sln                                                        # 106 test, veritabanı gerekir
+dotnet test  ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # 92 test, DB gerekmez
 ```
+
+Veritabanı testleri bağlantı bulamazsa **başarısız** olur (atlanmış görünmez). Ayrıntı: [docs/testing.md](docs/testing.md).
 
 ### Çalıştırma
 

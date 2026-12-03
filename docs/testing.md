@@ -3,11 +3,16 @@
 ## Çalıştırma
 
 ```powershell
-dotnet test ZoeNurAnalytics.sln
-dotnet test ZoeNurAnalytics.sln --filter "FullyQualifiedName~SystemApiClientTests"   # tek sınıf
+dotnet test ZoeNurAnalytics.sln                                                        # hepsi (106) — veritabanı gerekir
+dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # yalnız birim + mimari (92), DB gerekmez
+dotnet test ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, yalnız okuma (13)
+dotnet test ZoeNurAnalytics.sln --filter "Category=Performance"                         # Dapper çağrı süresi (1) — TEK BAŞINA çalıştırın
+dotnet test ZoeNurAnalytics.sln --filter "FullyQualifiedName~SystemApiClientTests"     # tek sınıf
 ```
 
-Testler veritabanına ve ağa çıkmaz (F5'e kadar). `HttpClient` testleri `HttpMessageHandler` stub'ı kullanır.
+- Birim ve mimari testleri veritabanına ve ağa çıkmaz. `HttpClient` testleri `HttpMessageHandler` stub'ı, servis testleri elle yazılmış sahte repository'ler kullanır (mock kütüphanesi yok).
+- **Veritabanı testleri** (D60): bağlantı API User Secrets'taki `ConnectionStrings:ZoeNurAnalyticsDb`'den (ya da `ConnectionStrings__ZoeNurAnalyticsDb` ortam değişkeninden) okunur; yalnız `ZoeNurAnalyticsDb` kabul edilir. Bağlantı yoksa ya da başka veritabanını gösteriyorsa testler **kırmızı** olur — atlanmış ya da başarılı görünmez. Yalnız okuma yapılır (4 SP + iki katalog sorgusu).
+- Ölçüm testi tam paketle birlikte koşarsa sonuç parameter sniffing'den etkilenebilir ([performance.md](performance.md) §8.3, TD15); sayı raporlanacaksa tek başına çalıştırılır.
 
 ## Test türleri
 
@@ -15,19 +20,34 @@ Testler veritabanına ve ağa çıkmaz (F5'e kadar). `HttpClient` testleri `Http
 |---|---|---|
 | Birim | Fabrika, DI kayıtları, API istemcisi, controller, filtre doğrulama, beyaz liste, CSV kaçışı | F0.2 |
 | Mimari | Katman referansları (csproj `ProjectReference`) | F0.3 |
-| Entegrasyon | Repository sonuçları gerçek DB'ye karşı; `07_consistency_checks.sql` ile karşılaştırma (yalnız yerel) | F5 |
+| Entegrasyon | Servis + repository + SP gerçek DB'ye karşı; sonuçlar F3 referans değerleri/SHA-256 ile karşılaştırılır; DTO ↔ SP kolon sözleşmesi (yalnız yerel) | F5 |
+| Ölçüm | Dapper çağrı süresi, 1 ısınma + 7 ölçüm (eşik iddiası yok) | F5 |
 | SQL tutarlılık | Σ kalem = `Subtotal`, durum–tarih kuralları, hacimler | F2 |
 | Manuel | Faz kapanışında senaryo tablosu | Her faz |
 
-## Mevcut testler (F0.4: 24 / 24 geçti)
+## Mevcut testler (F5: 106 / 106 geçti · 02.12.2026)
+
+F0.4'ün 24 testi korunuyor; F5'te 82 test eklendi (68 birim/mimari + 13 entegrasyon + 1 ölçüm).
 
 | Dosya | Test | Doğruladığı |
 |---|---|---|
+| `Business/DashboardServiceTests.cs` | 11 | Tarih ve `CancellationToken` repository'ye aynen iletilir · aynı gün ve 1.100 gün geçerli · eksik başlangıç/bitiş · ikisi birden eksik · ters aralık · 1.101 gün · SP reddi → doğrulama hatası · beklenmeyen hata yutulmaz · `null` istek |
+| `Business/OrderServiceTests.cs` | 38 | Bütün değerler + token iletimi · varsayılan sayfalama (1/50) · durum 0/6/255 ve eksik · il 0/82/255 ve eksik · il sınırları 1/81 · sayfa no 0/-1/100.001/`int.MaxValue` · sınırlar 1/100.000 · sayfa boyutu 0/10/49/51/1.000/-50 · 25/50/100 · ters tarih · **bütün hatalar tek seferde** · sayfadan fazla satır → hata · **SP kodlarının 7/7 eşlemesi** (mesajda SQL ayrıntısı yok) · iptal yayılır. Her geçersiz durumda repository **hiç çağrılmaz** |
+| `Business/SalesIntelligenceServiceTests.cs` | 4 | İki metotta tarih + token iletimi · geçersiz aralıkta repository çağrılmaz · 10'dan fazla kategori → hata |
+| `Business/BusinessServiceRegistrationTests.cs` | 11 | 7 kaydın yaşam döngüsü (çalıştırıcı Singleton, repository/servis Scoped) · `ValidateScopes` + `ValidateOnBuild` ile çözülme · timeout varsayılanı 30 · 0 ve 301 → `OptionsValidationException` |
+| `Architecture/AssemblyDependencyTests.cs` | 4 | Business derlemesinde ASP.NET Core / Dapper / SqlClient yok · DataAccess'te ASP.NET Core yok · Entity yalnız çalışma zamanı · hiçbir katmanda EF Core yok |
+| `Integration/StoredProcedureIntegrationTests.cs` | 13 | **F3 referansları:** KPI değerleri · Order Explorer s.1 ve s.1.000 SHA-256 (+ 50 satır, sıra SQL'den, durum) · ilk 10 kategori SHA-256 · tekrar oranı · boş aralık: 0'lar ve `null` oranlar · **DTO ↔ SP kolon adı/sırası/tipi 4/4** · Business atlanırsa SP reddi (50706, 50702) tipli istisnaya çevrilir · hazır iptal · çalışan sorgunun iptali |
+| `Integration/DataAccessPerformanceTests.cs` | 1 | 5 senaryo × (1 ısınma + 7 ölçüm); her ölçülen çağrının sonucu referansla aynı |
 | `DataAccess/DataAccessServiceRegistrationTests.cs` | 5 | Fabrika singleton · her çağrıda yeni, kapalı `SqlConnection` · bağlantı cümlesi eksikse açılışta hata (null/boş/boşluk) |
 | `Api/SystemControllerTests.cs` | 1 | Ping 200, `status=ok`, servis adı, sabit `TimeProvider` saati |
 | `WebUI/SystemApiClientTests.cs` | 9 | Başarı + doğru yol · API kapalı · HttpClient zaman aşımı · çağıran iptali yukarı iletilir · HTTP 500 · bozuk JSON · `null` · `status=down` · HTML yanıt |
 | `WebUI/WebUiServiceRegistrationTests.cs` | 4 | `BaseAddress`/`Timeout` yapılandırmadan · geçersiz `Api` ayarı → `OptionsValidationException` (3 durum) |
 | `Architecture/LayerDependencyTests.cs` | 5 | Beş projenin referansları izin verilen listeyle birebir |
+
+### F5 entegrasyon sonucu ve veritabanı değişmezliği
+
+- 13/13 entegrasyon + 1/1 ölçüm geçti; beş referans senaryosu F3/F4 ile birebir.
+- Testlerden önce ve sonra alınan fotoğraf **aynı**: 8 tablonun satır sayıları, `CHECKSUM_AGG(BINARY_CHECKSUM(OrderId, Status, Subtotal))` = 2043679572, 4 SP (son değişiklik 01:04:19), 19 indeks. Test DB: 90.000 sipariş, 0 SP.
 
 ## SQL testleri
 
