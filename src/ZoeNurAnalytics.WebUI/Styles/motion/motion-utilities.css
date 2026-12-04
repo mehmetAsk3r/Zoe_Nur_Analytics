@@ -1,0 +1,175 @@
+/*
+ * Zonurix Motion Design System — YARDIMCI SINIFLAR ve ANAHTAR KARELER (F7.1).
+ * Kurallar: yalnız transform + opacity (filter: blur yalnız iki büyük yüzeyde); süre/eğri yalnız token'dan;
+ * giriş animasyonu içeriği ENGELLEMEZ (pointer-events açık; JS çalışmasa da animasyon kendiliğinden biter).
+ * Bu dosya Tailwind katmanlarının DIŞINDA: sınıflar ileride kullanılacak olsa da derlemeden düşmez.
+ * html.zn-motion: <head>'deki küçük betik ekler — JavaScript yoksa giriş animasyonu da yok, içerik doğrudan görünür.
+ */
+
+/* ---------- Anahtar kareler ---------- */
+@keyframes zn-enter {
+  from { opacity: var(--zn-opacity-enter); transform: translate3d(0, var(--zn-shift), 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes zn-enter-blur {
+  from { opacity: var(--zn-opacity-enter); transform: translate3d(0, var(--zn-shift-sm), 0); filter: blur(var(--zn-blur)); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes zn-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes zn-refresh {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+@keyframes zn-pop-in {
+  from { opacity: 0; transform: scale(var(--zn-scale-pop)) translate3d(0, calc(var(--zn-shift-sm) * -1), 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes zn-pop-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(var(--zn-scale-pop)) translate3d(0, calc(var(--zn-shift-sm) * -1), 0); }
+}
+@keyframes zn-row-in {
+  from { opacity: 0; transform: translate3d(0, var(--zn-shift-sm), 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes zn-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+@keyframes zn-icon-pop {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: none; }
+}
+/* Hata geri bildirimi: TEK sefer, küçük yatay kıpırtı (sürekli değil) */
+@keyframes zn-nudge {
+  0%, 100% { transform: none; }
+  25% { transform: translate3d(-3px, 0, 0); }
+  50% { transform: translate3d(3px, 0, 0); }
+  75% { transform: translate3d(-1.5px, 0, 0); }
+}
+@keyframes zn-shimmer {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+/* Üst ilerleme çizgisi: belirsiz süre — %85'e yavaşlayarak yaklaşır, sahte "%100" göstermez */
+@keyframes zn-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.85); }
+}
+@keyframes zn-spin {
+  to { transform: rotate(360deg); }
+}
+/* Sayaç koruması: JS sayacı devralmazsa değer en geç 1,2 sn sonra kendiliğinden görünür (bkz. motion-counters.js) */
+@keyframes zn-count-guard {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+@keyframes zn-vt-out {
+  to { opacity: 0; transform: translate3d(0, calc(var(--zn-shift-sm) * -1), 0); }
+}
+@keyframes zn-vt-in {
+  from { opacity: 0; transform: translate3d(0, var(--zn-shift), 0); }
+}
+
+/* ---------- Sayfa girişi: sıralı belirme ---------- */
+/*
+ * .zn-stagger → doğrudan çocuklar sırayla girer (bölüm adımı --zn-stagger-section).
+ * .zn-stagger-inner → kendisi girmez, ÇOCUKLARI girer (KPI kartları: bölüm sırası + kart sırası).
+ * data-zn-reveal="blur" → bulanıktan netliğe (sayfa başlığı, ana trend grafiği).
+ * En çok 10 adım: uzun sayfada son bölüm de ≤ ~1 sn içinde görünür.
+ */
+.zn-stagger > :nth-child(1) { --zn-order: 0; }
+.zn-stagger > :nth-child(2) { --zn-order: 1; }
+.zn-stagger > :nth-child(3) { --zn-order: 2; }
+.zn-stagger > :nth-child(4) { --zn-order: 3; }
+.zn-stagger > :nth-child(5) { --zn-order: 4; }
+.zn-stagger > :nth-child(6) { --zn-order: 5; }
+.zn-stagger > :nth-child(7) { --zn-order: 6; }
+.zn-stagger > :nth-child(8) { --zn-order: 7; }
+.zn-stagger > :nth-child(9) { --zn-order: 8; }
+.zn-stagger > :nth-child(n + 10) { --zn-order: 9; }
+
+.zn-stagger-inner > :nth-child(1) { --zn-sub: 0; }
+.zn-stagger-inner > :nth-child(2) { --zn-sub: 1; }
+.zn-stagger-inner > :nth-child(3) { --zn-sub: 2; }
+.zn-stagger-inner > :nth-child(4) { --zn-sub: 3; }
+.zn-stagger-inner > :nth-child(5) { --zn-sub: 4; }
+.zn-stagger-inner > :nth-child(n + 6) { --zn-sub: 5; }
+
+.zn-motion .zn-stagger > :not(.zn-stagger-inner),
+.zn-motion .zn-stagger-inner > * {
+  animation: zn-enter var(--zn-dur-medium) var(--zn-ease-enter) both;
+  animation-delay: calc(var(--zn-order, 0) * var(--zn-stagger-section) + var(--zn-sub, 0) * var(--zn-stagger));
+}
+.zn-motion .zn-stagger > [data-zn-reveal="blur"],
+.zn-motion .zn-stagger-inner > [data-zn-reveal="blur"] {
+  animation-name: zn-enter-blur;
+}
+
+/* Aynı sayfada filtre değişimi (html.zn-same-page): yapı zaten yerinde — sıralı giriş YOK, yalnız kısa tazelenme.
+   Değer değişimini sayaçlar ve grafik geçişleri anlatır. */
+.zn-motion.zn-same-page .zn-stagger > :not(.zn-stagger-inner),
+.zn-motion.zn-same-page .zn-stagger-inner > * {
+  animation: zn-refresh var(--zn-dur-normal) var(--zn-ease-standard) both;
+  animation-delay: 0ms;
+}
+
+/* Tek öğe girişi (sayfa dışı kullanım: ör. sonradan eklenen içerik) */
+.zn-motion .zn-reveal {
+  animation: zn-enter var(--zn-dur-medium) var(--zn-ease-enter) both;
+}
+
+/* ---------- Basma geri bildirimi (düğme, bağlantı düğmesi) ---------- */
+.zn-press {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: var(--zn-dur-fast);
+  transition-timing-function: var(--zn-ease-standard);
+}
+.zn-press:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(var(--zn-scale-press));
+  transition-duration: var(--zn-dur-instant);
+}
+
+/* ---------- Kartlar ---------- */
+/* Statik kart (KPI, grafik, tablo): tıklanabilir DEĞİL — yükselme/ölçek/el imleci yok; yalnız kenarlık ve gölge çok hafif belirginleşir. */
+.zn-card {
+  transition: box-shadow var(--zn-dur-normal) var(--zn-ease-standard), border-color var(--zn-dur-normal) var(--zn-ease-standard);
+}
+.zn-card:hover {
+  border-color: rgb(203 213 225 / 0.9);
+  box-shadow: var(--zn-shadow-rest), 0 4px 12px -8px rgba(15, 23, 42, 0.10);
+}
+/* Tıklanabilir kart (bağlantı/düğme): hafif yükselme + basma + odak halkası. */
+.zn-card-interactive {
+  transition: transform var(--zn-dur-normal) var(--zn-ease-standard), box-shadow var(--zn-dur-normal) var(--zn-ease-standard),
+              border-color var(--zn-dur-normal) var(--zn-ease-standard), background-color var(--zn-dur-fast) var(--zn-ease-standard);
+}
+.zn-card-interactive:hover {
+  transform: translate3d(0, var(--zn-hover-lift), 0);
+  box-shadow: var(--zn-shadow-hover);
+}
+.zn-card-interactive:active {
+  transform: scale(var(--zn-scale-press));
+  transition-duration: var(--zn-dur-instant);
+}
+@media (hover: none) {
+  /* Dokunmatik: hover yükselmesi "yapışık" kalmasın */
+  .zn-card-interactive:hover { transform: none; box-shadow: none; }
+}
+
+/* ---------- İskelet (skeleton) ---------- */
+.zn-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: rgb(241 245 249);
+}
+.zn-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  animation: zn-shimmer var(--zn-dur-shimmer) var(--zn-ease-standard) infinite;
+}

@@ -13,6 +13,7 @@
    - Şema tam ve beklenenle aynıysa → hiçbir değişiklik yapmaz.
    - Kısmi ya da farklı bir yapı bulursa → farkları listeler ve DURUR.
    - Bu fazda yalnız PK ve UNIQUE indeksleri vardır (performans indeksleri F4).
+   - F6.2 (TD16): ZoeNurAnalyticsDb için AUTO_CLOSE OFF — yalnız ON ise değiştirir; test veritabanına uygulanmaz.
    ===================================================================== */
 
 :on error exit
@@ -40,6 +41,15 @@ GO
 /* Veri sentetik ve yeniden üretilebilir → SIMPLE recovery (log büyümesini sınırlar). Yalnız gerekiyorsa değiştirilir. */
 IF (SELECT recovery_model_desc FROM sys.databases WHERE name = N'$(DatabaseName)') <> N'SIMPLE'
     ALTER DATABASE [$(DatabaseName)] SET RECOVERY SIMPLE;
+GO
+
+/* F6.2 · TD16: Express'te varsayılan AUTO_CLOSE ON → son bağlantı kapanınca DB kapanır, plan önbelleği ve
+   tampon havuzu boşalır (soğuk açılış ~120–170 ms + yeniden derleme). Onay yalnız uygulama veritabanı içindir;
+   test veritabanının ayarı bu betikle DEĞİŞTİRİLMEZ. ROLLBACK IMMEDIATE yok (başka oturumu kesmez).
+   Geri dönüş: database/rollback/F62_rollback_auto_close.sql */
+IF N'$(DatabaseName)' = N'ZoeNurAnalyticsDb'
+   AND (SELECT is_auto_close_on FROM sys.databases WHERE name = N'$(DatabaseName)') = 1
+    ALTER DATABASE [$(DatabaseName)] SET AUTO_CLOSE OFF;
 GO
 
 USE [$(DatabaseName)];

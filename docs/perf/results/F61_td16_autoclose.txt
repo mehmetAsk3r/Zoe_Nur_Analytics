@@ -1,0 +1,27 @@
+F6.1 · TD16 AUTO_CLOSE ölçümü — YALNIZ OKUMA; DB ayarı değişmedi (04.12.2026). System.Data.SqlClient (Windows PowerShell 5.1), Windows kimlik doğrulaması.
+A = DB kapalıyken yeni havuzsuz bağlantı · B = başka bir oturum DB'yi açık tutarken (AUTO_CLOSE OFF davranışına eşdeğer) · C = havuzlu bağlantı, boşta bekleme.
+pagesBefore: master'dan dm_os_buffer_descriptors · startupLogDelta: hata günlüğüne eklenen 'Starting up database' kaydı · sp = usp_GetRepeatCustomerRate 2025 (Q04).
+
+00:42:35|server=MEHMET\SQLEXPRESS|autoClose=True|startupLogEntries(current log)=8
+00:42:35|A1|waitClosedMs=27
+00:42:35|A1 COLD (AUTO_CLOSE kapatmış, havuzsuz)|pagesBefore=0|startupLogDelta=1|openMs=141,2|select1Ms=1,5|sp1Ms=206,9|sp2Ms=58,7|result=67406|46269|68,64
+00:42:36|A2|waitClosedMs=531
+00:42:36|A2 COLD (AUTO_CLOSE kapatmış, havuzsuz)|pagesBefore=0|startupLogDelta=1|openMs=173,2|select1Ms=1,7|sp1Ms=116,9|sp2Ms=65,4|result=67406|46269|68,64
+00:42:37|A3|waitClosedMs=543
+00:42:37|A3 COLD (AUTO_CLOSE kapatmış, havuzsuz)|pagesBefore=0|startupLogDelta=1|openMs=116,6|select1Ms=2,0|sp1Ms=123,9|sp2Ms=79,1|result=67406|46269|68,64
+00:42:38|A4|waitClosedMs=528
+00:42:38|A4 COLD (AUTO_CLOSE kapatmış, havuzsuz)|pagesBefore=0|startupLogDelta=1|openMs=167,1|select1Ms=1,4|sp1Ms=116,0|sp2Ms=66,2|result=67406|46269|68,64
+00:42:39|A5|waitClosedMs=536
+00:42:39|A5 COLD (AUTO_CLOSE kapatmış, havuzsuz)|pagesBefore=0|startupLogDelta=1|openMs=164,2|select1Ms=2,1|sp1Ms=132,7|sp2Ms=68,7|result=67406|46269|68,64
+00:42:40|B1 WARM (DB açık, havuzsuz)|pagesBefore=157|startupLogDelta=0|openMs=7,1|select1Ms=0,7|sp1Ms=65,2|sp2Ms=68,0|result=67406|46269|68,64
+00:42:40|B2 WARM (DB açık, havuzsuz)|pagesBefore=157|startupLogDelta=0|openMs=7,5|select1Ms=1,0|sp1Ms=59,1|sp2Ms=80,3|result=67406|46269|68,64
+00:42:40|B3 WARM (DB açık, havuzsuz)|pagesBefore=157|startupLogDelta=0|openMs=6,9|select1Ms=0,8|sp1Ms=61,2|sp2Ms=62,9|result=67406|46269|68,64
+00:42:40|B4 WARM (DB açık, havuzsuz)|pagesBefore=157|startupLogDelta=0|openMs=5,9|select1Ms=0,6|sp1Ms=81,7|sp2Ms=89,1|result=67406|46269|68,64
+00:42:41|B5 WARM (DB açık, havuzsuz)|pagesBefore=157|startupLogDelta=0|openMs=7,7|select1Ms=1,1|sp1Ms=76,5|sp2Ms=65,2|result=67406|46269|68,64
+00:42:41|C0|waitClosedMs=527
+00:42:42|C1 POOL ilk (soğuk)|pagesBefore=0|startupLogDelta=1|openMs=149,7|select1Ms=2,0|sp1Ms=123,1|sp2Ms=57,2|result=67406|46269|68,64
+00:42:42|C2 POOL hemen|pagesBefore=157|startupLogDelta=0|openMs=0,2|select1Ms=0,8|sp1Ms=71,2|sp2Ms=56,8|result=67406|46269|68,64
+00:43:42|C3 öncesi|pages=170|conns=1
+00:43:42|C3 POOL 60 sn boşta|pagesBefore=170|startupLogDelta=0|openMs=0,2|select1Ms=0,7|sp1Ms=63,2|sp2Ms=66,7|result=67406|46269|68,64
+00:52:42|C4 öncesi (9 dk boşta)|pages=0|conns=0
+00:52:43|C4 POOL 9 dk boşta|pagesBefore=0|startupLogDelta=1|openMs=160,4|select1Ms=2,3|sp1Ms=128,9|sp2Ms=64,6|result=67406|46269|68,64

@@ -1,0 +1,52 @@
+/*
+ * Zonurix Motion Design System — TOKEN'LAR (F7.1). Uygulamanın BÜTÜN hareketi buradaki değişkenlerden okunur:
+ *   - CSS: var(--zn-…) (motion-utilities.css · motion-components.css)
+ *   - Tailwind: transition-* sınıflarının varsayılan süresi ve eğrisi (tailwind.config.js → var(--zn-dur-fast), var(--zn-ease-standard))
+ *   - JavaScript: ZN.motion.ms('dur-counter') · ZN.motion.ease('enter') (motion-engine.js getComputedStyle ile okur)
+ * Bir süreyi değiştirmek tasarım kararıdır: docs/design/MOTION_SYSTEM.md §2 ve docs/decisions.md.
+ * Hareketi azalt (sistem tercihi ya da kullanıcı düğmesi) bu değişkenleri sıfıra yakın değerlere çeker: motion-accessibility.css.
+ */
+:root {
+  /* --- Süre --- */
+  --zn-dur-instant: 100ms;   /* basma geri bildirimi, renk */
+  --zn-dur-fast: 150ms;      /* hover, ipucu, çıkış */
+  --zn-dur-normal: 250ms;    /* açılır menü, kenar çubuğu, arka plan perdesi */
+  --zn-dur-medium: 350ms;    /* bölüm girişi, çekmece, sayfa geçişi */
+  --zn-dur-slow: 500ms;      /* büyük yüzey (modal) — seyrek */
+  --zn-dur-chart: 750ms;     /* grafik çizimi (600–900 aralığı) */
+  --zn-dur-counter: 750ms;   /* KPI sayacı (600–900 aralığı) */
+  --zn-dur-shimmer: 1400ms;  /* iskelet parıltısının bir turu (yalnız yükleniyor durumunda) */
+  --zn-dur-progress: 2400ms; /* üst ilerleme çizgisinin %85'e varışı (belirsiz bekleme) */
+  --zn-dur-spin: 900ms;      /* yükleniyor ikonu bir tur */
+  --zn-count-guard: 1200ms;  /* sayaç JS'siz kalırsa değerin kendiliğinden görünme süresi */
+
+  /* --- Gecikme / sıralı giriş --- */
+  --zn-stagger: 50ms;         /* aynı grup içindeki öğeler (KPI kartları, tablo satırları ×0,6) */
+  --zn-stagger-section: 70ms; /* sayfa bölümleri arası */
+  --zn-loading-delay: 120ms;  /* yükleniyor katmanı bu süreden kısa isteklerde HİÇ görünmez (titreme yok) */
+
+  /* --- Eğri (cubic-bezier) --- */
+  --zn-ease-standard: cubic-bezier(0.2, 0, 0, 1);       /* yerinde değişim (renk, boyut, gösterge) */
+  --zn-ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);     /* ekrana giren öğe — hızlı başlar, yumuşak durur */
+  --zn-ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);      /* ekrandan çıkan öğe — yumuşak başlar, hızlı biter */
+  --zn-ease-pop: cubic-bezier(0.34, 1.36, 0.64, 1);     /* küçük öğe belirmesi (ikon, rozet) — hafif taşma */
+
+  /* --- Opaklık / mesafe / ölçek / bulanıklık --- */
+  --zn-opacity-enter: 0;
+  --zn-shift-sm: 4px;
+  --zn-shift: 8px;
+  --zn-shift-lg: 16px;
+  --zn-scale-enter: 0.98;
+  --zn-scale-pop: 0.96;
+  --zn-scale-press: 0.97;
+  --zn-blur: 6px;            /* bulanıktan netliğe — yalnız sayfa başlığı ve ana grafik */
+
+  /* --- Yükselme (hover) --- */
+  --zn-hover-lift: -2px;     /* YALNIZ tıklanabilir kart */
+  --zn-shadow-rest: 0 1px 3px rgba(15, 23, 42, 0.03);
+  --zn-shadow-hover: 0 8px 20px -8px rgba(15, 23, 42, 0.14), 0 2px 4px rgba(15, 23, 42, 0.04);
+
+  /* --- Kabuk ölçüleri (kenar çubuğu geniş/kompakt) --- */
+  --zn-sidebar-w: 16rem;
+  --zn-sidebar-w-compact: 4.75rem;
+}

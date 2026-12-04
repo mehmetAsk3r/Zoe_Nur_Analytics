@@ -1,0 +1,120 @@
+{
+  "mode": "apidown",
+  "started": "2026-12-04 07:04:37",
+  "chrome": "158.0.8127.107",
+  "checks": [
+    {
+      "name": "B9 API kapalı: sayfa açılıyor (HTTP 200)",
+      "passed": true,
+      "measured": 200
+    },
+    {
+      "name": "B9 API kapalı: 9/9 bölüm \"Bağlantı yok\"",
+      "passed": true,
+      "measured": [
+        "Unavailable",
+        "Unavailable",
+        "Unavailable",
+        "Unavailable",
+        "Unavailable",
+        "Unavailable",
+        "Unavailable",
+        "Unavailable",
+        "Unavailable"
+      ]
+    },
+    {
+      "name": "B9 API kapalı: sahte sayı animasyonu yok (sayaç 0)",
+      "passed": true,
+      "measured": []
+    },
+    {
+      "name": "B9 durum ikonu girişi + tek seferlik hata geri bildirimi",
+      "passed": true,
+      "measured": [
+        "zn-icon-pop, zn-nudge",
+        "zn-icon-pop, zn-nudge",
+        "zn-icon-pop, zn-nudge",
+        "zn-icon-pop, zn-nudge",
+        "zn-icon-pop, zn-nudge"
+      ]
+    },
+    {
+      "name": "B9 \"Tekrar dene\" var ve tıklanınca yeniden istiyor (meşgul + dönen ikon)",
+      "passed": true,
+      "measured": [
+        5,
+        [
+          true,
+          9
+        ]
+      ]
+    },
+    {
+      "name": "B9 API kapalı: kontrast ihlali yok",
+      "passed": true,
+      "measured": []
+    },
+    {
+      "name": "Konsol hatası yok",
+      "passed": true,
+      "measured": []
+    },
+    {
+      "name": "Sayfa (JS) hatası yok",
+      "passed": true,
+      "measured": []
+    },
+    {
+      "name": "Dış kaynak isteği yok (CDN yok)",
+      "passed": true,
+      "measured": []
+    }
+  ],
+  "viewports": {
+    "1440x900": {
+      "dashboard": {
+        "url": "/",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Unavailable",
+          "Unavailable",
+          "Unavailable",
+          "Unavailable",
+          "Unavailable",
+          "Unavailable",
+          "Unavailable",
+          "Unavailable",
+          "Unavailable"
+        ],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [
+          67
+        ],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 17,
+        "topnavVisible": true,
+        "contrast": []
+      }
+    }
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "external_requests": [],
+  "api_requests_from_browser": [],
+  "recordings": [
+    "docs/ui/f7.1/recordings/05-api-kapali-tekrar-dene.webm"
+  ],
+  "finished": "2026-12-04 07:04:58",
+  "summary": {
+    "total": 9,
+    "passed": 9
+  }
+}

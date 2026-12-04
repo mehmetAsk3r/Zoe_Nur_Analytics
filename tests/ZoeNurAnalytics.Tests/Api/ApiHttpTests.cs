@@ -360,4 +360,11 @@ internal sealed class BlockingDashboardRepository : IDashboardRepository
 
         throw new InvalidOperationException("Ulaşılmamalı.");
     }
+
+    // F7 uçları bu testte kullanılmaz; çağrılırsa test yanlış kurulmuştur.
+    public Task<DataCoverageDto> GetDataCoverageAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task<IReadOnlyList<MonthlySalesDto>> GetMonthlySalesAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task<IReadOnlyList<TopCityDto>> GetTopCitiesAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task<IReadOnlyList<OrderStatusShareDto>> GetOrderStatusDistributionAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task<IReadOnlyList<TopProductDto>> GetTopProductsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken) => throw new NotSupportedException();
 }

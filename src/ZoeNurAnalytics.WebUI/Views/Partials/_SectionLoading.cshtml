@@ -1,0 +1,14 @@
+@*
+    Yükleniyor katmanı (Stitch'te yok; D-B token'larıyla, D73). Bölüm kapsayıcısı "group relative" + data-zn-section +
+    aria-busy taşır; filtre değişip yeni sayfa beklenirken app.js aria-busy="true" yapar ve bu katman görünür.
+    Sunucu çizimi her zaman aria-busy="false" — veri gelmeden sayı gösterilmez.
+    F7.1: görünürlük ve geçiş motion-components.css §5 — kısa isteklerde (< --zn-loading-delay) hiç görünmez, yumuşak belirir,
+    yerleşimi itmez (absolute); parıltı çubuğu "iş sürüyor"u anlatır. Hareketi azaltta parıltı ve dönme durur, metin kalır.
+*@
+<div class="zn-loading-overlay" aria-hidden="true" data-zn-loading-overlay>
+    <span class="zn-loading-bar zn-skeleton"></span>
+    <span class="flex items-center gap-2 text-xs font-semibold text-primary">
+        <span class="material-symbols-outlined text-[20px] zn-spin">progress_activity</span>
+        Yükleniyor…
+    </span>
+</div>

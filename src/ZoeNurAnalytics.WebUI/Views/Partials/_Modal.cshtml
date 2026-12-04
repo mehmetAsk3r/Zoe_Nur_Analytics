@@ -1,0 +1,37 @@
+@model DrawerModel
+@*
+    Modal (F7.1) — çekmeceyle AYNI mekanizma (data-zn-drawer: odak tuzağı, Esc, arka plan, odağın açan düğmeye dönmesi);
+    fark yalnız panelin hareketi: ortada ölçek + solma (data-zn-panel="center"). İçerik verilmezse "henüz bağlanmadı" durumu.
+    Açma: <button data-zn-drawer-open="{Id}" aria-controls="{Id}" aria-expanded="false">.
+*@
+<div id="@Model.Id" class="fixed inset-0 z-[80] hidden flex items-center justify-center p-4" data-zn-drawer role="dialog" aria-modal="true" aria-labelledby="@(Model.Id)-title">
+    <div class="zn-backdrop absolute inset-0 bg-slate-900/30" data-zn-drawer-close aria-hidden="true"></div>
+    <div class="relative w-full max-w-md bg-surface-container-lowest border border-outline-variant/60 rounded-2xl shadow-2xl flex flex-col max-h-[85vh]" data-zn-panel="center">
+        <div class="flex items-start justify-between gap-4 px-6 py-5 border-b border-slate-100">
+            <div class="min-w-0">
+                <h2 id="@(Model.Id)-title" class="text-lg font-bold text-on-surface tracking-tight truncate">@Model.Title</h2>
+                @if (Model.Subtitle is not null)
+                {
+                    <p class="text-xs text-on-surface-variant mt-0.5">@Model.Subtitle</p>
+                }
+            </div>
+            <button type="button" data-zn-drawer-close aria-label="Kapat"
+                    class="zn-press w-9 h-9 shrink-0 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-slate-100 hover:text-on-surface">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto px-6 py-5">
+            @if (Model.BodyPartial is not null)
+            {
+                <partial name="@Model.BodyPartial" model="Model.BodyModel" />
+            }
+            else
+            {
+                <partial name="_ComponentState" model="(ComponentState.Pending, Model.StateMessage)" />
+            }
+        </div>
+        <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50/60 rounded-b-2xl">
+            <button type="button" data-zn-drawer-close class="zn-press h-9 px-4 rounded-lg bg-surface-container text-on-surface text-xs font-semibold hover:bg-surface-variant">Kapat</button>
+        </div>
+    </div>
+</div>

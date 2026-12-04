@@ -29,6 +29,8 @@ internal sealed class TestWebUiHost : IAsyncDisposable
 
     public HttpClient Client { get; }
 
+    public IServiceProvider Services => _app.Services;
+
     public static string WebUiProjectDirectory
     {
         get
@@ -47,7 +49,9 @@ internal sealed class TestWebUiHost : IAsyncDisposable
         string environment = "Production",
         ISystemApiClient? apiClient = null,
         string apiBaseUrl = UnreachableApi,
-        bool withComponentTestController = false)
+        bool withComponentTestController = false,
+        IDashboardApiClient? dashboardApiClient = null,
+        int apiTimeoutSeconds = 5)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -60,7 +64,7 @@ internal sealed class TestWebUiHost : IAsyncDisposable
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["Api:BaseUrl"] = apiBaseUrl,
-            ["Api:TimeoutSeconds"] = "5",
+            ["Api:TimeoutSeconds"] = apiTimeoutSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["AllowedHosts"] = "localhost",
         });
         builder.WebHost.UseUrls("http://127.0.0.1:0");
@@ -70,6 +74,11 @@ internal sealed class TestWebUiHost : IAsyncDisposable
         if (apiClient is not null)
         {
             builder.Services.AddSingleton(apiClient); // typed client kaydından sonra: bu kazanır
+        }
+        if (dashboardApiClient is not null)
+        {
+            // Verilmezse gerçek Typed HttpClient kullanılır (apiBaseUrl; varsayılan ulaşılamayan adres → "Bağlantı yok" durumları).
+            builder.Services.AddSingleton(dashboardApiClient);
         }
         if (withComponentTestController)
         {

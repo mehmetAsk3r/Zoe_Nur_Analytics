@@ -1,0 +1,1530 @@
+{
+  "mode": "live",
+  "started": "2026-12-04 07:03:34",
+  "chrome": "158.0.8127.107",
+  "checks": [
+    {
+      "name": "[1920x1080] taşma yok (4 sayfa)",
+      "passed": true,
+      "measured": {
+        "dashboard": 0,
+        "orders": 0,
+        "sales": 0,
+        "status": 0
+      }
+    },
+    {
+      "name": "[1920x1080] kontrast ihlali yok (4 sayfa)",
+      "passed": true,
+      "measured": {}
+    },
+    {
+      "name": "[1920x1080] Genel Bakış 9/9 bölüm Ready",
+      "passed": true,
+      "measured": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ]
+    },
+    {
+      "name": "[1920x1080] sayaçların son metni = sunucu değeri",
+      "passed": true,
+      "measured": [
+        {
+          "shown": "628.973",
+          "truth": "628.973",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "₺9.315.820.007",
+          "truth": "₺9.315.820.007",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "68.270",
+          "truth": "68.270",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "₺16.552,10",
+          "truth": "₺16.552,10",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "628.973",
+          "truth": "628.973",
+          "visible": true,
+          "cls": "is-counted"
+        }
+      ]
+    },
+    {
+      "name": "[1920x1080] 2 grafik, 2 Chart.js nesnesi",
+      "passed": true,
+      "measured": [
+        [
+          "dashboard-trend",
+          "dashboard-status"
+        ],
+        2
+      ]
+    },
+    {
+      "name": "[1920x1080] üst çubuk görünür",
+      "passed": true,
+      "measured": null
+    },
+    {
+      "name": "[1440x900] taşma yok (4 sayfa)",
+      "passed": true,
+      "measured": {
+        "dashboard": 0,
+        "orders": 0,
+        "sales": 0,
+        "status": 0
+      }
+    },
+    {
+      "name": "[1440x900] kontrast ihlali yok (4 sayfa)",
+      "passed": true,
+      "measured": {}
+    },
+    {
+      "name": "[1440x900] Genel Bakış 9/9 bölüm Ready",
+      "passed": true,
+      "measured": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ]
+    },
+    {
+      "name": "[1440x900] sayaçların son metni = sunucu değeri",
+      "passed": true,
+      "measured": [
+        {
+          "shown": "628.973",
+          "truth": "628.973",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "₺9.315.820.007",
+          "truth": "₺9.315.820.007",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "68.270",
+          "truth": "68.270",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "₺16.552,10",
+          "truth": "₺16.552,10",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "628.973",
+          "truth": "628.973",
+          "visible": true,
+          "cls": "is-counted"
+        }
+      ]
+    },
+    {
+      "name": "[1440x900] 2 grafik, 2 Chart.js nesnesi",
+      "passed": true,
+      "measured": [
+        [
+          "dashboard-trend",
+          "dashboard-status"
+        ],
+        2
+      ]
+    },
+    {
+      "name": "[1440x900] üst çubuk görünür",
+      "passed": true,
+      "measured": null
+    },
+    {
+      "name": "[1024x768] taşma yok (4 sayfa)",
+      "passed": true,
+      "measured": {
+        "dashboard": 0,
+        "orders": 0,
+        "sales": 0,
+        "status": 0
+      }
+    },
+    {
+      "name": "[1024x768] kontrast ihlali yok (4 sayfa)",
+      "passed": true,
+      "measured": {}
+    },
+    {
+      "name": "[1024x768] Genel Bakış 9/9 bölüm Ready",
+      "passed": true,
+      "measured": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ]
+    },
+    {
+      "name": "[1024x768] sayaçların son metni = sunucu değeri",
+      "passed": true,
+      "measured": [
+        {
+          "shown": "628.973",
+          "truth": "628.973",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "₺9.315.820.007",
+          "truth": "₺9.315.820.007",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "68.270",
+          "truth": "68.270",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "₺16.552,10",
+          "truth": "₺16.552,10",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "628.973",
+          "truth": "628.973",
+          "visible": true,
+          "cls": "is-counted"
+        }
+      ]
+    },
+    {
+      "name": "[1024x768] 2 grafik, 2 Chart.js nesnesi",
+      "passed": true,
+      "measured": [
+        [
+          "dashboard-trend",
+          "dashboard-status"
+        ],
+        2
+      ]
+    },
+    {
+      "name": "[1024x768] üst çubuk görünür",
+      "passed": true,
+      "measured": null
+    },
+    {
+      "name": "[768x1024] taşma yok (4 sayfa)",
+      "passed": true,
+      "measured": {
+        "dashboard": 0,
+        "orders": 0,
+        "sales": 0,
+        "status": 0
+      }
+    },
+    {
+      "name": "[768x1024] kontrast ihlali yok (4 sayfa)",
+      "passed": true,
+      "measured": {}
+    },
+    {
+      "name": "[768x1024] Genel Bakış 9/9 bölüm Ready",
+      "passed": true,
+      "measured": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ]
+    },
+    {
+      "name": "[768x1024] sayaçların son metni = sunucu değeri",
+      "passed": true,
+      "measured": [
+        {
+          "shown": "628.973",
+          "truth": "628.973",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "₺9.315.820.007",
+          "truth": "₺9.315.820.007",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "68.270",
+          "truth": "68.270",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "₺16.552,10",
+          "truth": "₺16.552,10",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "628.973",
+          "truth": "628.973",
+          "visible": true,
+          "cls": "is-counted"
+        }
+      ]
+    },
+    {
+      "name": "[768x1024] 2 grafik, 2 Chart.js nesnesi",
+      "passed": true,
+      "measured": [
+        [
+          "dashboard-trend",
+          "dashboard-status"
+        ],
+        2
+      ]
+    },
+    {
+      "name": "[768x1024] üst çubuk görünür",
+      "passed": true,
+      "measured": null
+    },
+    {
+      "name": "[390x844] taşma yok (4 sayfa)",
+      "passed": true,
+      "measured": {
+        "dashboard": 0,
+        "orders": 0,
+        "sales": 0,
+        "status": 0
+      }
+    },
+    {
+      "name": "[390x844] kontrast ihlali yok (4 sayfa)",
+      "passed": true,
+      "measured": {}
+    },
+    {
+      "name": "[390x844] Genel Bakış 9/9 bölüm Ready",
+      "passed": true,
+      "measured": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ]
+    },
+    {
+      "name": "[390x844] sayaçların son metni = sunucu değeri",
+      "passed": true,
+      "measured": [
+        {
+          "shown": "628.973",
+          "truth": "628.973",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "₺9.315.820.007",
+          "truth": "₺9.315.820.007",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "68.270",
+          "truth": "68.270",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "₺16.552,10",
+          "truth": "₺16.552,10",
+          "visible": true,
+          "cls": "is-counted"
+        },
+        {
+          "shown": "628.973",
+          "truth": "628.973",
+          "visible": true,
+          "cls": "is-counted"
+        }
+      ]
+    },
+    {
+      "name": "[390x844] 2 grafik, 2 Chart.js nesnesi",
+      "passed": true,
+      "measured": [
+        [
+          "dashboard-trend",
+          "dashboard-status"
+        ],
+        2
+      ]
+    },
+    {
+      "name": "[390x844] üst çubuk görünür",
+      "passed": true,
+      "measured": null
+    },
+    {
+      "name": "[390x844] trend eksen başlığı dar tuvalde gizli (çakışma yok)",
+      "passed": true,
+      "measured": [
+        266,
+        false
+      ]
+    },
+    {
+      "name": "B1 açılış: bölümler sırayla giriyor (ilk karede kısmen saydam)",
+      "passed": true,
+      "measured": [
+        0.77,
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "B1 açılış: animasyonlar ilk boyamadan sonra ~1,2 sn içinde bitiyor (sayaç 750 ms + sıralı giriş)",
+      "passed": true,
+      "measured": {
+        "fcp_ms": 448,
+        "animasyon_bitti_ms": 1604,
+        "fcp_sonrasi_ms": 1156,
+        "not": "video kaydı açık"
+      }
+    },
+    {
+      "name": "B2 KPI sayacı: ara değerler artan, Türkçe biçim, son = sunucu",
+      "passed": true,
+      "measured": {
+        "ilk": [
+          "153.746",
+          "187.358",
+          "219.346",
+          "250.289"
+        ],
+        "son": "628.973",
+        "farkli": 41
+      }
+    },
+    {
+      "name": "B2 sayaç biçimleri (TrFormat ile aynı)",
+      "passed": true,
+      "measured": [
+        "671.898",
+        "1.234",
+        "0",
+        "₺7.515.908.889",
+        "₺12.575,41",
+        "₺-1.234,50",
+        "%22,38",
+        "%68,64"
+      ]
+    },
+    {
+      "name": "B3 filtre tıklaması: hap hemen \"seçiliyor\", ilerleme çizgisi, 9 bölüm meşgul",
+      "passed": true,
+      "measured": {
+        "pending": true,
+        "progress": true,
+        "busy": 9
+      }
+    },
+    {
+      "name": "B3 yeni sayfa aynı sayfa modunda (sıralı giriş yerine tazelenme)",
+      "passed": true,
+      "measured": "zn-same-page zn-motion"
+    },
+    {
+      "name": "B3 sayaç ÖNCEKİ gerçek değerden başlıyor (sıfırdan değil)",
+      "passed": true,
+      "measured": {
+        "onceki_son": "628.973",
+        "yeni_ilk_kare": "501.718",
+        "yeni_son": "106.246"
+      }
+    },
+    {
+      "name": "B3 sayaç son değeri = sunucu (30 gün)",
+      "passed": true,
+      "measured": [
+        "106.246",
+        "₺1.831.416.069",
+        "37.257",
+        "₺18.754,90",
+        "106.246"
+      ]
+    },
+    {
+      "name": "B4 grafik güncellemesi: son veri = sunucu yapılandırması",
+      "passed": true,
+      "measured": [
+        [
+          76658,
+          12772,
+          8220,
+          4810,
+          3786
+        ],
+        [
+          76658,
+          12772,
+          8220,
+          4810,
+          3786
+        ]
+      ]
+    },
+    {
+      "name": "B4 Chart.js nesnesi birikmiyor (2)",
+      "passed": true,
+      "measured": 2
+    },
+    {
+      "name": "B4 lejant: seriyi gizler/gösterir (aria-pressed)",
+      "passed": true,
+      "measured": [
+        [
+          "false",
+          false
+        ],
+        true
+      ]
+    },
+    {
+      "name": "B4 ipucu fareyle beliriyor",
+      "passed": true,
+      "measured": 1
+    },
+    {
+      "name": "B5 sayfa geçişi: View Transitions destekleniyor ve geçiş oldu",
+      "passed": true,
+      "measured": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "B5 aktif menü göstergesi yeni sayfada (Sipariş Yönetimi)",
+      "passed": true,
+      "measured": "receipt_long\n                    Sipariş Yönetimi"
+    },
+    {
+      "name": "B12 geri: Genel Bakış, URL doğru, yükleniyor katmanı açık kalmıyor",
+      "passed": true,
+      "measured": [
+        "/",
+        0
+      ]
+    },
+    {
+      "name": "B12 ileri: Sipariş Yönetimi",
+      "passed": true,
+      "measured": null
+    },
+    {
+      "name": "B11 hızlı ardışık filtre: SON tıklama kazanır, değerler doğrudan yüklemeyle aynı",
+      "passed": true,
+      "measured": {
+        "aktif": "Son 365 Gün",
+        "ekran": [
+          "710.328",
+          "₺10.333.586.302",
+          "70.885",
+          "₺16.271,42",
+          "710.328"
+        ],
+        "referans": [
+          "710.328",
+          "₺10.333.586.302",
+          "70.885",
+          "₺16.271,42",
+          "710.328"
+        ]
+      }
+    },
+    {
+      "name": "B6 kenar çubuğu daralıyor (256 → 76 px), içerik genişliyor, çerez yazılıyor",
+      "passed": true,
+      "measured": {
+        "w": 76,
+        "pad": "76px",
+        "cookie": "zn-sidebar=compact",
+        "expanded": "false",
+        "labelsForSR": [
+          "Genel Bakış",
+          "Sipariş Yönetimi",
+          "Satış Analitiği",
+          "Genişlet"
+        ]
+      }
+    },
+    {
+      "name": "B6 kompakt modda menü adları ekran okuyucuda kalıyor",
+      "passed": true,
+      "measured": [
+        "Genel Bakış",
+        "Sipariş Yönetimi",
+        "Satış Analitiği",
+        "Genişlet"
+      ]
+    },
+    {
+      "name": "B6 kompakt ipucu fareyle görünüyor",
+      "passed": true,
+      "measured": [
+        "\"Satış Analitiği\"",
+        "1"
+      ]
+    },
+    {
+      "name": "B6 tercih yeniden yüklemede İLK çizimde uygulanıyor (sunucu)",
+      "passed": true,
+      "measured": "zn-sidebar-compact zn-same-page zn-motion"
+    },
+    {
+      "name": "B6 genişlet geri dönüyor",
+      "passed": true,
+      "measured": 256
+    },
+    {
+      "name": "B7 statik KPI kartı tıklanabilir gibi davranmıyor (yükselme/el imleci yok)",
+      "passed": true,
+      "measured": [
+        "matrix(1, 0, 0, 1, 0, 0)",
+        "auto"
+      ]
+    },
+    {
+      "name": "B7 tıklanabilir kart (API durumu) fareyle yükseliyor",
+      "passed": true,
+      "measured": "matrix(1, 0, 0, 1, 0, -2)"
+    },
+    {
+      "name": "B13 klavye: hap navigasyonu ← → Home, odak halkası görünür",
+      "passed": true,
+      "measured": [
+        "Tüm Veri",
+        "Bugün",
+        "solid"
+      ]
+    },
+    {
+      "name": "B13 açılır tarih seçici: Enter açar, Esc kapatır, odak summary'ye döner",
+      "passed": true,
+      "measured": [
+        true,
+        [
+          false,
+          "SUMMARY"
+        ]
+      ]
+    },
+    {
+      "name": "B14 tekrar başlatmada dinleyici birikmiyor; temizlik hepsini söküyor; grafik nesnesi 2 kalıyor",
+      "passed": true,
+      "measured": {
+        "before": 17,
+        "afterInit": 17,
+        "afterTeardown": 0,
+        "reinit": 17,
+        "charts": 2
+      }
+    },
+    {
+      "name": "B8 mobil menü kayarak açılıyor, odak içeride, aria-expanded",
+      "passed": true,
+      "measured": {
+        "ara": "matrix(1, 0, 0, 1, -96.719, 0)",
+        "state": "open",
+        "t": "none",
+        "focusIn": true,
+        "expanded": "true"
+      }
+    },
+    {
+      "name": "B8 Esc: kapanış animasyonu → kapalı, odak açan düğmeye dönüyor",
+      "passed": true,
+      "measured": [
+        "closing",
+        {
+          "state": "closed",
+          "hidden": true,
+          "focusBack": "zn-mobile-nav"
+        }
+      ]
+    },
+    {
+      "name": "B8 kapanırken yeniden açma: durum tutarlı (open, görünür)",
+      "passed": true,
+      "measured": [
+        "open",
+        false,
+        true
+      ]
+    },
+    {
+      "name": "B10 hareketi azalt (sistem): süren animasyon yok, içerik tam görünür",
+      "passed": true,
+      "measured": {
+        "running": 0,
+        "opacity": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      }
+    },
+    {
+      "name": "B10 hareketi azalt (sistem): sayaçlar hemen son değer, grafik animasyonsuz",
+      "passed": true,
+      "measured": [
+        [
+          [
+            "628.973",
+            "628.973",
+            "visible"
+          ],
+          [
+            "₺9.315.820.007",
+            "₺9.315.820.007",
+            "visible"
+          ],
+          [
+            "68.270",
+            "68.270",
+            "visible"
+          ],
+          [
+            "₺16.552,10",
+            "₺16.552,10",
+            "visible"
+          ],
+          [
+            "628.973",
+            "628.973",
+            "visible"
+          ]
+        ],
+        false
+      ]
+    },
+    {
+      "name": "B10 sistem tercihi varken düğme pasif ve açıklamalı",
+      "passed": true,
+      "measured": null
+    },
+    {
+      "name": "B10 hareketi azalt (kullanıcı düğmesi): sınıf + aria-pressed + çerez",
+      "passed": true,
+      "measured": [
+        true,
+        "true",
+        "zn-motion=reduce"
+      ]
+    },
+    {
+      "name": "B10 kullanıcı tercihi sonraki sayfada sunucudan geliyor; sayaçlar hemen son değer",
+      "passed": true,
+      "measured": [
+        "zn-reduce-motion zn-same-page zn-motion",
+        true
+      ]
+    },
+    {
+      "name": "B10 düğme geri açıyor",
+      "passed": true,
+      "measured": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "B15 açık çekmece kenar çubuğunun ve üst çubuğun ÜSTÜNDE (yığılma bağlamı)",
+      "passed": true,
+      "measured": "cat-drawer-demo"
+    },
+    {
+      "name": "B15 modal: ölçek+solma ile açılır, odak içeride; Esc kapatır, odak düğmeye döner",
+      "passed": true,
+      "measured": [
+        [
+          "open",
+          "1",
+          true
+        ],
+        [
+          "closed",
+          "cat-modal-demo"
+        ]
+      ]
+    },
+    {
+      "name": "B15 çekmece: sağdan kayar; arka plana tıklama kapatır",
+      "passed": true,
+      "measured": [
+        [
+          "open",
+          "none"
+        ],
+        "closed"
+      ]
+    },
+    {
+      "name": "B15 akordeon açılıyor (yükseklik geçişli)",
+      "passed": true,
+      "measured": [
+        64.359375,
+        [
+          true,
+          76
+        ]
+      ]
+    },
+    {
+      "name": "Konsol hatası yok",
+      "passed": true,
+      "measured": []
+    },
+    {
+      "name": "Sayfa (JS) hatası yok",
+      "passed": true,
+      "measured": []
+    },
+    {
+      "name": "Dış kaynak isteği yok (CDN yok)",
+      "passed": true,
+      "measured": []
+    },
+    {
+      "name": "Tarayıcıdan API'ye doğrudan istek yok",
+      "passed": true,
+      "measured": []
+    }
+  ],
+  "viewports": {
+    "1920x1080": {
+      "dashboard": {
+        "url": "/",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
+        ],
+        "counters": [
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺9.315.820.007",
+            "truth": "₺9.315.820.007",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "68.270",
+            "truth": "68.270",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺16.552,10",
+            "truth": "₺16.552,10",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
+        "chartIds": [
+          "dashboard-trend",
+          "dashboard-status"
+        ],
+        "chartJsInstances": 2,
+        "trendAxisTitle": true,
+        "trendWidth": 1508,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 17,
+        "topnavVisible": true,
+        "animSettledMs": 1621.1000000014901,
+        "contrast": []
+      },
+      "orders": {
+        "url": "/Orders",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Pending"
+        ],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 14,
+        "topnavVisible": true,
+        "animSettledMs": 539.2000000029802,
+        "contrast": []
+      },
+      "sales": {
+        "url": "/SalesIntelligence",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending"
+        ],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 17,
+        "topnavVisible": true,
+        "animSettledMs": 679.4000000022352,
+        "contrast": []
+      },
+      "status": {
+        "url": "/Home",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 14,
+        "topnavVisible": true,
+        "animSettledMs": 449.19999999925494,
+        "contrast": []
+      }
+    },
+    "1440x900": {
+      "dashboard": {
+        "url": "/",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
+        ],
+        "counters": [
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺9.315.820.007",
+            "truth": "₺9.315.820.007",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "68.270",
+            "truth": "68.270",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺16.552,10",
+            "truth": "₺16.552,10",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
+        "chartIds": [
+          "dashboard-trend",
+          "dashboard-status"
+        ],
+        "chartJsInstances": 2,
+        "trendAxisTitle": true,
+        "trendWidth": 1028,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 17,
+        "topnavVisible": true,
+        "animSettledMs": 1600.5,
+        "contrast": []
+      },
+      "orders": {
+        "url": "/Orders",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Pending"
+        ],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 14,
+        "topnavVisible": true,
+        "animSettledMs": 522.5999999977648,
+        "contrast": []
+      },
+      "sales": {
+        "url": "/SalesIntelligence",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending"
+        ],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 17,
+        "topnavVisible": true,
+        "animSettledMs": 674.5999999977648,
+        "contrast": []
+      },
+      "status": {
+        "url": "/Home",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 14,
+        "topnavVisible": true,
+        "animSettledMs": 446.5999999977648,
+        "contrast": []
+      }
+    },
+    "1024x768": {
+      "dashboard": {
+        "url": "/",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
+        ],
+        "counters": [
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺9.315.820.007",
+            "truth": "₺9.315.820.007",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "68.270",
+            "truth": "68.270",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺16.552,10",
+            "truth": "₺16.552,10",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
+        "chartIds": [
+          "dashboard-trend",
+          "dashboard-status"
+        ],
+        "chartJsInstances": 2,
+        "trendAxisTitle": true,
+        "trendWidth": 612,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 17,
+        "topnavVisible": true,
+        "animSettledMs": 1598.8999999985099,
+        "contrast": []
+      },
+      "orders": {
+        "url": "/Orders",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Pending"
+        ],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 14,
+        "topnavVisible": true,
+        "animSettledMs": 522.4000000022352,
+        "contrast": []
+      },
+      "sales": {
+        "url": "/SalesIntelligence",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending"
+        ],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 17,
+        "topnavVisible": true,
+        "animSettledMs": 669.7000000029802,
+        "contrast": []
+      },
+      "status": {
+        "url": "/Home",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 14,
+        "topnavVisible": true,
+        "animSettledMs": 451.80000000074506,
+        "contrast": []
+      }
+    },
+    "768x1024": {
+      "dashboard": {
+        "url": "/",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
+        ],
+        "counters": [
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺9.315.820.007",
+            "truth": "₺9.315.820.007",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "68.270",
+            "truth": "68.270",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺16.552,10",
+            "truth": "₺16.552,10",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
+        "chartIds": [
+          "dashboard-trend",
+          "dashboard-status"
+        ],
+        "chartJsInstances": 2,
+        "trendAxisTitle": true,
+        "trendWidth": 628,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 17,
+        "topnavVisible": true,
+        "animSettledMs": 1726.8999999985099,
+        "contrast": []
+      },
+      "orders": {
+        "url": "/Orders",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Pending"
+        ],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 14,
+        "topnavVisible": true,
+        "animSettledMs": 534.1999999992549,
+        "contrast": []
+      },
+      "sales": {
+        "url": "/SalesIntelligence",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending"
+        ],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 17,
+        "topnavVisible": true,
+        "animSettledMs": 673.8999999985099,
+        "contrast": []
+      },
+      "status": {
+        "url": "/Home",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 14,
+        "topnavVisible": true,
+        "animSettledMs": 448,
+        "contrast": []
+      }
+    },
+    "390x844": {
+      "dashboard": {
+        "url": "/",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
+        ],
+        "counters": [
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺9.315.820.007",
+            "truth": "₺9.315.820.007",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "68.270",
+            "truth": "68.270",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺16.552,10",
+            "truth": "₺16.552,10",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
+        "chartIds": [
+          "dashboard-trend",
+          "dashboard-status"
+        ],
+        "chartJsInstances": 2,
+        "trendAxisTitle": false,
+        "trendWidth": 266,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 17,
+        "topnavVisible": true,
+        "animSettledMs": 1529.2999999970198,
+        "contrast": []
+      },
+      "orders": {
+        "url": "/Orders",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Pending"
+        ],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 14,
+        "topnavVisible": true,
+        "animSettledMs": 533.6999999992549,
+        "contrast": []
+      },
+      "sales": {
+        "url": "/SalesIntelligence",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending",
+          "Pending"
+        ],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 17,
+        "topnavVisible": true,
+        "animSettledMs": 576.3000000007451,
+        "contrast": []
+      },
+      "status": {
+        "url": "/Home",
+        "htmlClass": "zn-motion",
+        "overflowX": 0,
+        "sections": [],
+        "counters": [],
+        "chartIds": [],
+        "chartJsInstances": 0,
+        "trendAxisTitle": null,
+        "trendWidth": null,
+        "busy": 0,
+        "cls": 0,
+        "longTasks": [],
+        "viewTransitionOnReveal": false,
+        "boundKeys": 14,
+        "topnavVisible": true,
+        "animSettledMs": 425.70000000298023,
+        "contrast": []
+      }
+    }
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "external_requests": [],
+  "api_requests_from_browser": [],
+  "recordings": [
+    "docs/ui/f7.1/recordings/01-acilis-sayac-filtre-grafik.webm",
+    "docs/ui/f7.1/recordings/02-sayfa-gecisi-geri-ileri-hizli-filtre.webm",
+    "docs/ui/f7.1/recordings/03-kenar-cubugu-daralt-genislet.webm",
+    "docs/ui/f7.1/recordings/04-mobil-menu-390.webm"
+  ],
+  "finished": "2026-12-04 07:04:27",
+  "summary": {
+    "total": 75,
+    "passed": 75
+  }
+}

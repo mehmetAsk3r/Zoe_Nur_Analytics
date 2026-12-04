@@ -1,0 +1,81 @@
+F6.2 · değişiklik öncesi yedek (canlı DB'den okundu: 2026-12-04 02:54:59.027)
+
+Prosedür tanımları (SHA-256 = HASHBYTES('SHA2_256', sys.sql_modules.definition), UTF-16):
+  dbo.usp_GetDashboardKpis        AA2A596943A4001AFC62EA7DFDB6E7E144D58848A418B9A2373DD1341620E5FE  modify_date 2026-12-02 01:04:19.547  uzunluk 1586
+  dbo.usp_GetRepeatCustomerRate   CB0FA90E06A66563C66A8F6137ECD91649BF7F51DEEE4A605118A2365A82D496  modify_date 2026-12-02 01:04:19.553  uzunluk 1277
+  dbo.usp_GetTopCategories        AD188EA37EC6B27E13A93C2BE05094AB9D5216491022F0E69E15DB0C592DE93A  modify_date 2026-12-02 01:04:19.553  uzunluk 1516
+  dbo.usp_SearchOrders            4A76D70B755585EA797708397C809DD7971E62F26056DEAC3F580284174C1E35  modify_date 2026-12-02 01:04:19.550  uzunluk 2217
+
+İzinler (nesne düzeyi):
+  usp_GetDashboardKpis        GRANT EXECUTE → app_salespulse_reader
+  usp_GetRepeatCustomerRate   GRANT EXECUTE → app_salespulse_reader
+  usp_GetTopCategories        GRANT EXECUTE → app_salespulse_reader
+  usp_SearchOrders            GRANT EXECUTE → app_salespulse_reader
+
+Veritabanı ayarları: AUTO_CLOSE=True · uyumluluk 160 · Query Store=True · recovery SIMPLE
+
+Dosya özetleri (SHA-256, dosya baytları):
+  D99427BF16C7DD295ADD99B40C70AAEC56128C2882A39C5091871217B2A2F228  database\rollback\F62_rollback_procedures.sql
+  E1544004B70CCEADA2F5AD6DC8D75A585F4C5F5DD6CBCD7D093F29CE4E74C1EF  database\05_procedures.sql
+  3C7D7818DCED315884529A571F5C6FEAEE04B32801F67B71A4743B6DBE0A92A6  database\01_schema.sql
+
+Geri dönüş betiği VERIFY (değişiklik ÖNCESİ, 02:55): 4/4 SAME_AS_BACKUP, gömülü özetler doğru, modify_date değişmedi.
+
+=== Veri bütünlüğü referansı (değişiklik öncesi durum fotoğrafı) ===
+Tag|ProcName|execution_count|CachedAt
+Tag|Ver|Lvl|Cu|Edition|Cpu|MaxMemMb|Maxdop|Ctfp
+SERVER|16.0.1000.6|RTM|NULL|Express Edition (64-bit)|8|2147483647|0|5
+Tag|name|compatibility_level|is_auto_close_on|is_query_store_on|is_auto_update_stats_on|is_auto_update_stats_async_on|is_parameterization_forced|recovery_model_desc|state_desc|collation_name
+DB|ZoeNurAnalyticsDb|160|1|1|1|0|0|SIMPLE|ONLINE|Turkish_100_CI_AS
+Tag|name|value
+DBSC|MAXDOP|0
+DBSC|LEGACY_CARDINALITY_ESTIMATION|0
+DBSC|PARAMETER_SNIFFING|1
+DBSC|QUERY_OPTIMIZER_HOTFIXES|0
+DBSC|BATCH_MODE_MEMORY_GRANT_FEEDBACK|1
+DBSC|ROW_MODE_MEMORY_GRANT_FEEDBACK|1
+DBSC|BATCH_MODE_ON_ROWSTORE|1
+DBSC|LAST_QUERY_PLAN_STATS|0
+DBSC|PARAMETER_SENSITIVE_PLAN_OPTIMIZATION|1
+DBSC|CE_FEEDBACK|1
+DBSC|MEMORY_GRANT_FEEDBACK_PERCENTILE_GRANT|1
+DBSC|OPTIMIZED_PLAN_FORCING|1
+DBSC|DOP_FEEDBACK|0
+Tag|actual_state_desc|desired_state_desc|query_capture_mode_desc|current_storage_size_mb|max_storage_size_mb
+QS|READ_WRITE|READ_WRITE|AUTO|4|1000
+Tag|MinDate|MaxDate|Days
+RANGE|2023-12-01 00:00:21|2026-11-30 23:59:45|1095
+Tag|name|Rows
+ROWS|Categories|30
+ROWS|Cities|81
+ROWS|Customers|100000
+ROWS|OrderDetails|3614558
+ROWS|Orders|2000000
+ROWS|Payments|2000000
+ROWS|Products|5000
+ROWS|SeedRuns|1
+Tag|OrdersChecksum
+CHECKSUM|2043679572
+Tag|name|ModifiedAt
+PROCS|usp_GetDashboardKpis|2026-12-02 01:04:19
+PROCS|usp_GetRepeatCustomerRate|2026-12-02 01:04:19
+PROCS|usp_GetTopCategories|2026-12-02 01:04:19
+PROCS|usp_SearchOrders|2026-12-02 01:04:19
+Tag|IndexCount
+INDEXES|19
+Tag|Tbl|name|LastUpd|rows|rows_sampled|modification_counter
+STATS|Orders|PK_Orders|2026-12-01 23:45:03|2000000|2000000|0
+STATS|Orders|UQ_Orders_OrderNo|2026-12-01 23:45:04|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000006_4F7CD00D|2026-12-01 23:45:06|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000003_4F7CD00D|2026-12-01 23:45:08|2000000|2000000|0
+STATS|Orders|_WA_Sys_0000000A_4F7CD00D|2026-12-01 23:45:08|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000009_4F7CD00D|2026-12-01 23:45:09|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000005_4F7CD00D|2026-12-01 23:45:10|2000000|2000000|0
+STATS|Orders|_WA_Sys_0000000C_4F7CD00D|2026-12-01 23:45:11|2000000|2000000|0
+STATS|Orders|_WA_Sys_0000000D_4F7CD00D|2026-12-01 23:45:12|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000007_4F7CD00D|2026-12-01 23:45:20|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000004_4F7CD00D|2026-12-01 23:45:20|2000000|2000000|0
+STATS|Orders|IX_Orders_ShipCity_Status_OrderDate|2026-12-02 01:01:30|2000000|2000000|0
+STATS|Orders|NCCI_Orders|NULL|NULL|NULL|NULL
+Tag|UserSessionsOnDb
+CONNS|0

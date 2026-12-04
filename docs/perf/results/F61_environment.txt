@@ -1,0 +1,37 @@
+F6.1 · ölçüm ortamı ve sırası (04.12.2026, Europe/Malta)
+
+Güç: BatteryStatus=1 (PİL, şarjda DEĞİL) · Şarj %57 · Güç planı Balanced
+  ⚠ F3/F4 ölçümleri şarjda yapıldı (F3_A_environment.txt: BatteryStatus=2). Aynı plan ve aynı mantıksal okumayla
+    bugünkü süreler F4'ün ~2,1–2,4 katı (Q01 73 / 34 ms · Q03 555 / 235 ms · Q04 57 / 25 ms; hepsinde CPU ≈ süre, DOP 1).
+    Bu nedenle mutlak ms değerleri F3/F4 hedefleriyle DOĞRUDAN karşılaştırılamaz; varyantlar arası karşılaştırma
+    aynı koşullarda (aynı oturum, arka arkaya) yapıldığı için geçerlidir.
+CPU yükü (ölçüm sonrası örnek): %7–12 · Boş RAM ~9 GB
+SQL: 16.0.1000.6 RTM · Express Edition (64-bit) · cpu_count 8 · MAXDOP 0 · CTFP 5 · tüm planlarda DOP 1
+DB: ZoeNurAnalyticsDb · uyumluluk 160 · AUTO_CLOSE ON · Query Store READ_WRITE (AUTO) · PARAMETER_SENSITIVE_PLAN_OPTIMIZATION = 1
+Veri: 2.000.000 sipariş · OrderDate 2023-12-01 … 2026-11-30 (1.095 gün) · Orders CHECKSUM 2043679572
+
+Tarih aralıkları (iki uç dahil):
+  1d    2025-12-31 … 2025-12-31        7d   2025-12-25 … 2025-12-31        30d  2025-12-02 … 2025-12-31
+  90d   2025-10-03 … 2025-12-31        365d 2025-01-01 … 2025-12-31 (F3/F4 referans senaryosu)
+  ALL   2023-12-01 … 2026-11-30 (verinin tamamı)
+  EMPTY 2026-12-01 … 2026-12-31 (verinin bittiği tarihten sonra; ek senaryo — bugün 04.12.2026 olduğu için "son N gün" filtresi bunu üretir)
+Q02 parametreleri: CityId 34, Status 3, PageSize 50, sayfa 1 / 1000.
+
+Yöntem (TD15):
+  - SP gövdesindeki SELECT, sp_executesql ile benzersiz etiketli metin olarak çalıştırıldı → her (sorgu, varyant,
+    derleme aralığı, koşu) yeni bir önbellek girdisi; ilk çağrının parametreleriyle derlenir (SP ile aynı mekanizma).
+    SP tanımı, indeks, DB/sunucu ayarı değişmedi; önbellek temizleme komutu ÇALIŞTIRILMADI.
+  - Her derleme aralığı C için: 1 derleme çağrısı (C) → her çalıştırma aralığı E için 1 ısınma + 7 ölçüm.
+  - Ölçümler sırasında ayrı bir "tutucu" oturum (WAITFOR) DB'yi açık tuttu → AUTO_CLOSE ölçüm arasında önbelleği
+    boşaltmadı (sıcak önbellek; ölçülen koşularda fiziksel okuma yalnız tempdb taşmasında görüldü).
+  - Metrikler: süre = SYSDATETIME (sunucu içinde, INSERT…EXEC) · CPU, mantıksal/fiziksel okuma = dm_exec_requests farkı ·
+    bellek tahsisi, taşma, DOP = dm_exec_query_stats last_* (RECOMPILE'da önbellek kaydı olmadığından boş) ·
+    tahmini/gerçek satır, taşma uyarısı, derleme süresi = ayrı çalıştırmada gerçek plan (SET STATISTICS XML; ölçüme girmez).
+  - Doğruluk: her (sorgu, aralık) için tüm varyant/derleme/koşuların sonuç özeti (SHA-256) karşılaştırıldı.
+
+Sıra: 00:22 durum fotoğrafı → 00:23 gerçek SP sondası (NARROW önce, sonra WIDE önce; ikisinde de önbellek boştu)
+      → 00:25–00:31 matris (Q03, Q01, Q04, Q02P1, Q02P1000; her biri BASE C=6 aralık, RECOMPILE C=1d, UNKNOWN C=1d+ALL)
+      → 00:39–00:40 EMPTY ek matrisi → plan yakalama → 00:42–00:52 TD16 → geçici prosedür doğrulaması → build + 285 test
+      → tarayıcı doğrulaması → son fotoğraf.
+Not: ilk matris denemesi sqlcmd'nin virgüllü -v değerini reddettiği için yalnız RECOMPILE'ı koştu; ayıraç düzeltilip
+     tamamı baştan koşuldu (yalnız ikinci koşu raporlandı).

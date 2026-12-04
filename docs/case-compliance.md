@@ -2,6 +2,7 @@
 
 Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje — Dapper Case, 3 sayfa).
 **Orijinal 62 madde değiştirilmez ve silinmez.** Bir madde yalnızca **çalışan kod ve kanıtla** ✅ olur.
+Ürün adı F7'den beri **Zonurix Analytics** (D83); case adı SalesPulse Dapper olarak kalır, maddeler değişmez.
 
 İşaretler: ✅ kanıtla karşılandı · 🟡 kısmen (kanıtlı bölüm yazılı) · 🎨 yalnız tasarımda (Stitch), uygulanmadı · ❌ yok
 
@@ -13,8 +14,8 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 
 | # | Case şartı | Durum | Faz | Kanıt (beklenen) |
 |---|---|---|---|---|
-| G1 | Verimli SQL, Dapper, sunucu taraflı filtreleme ve sorgu optimizasyonu sergilenmeli | 🟡 SQL tarafı tamam: A→F ölçülü optimizasyon, 5/5 hedef (F3–F4); Dapper ile tüketim F5 ✅; **REST API F5b ✅** (filtre ve sayfalama sunucuda, sonuçlar F3 ile birebir); ekranlar F7–F9 | F3–F5b, F10 | [performance.md](performance.md) §6–9 · [api.md](api.md) |
-| G2 | Satış eğilimi · müşteri hareketleri · bölgesel performans · ürün/kategori tek panelde | ❌ | F7, F9 | Ekranlar + öğe–sorgu eşlemesi |
+| G1 | Verimli SQL, Dapper, sunucu taraflı filtreleme ve sorgu optimizasyonu sergilenmeli | 🟡 SQL tarafı tamam: A→F ölçülü optimizasyon, 5/5 hedef (F3–F4); Dapper ile tüketim F5 ✅; **REST API F5b ✅** (filtre ve sayfalama sunucuda, sonuçlar F3 ile birebir); **Genel Bakış F7 ✅** (5 yeni SP, toplama SQL'de, tarih filtresi sunucuda, yeni sorgular hedef içinde); Order Explorer ve Sales Intelligence ekranları F8–F9 | F3–F5b, F7, F10 | [performance.md](performance.md) §6–9 · [api.md](api.md) |
+| G2 | Satış eğilimi · müşteri hareketleri · bölgesel performans · ürün/kategori tek panelde | ✅ **F7:** Genel Bakış tek panelde 12 aylık satış eğilimi, müşteri sayısı + tekrar alışveriş oranı, ilk 10 il, ilk 10 kategori ve ilk 10 ürün — hepsi canlı SP'den (öğe–sorgu eşlemesi [api.md](api.md) §2). Ayrıntılı müşteri analizi F9 | F7, F9 | [ui/f7/](ui/f7/) · `DashboardPageTests` |
 | G3 | Veri modeli ve üretim kodu AI araçlarıyla hazırlanır | ✅ Veri modeli (F1) ve üretim kodu (F2) AI destekli hazırlandı; yöntem README ve [data-generation.md](data-generation.md)'de, parametreler `SeedRuns`'ta | F1, F2, F10 | README "Veri üretim yöntemi" + `SeedRuns` |
 
 ### 1. Veri seti (§03)
@@ -27,7 +28,7 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | V4 | Products 5.000 / Categories 30 | ✅ 5.000 / 30 | F2 | aynı |
 | V5 | Payments ~2.000.000 / Cities 81 | ✅ 2.000.000 / 81 | F2 | aynı |
 | V6 | Toplu üretim scripti (C#/Python/SQL) — karar: T-SQL | ✅ Set tabanlı, deterministik T-SQL | F2 | [`database/02_seed.sql`](../database/02_seed.sql) |
-| V7 | Statik JSON yok; raporlar canlı sorgudan | 🟡 API katmanında ✅: dört uç her istekte SP çalıştırır, sonuçlar canlı DB ile doğrulandı (F5b); ekranlar F7–F9 | F5–F9 | [api.md](api.md) · entegrasyon testleri |
+| V7 | Statik JSON yok; raporlar canlı sorgudan | 🟡 API katmanında ✅ (9 uç her istekte SP çalıştırır); **Genel Bakış F7 ✅**: her bölüm istek anında API → SP'den, statik/önbellekli rapor yok (yalnız veri kapsamı 10 dk önbellekte); 2025 değerleri tarayıcıda bağımsız referansla birebir. Order Explorer ve Sales Intelligence F8–F9 | F5–F9 | [api.md](api.md) · entegrasyon testleri |
 | V8 | Şehir ve sezon yoğunluğu farklı | ✅ İstanbul %22,5 · Ankara %7,2 · Kasım günlük ortalaması genel ortalamanın 1,77 katı (dağılım D06, D17) | F2 | [data-generation.md](data-generation.md) §5 |
 | V9 | Tekrar alışveriş yapan müşteriler | ✅ Sipariş verenlerin %73,2'si tekrar eden (D03) | F2 | aynı |
 | V10 | Çeşitli sipariş durumları | ✅ 5 durum: Teslim %88,1 · İade %6,4 · İptal %4,5 · Yolda %0,6 · Hazırlanıyor %0,4 | F2 | aynı |
@@ -43,14 +44,14 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | D3 | Solda sabit sidebar | ✅ ≥ 1024 px sabit kenar çubuğu, aktif sayfa işaretli (`aria-current`); < 1024 px aynı menü çekmecede | F6 | Ekran görüntüleri · tarayıcı raporu |
 | D4 | Üstte arama, bildirim, profil | 🟡 Üç öğe de üst barda; **arama ve bildirim pasif** ("Yakında", devre dışı); profil kimlik doğrulama olmadığı için "Yerel kullanıcı" | F6, F8 | Ekran (pasif öğeler işaretli) |
 | D5 | Yapay zekâ teması / chatbot yok | ✅ Kabukta ve sayfalarda yapay zekâ teması/sohbet öğesi yok | F6 | Ekran görüntüleri |
-| D6 | KPI: toplam sipariş · ciro · müşteri · ortalama sepet | 🎨 | F7 | Ekran + SQL (R1) |
-| D7 | Aylık satış eğilimi — son 12 ay satış + sipariş sayısı | 🎨 | F7 | Chart.js çift eksen |
-| D8 | Kategori performansı — ciroya göre ilk 10 | 🎨 | F7 | Ekran + sorgu |
-| D9 | Bölgesel dağılım — ilk 10 şehir | 🎨 | F7 | Ekran + sorgu |
-| D10 | Sipariş durumları | 🎨 | F7 | Chart.js donut |
-| D11 | En çok satan ürünler — adet ve ciroya göre ilk 10 | 🎨 | F7 | Ekran + sorgu |
-| D12 | Tarih aralığı filtresi → KPI + grafikler DB'den güncellenir | ❌ | F7 | Manuel test: filtre değişince ağ isteği + farklı sonuç |
-| D13 | Chart.js veya ApexCharts — karar: Chart.js | ❌ (Stitch grafikleri SVG/CSS) | F7 | `wwwroot/lib/chart.js` + sayfa kodu |
+| D6 | KPI: toplam sipariş · ciro · müşteri · ortalama sepet | ✅ **F7:** 4 KPI `usp_GetDashboardKpis`'ten (ciro R1); önceki döneme göre değişim yalnız gerçek önceki dönemle (D86); 2025: 671.898 · ₺7.515.908.889,11 · 69.837 · ₺12.575,41 = F3 referansı | F7 | [ui/f7/08-ozel-aralik-2025.png](ui/f7/08-ozel-aralik-2025.png) · `DashboardPageTests` · `StoredProcedureIntegrationTests` |
+| D7 | Aylık satış eğilimi — son 12 ay satış + sipariş sayısı | ✅ **F7:** `usp_GetMonthlySalesTrend`, seçimin bitiş ayı dahil 12 ay (D85); Chart.js çift eksen (ciro çubuk + sipariş çizgi); Σ 12 ay = KPI (testle) | F7 | `DashboardF7IntegrationTests` · [ui/f7/](ui/f7/) |
+| D8 | Kategori performansı — ciroya göre ilk 10 | ✅ **F7:** `usp_GetTopCategories` (F4) ekranda sıralı çubuk listesi, pay ve ciro; seçili aralığa göre | F7 | [ui/f7/](ui/f7/) · `ApiHttpIntegrationTests` (SHA-256) |
+| D9 | Bölgesel dağılım — ilk 10 şehir | ✅ **F7:** `usp_GetTopCities` (teslimat ili, pay paydası 81 il); 2025 sonucu bağımsız referansla SHA-256 birebir | F7 | `DashboardF7IntegrationTests` · [F7_verify.txt](perf/results/F7_verify.txt) |
+| D10 | Sipariş durumları | ✅ **F7:** `usp_GetOrderStatusDistribution` (her zaman 5 durum, Σ = toplam sipariş); Chart.js halka + adet/pay listesi | F7 | `DashboardF7IntegrationTests` · [ui/f7/](ui/f7/) |
+| D11 | En çok satan ürünler — adet ve ciroya göre ilk 10 | 🟡 **F7:** `usp_GetTopProducts` ilk 10 ürünü **ciroya göre** sıralar; satış adedi ve ciro payı aynı tabloda gösterilir (D89). **Adede göre ayrı bir sıralama yok** — case "adet ve ciroya göre" iki ayrı sıralama istiyorsa eksik; karar kullanıcıda | F7 | `DashboardF7IntegrationTests` (SHA-256) |
+| D12 | Tarih aralığı filtresi → KPI + grafikler DB'den güncellenir | ✅ **F7:** hazır aralıklar (veri son gününe göre, D84) + özel aralık; gerçek Chrome'da "Son 30 Gün" → yeni istek, 9 bölüm yenilendi, KPI 628.973 → 106.246; özel 2025 → referans değerleri. Her uç aynı aralıkla bir kez çağrılır (testle) | F7 | [testing.md](testing.md) F7 tarayıcı kaydı · `DashboardPageTests` |
+| D13 | Chart.js veya ApexCharts — karar: Chart.js | ✅ **F7:** yerel Chart.js 4.6.2 ile trend (çift eksen) ve durum halkası; 5 ekran boyutunda 2/2 grafik çiziliyor, konsol hatası 0 | F7 | `wwwroot/js/charts/chart-setup.js` · [ui/f7/](ui/f7/) |
 
 ### 3. Order Explorer (§05)
 
@@ -82,21 +83,21 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | T1 | Dapper | ✅ 3 repository, `QuerySingleAsync`/`QueryAsync` + `CommandDefinition`; 4 SP gerçek DB'de çalıştırıldı, DTO eşlemesi ve F3 referansları 13/13 entegrasyon testiyle doğrulandı | F5 | `src/ZoeNurAnalytics.DataAccess/Repositories/` · `tests/.../Integration/` |
 | T2 | async/await | ✅ Bağlantı açma (`OpenAsync`) dahil tüm DB erişimi async; `CancellationToken` controller'a kadar iletilir (iptal testi: hazır iptal + çalışan sorgunun yarıda kesilmesi) | F5 | `StoredProcedureRunner.cs` · entegrasyon testleri |
 | T3 | Parametrik sorgular | ✅ `DynamicParameters` + açık `DbType` (Date/Byte/Int32, SP imzasıyla birebir); dinamik SQL yok; SP'ler `CommandType.StoredProcedure` | F5 | `OrderRepository.cs` · [security.md](security.md) S1 |
-| T4 | JOIN | ✅ Uygulama yolunda: `usp_SearchOrders` (4 tablo) ve `usp_GetTopCategories` (4 tablo) Dapper ile çağrılıyor, sonuçlar F3 özetleriyle aynı (F5) | F3–F5 | [database/queries/baseline/](../database/queries/baseline/) |
-| T5 | GROUP BY | ✅ Uygulama yolunda: `usp_GetDashboardKpis`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate` Dapper ile çağrılıyor; toplama SQL'de, C#'ta tekrarlanmıyor (F5) | F3–F5 | aynı |
+| T4 | JOIN | ✅ Uygulama yolunda: `usp_SearchOrders` (4 tablo) ve `usp_GetTopCategories` (4 tablo) Dapper ile çağrılıyor, sonuçlar F3 özetleriyle aynı (F5); F7: `usp_GetTopProducts` (4 tablo), `usp_GetTopCities` (2 tablo) | F3–F5, F7 | [database/queries/baseline/](../database/queries/baseline/) |
+| T5 | GROUP BY | ✅ Uygulama yolunda: `usp_GetDashboardKpis`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate` Dapper ile çağrılıyor; toplama SQL'de, C#'ta tekrarlanmıyor (F5); F7: ay, il, durum, ürün gruplamaları SQL'de | F3–F5, F7 | aynı |
 | T6 | HAVING | 🟡 Q04 ve `usp_GetRepeatCustomerRate` (`HAVING`, F3–F4); Dapper ile tüketim F5 ✅; uygulama ekranı F9 | F9 (tekrar alışveriş) | `Q04_RepeatCustomerRate.sql` · `05_procedures.sql` |
-| T7 | En az 3 anlamlı stored procedure | ✅ 4 SP (`usp_GetDashboardKpis`, `usp_SearchOrders`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate`); VERIFY 9/9, girdi doğrulaması 9/9, D aşaması ölçüldü | F4 | [`05_procedures.sql`](../database/05_procedures.sql) · [performance.md](performance.md) §6.4 |
+| T7 | En az 3 anlamlı stored procedure | ✅ 4 SP (`usp_GetDashboardKpis`, `usp_SearchOrders`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate`); VERIFY 9/9, girdi doğrulaması 9/9, D aşaması ölçüldü · **F7: +5 SP** (toplam 9; [09_dashboard_procedures.sql](../database/09_dashboard_procedures.sql)), bağımsız referansla 49/49 | F4, F7 | [`05_procedures.sql`](../database/05_procedures.sql) · [performance.md](performance.md) §6.4 |
 | T8 | En az 3 sorgu ihtiyacına uygun indeks | ✅ 3 nihai indeks, her biri ölçülmüş bir sorguya hizmet eder (Q02 rowstore; Q01/Q03/Q04 columnstore ×2); 3 aday ölçülüp gerekçeyle reddedildi | F4 | [`04_indexes.sql`](../database/04_indexes.sql) · [performance.md](performance.md) §7 |
 | T9 | SQL tarafında OFFSET/FETCH veya keyset | ✅ `usp_SearchOrders` OFFSET/FETCH + deterministik sıralama; sayfa 1.000 = 18 ms (A: 275 ms); uygulama ekranı F8 | F4, F8 | `05_procedures.sql` |
 | T10 | Execution plan + sorgu süresi ölçümü | ✅ A–F aşamaları için gerçek planlar (`docs/perf/plans/`, 45 dosya) + her aşamada 5 vaka × 7 ölçüm (ham CSV) | F3, F4 | [performance.md](performance.md) §6 · [F4_comparison.csv](perf/results/F4_comparison.csv) |
 | T11 | Katmanlı yapı ve servis ayrımı | ✅ Entity (DTO/istek/enum) · DataAccess (3 repository, yalnız SQL/Dapper) · Business (3 servis, doğrulama + hata çevirisi, HTTP/SQL bağımlılığı yok) · DI kayıtları; `LayerDependencyTests` + `AssemblyDependencyTests` | F0, F5 | [architecture.md](architecture.md) |
-| T12 | 2M satır C#'a çekilip GroupBy ile raporlanmaz | 🟡 F5 kanıtı: repository'ler yalnız SP sonucunu okur (en fazla 100 satır / sayfa, 10 kategori, 1 KPI satırı); C#'ta `GroupBy`/`Where` yok. Ekran fazlarında tarama sürer | F5–F9 | Her faz kod taraması |
+| T12 | 2M satır C#'a çekilip GroupBy ile raporlanmaz | 🟡 F5 kanıtı: repository'ler yalnız SP sonucunu okur (en fazla 100 satır / sayfa, 10 kategori, 1 KPI satırı); C#'ta `GroupBy`/`Where` yok. **F7:** yeni uçlar en fazla 12 ay / 10 il / 5 durum / 10 ürün satırı okur; WebUI'da toplama yok (D87, D90). F8–F9'da tarama sürer | F5–F9 | Her faz kod taraması |
 
 ### 6. Performans çalışması ve teslim (§08)
 
 | # | Case şartı | Durum | Faz | Kanıt (beklenen) |
 |---|---|---|---|---|
-| P1 | ≥3 kritik sorgu öncesi/sonrası; koşullar ve indeksler açıklanmış | ✅ 4 sorgu (5 vaka) A→F; koşullar (§4), indeksler ve alınmayanlar (§7), hızlanma ×9,3–×111 | F3, F4 | [performance.md](performance.md) §4, §6.4, §7 |
+| P1 | ≥3 kritik sorgu öncesi/sonrası; koşullar ve indeksler açıklanmış | ✅ 4 sorgu (5 vaka) A→F; koşullar (§4), indeksler ve alınmayanlar (§7), hızlanma ×9,3–×111 · **F6.2:** plan kararlılığı (TD15 parameter sniffing + TD16 AUTO_CLOSE) öncesi/sonrası gerçek SP, Dapper ve HTTP'de ölçüldü — boş aralık önce gelince Q03 7.547 → 231 ms | F3, F4, F6.2 | [performance.md](performance.md) §4, §6.4, §7, §11 |
 | P2 | README: kurulum adımları | 🟡 Uygulama ve veritabanı kurulumu (şema, veri üretimi, kontroller, test kategorileri) yazılı; API uçları F5b | F10 | README |
 | P3 | README: tablo ilişkileri | ✅ README "Tablo ilişkileri" bölümü + ER diyagramı bağlantısı | F1, F10 | README |
 | P4 | README: veri üretim yöntemi | ✅ README "Veri üretim yöntemi" + [data-generation.md](data-generation.md) | F2, F10 | README |
@@ -106,9 +107,13 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | P8 | GitHub: SQL nesneleri | ❌ | F10 | Repo |
 | P9 | GitHub: dashboard ekran görüntüleri | ❌ | F10 | Repo |
 
-**Özet (03.12.2026, F6):** 62 madde · ✅ 30 (G3, V1, V2, V3, V4, V5, V6, V8, V9, V10, V11, V12, D1, D2, D3, D5, T1, T2, T3, T4, T5, T7, T8, T9, T10, T11, P1, P3, P4, P5) · 🟡 6 (G1, V7, D4, T6, T12, P2) · 🎨 18 · ❌ 8
+**F6.2 (04.12.2026):** madde durumları değişmedi (performans kararlılığı P1'in kanıtını güçlendirdi; yeni ekran yok).
 
-Önceki: F5b ✅ 26 · 🟡 5 · 🎨 23 · ❌ 8 · F5 ✅ 26 · 🟡 4 · ❌ 9 · F4 ✅ 20 · 🟡 6 · ❌ 13.
+**F7 (04.12.2026):** G2, D6–D10, D12, D13 → ✅ · D11 → 🟡 (yalnız ciroya göre sıralama) · G1, V7, T4, T5, T7, T12 kanıtı genişledi (durum aynı).
+
+**Özet (04.12.2026, F7):** 62 madde · ✅ 38 (G2, G3, V1, V2, V3, V4, V5, V6, V8, V9, V10, V11, V12, D1, D2, D3, D5, D6, D7, D8, D9, D10, D12, D13, T1, T2, T3, T4, T5, T7, T8, T9, T10, T11, P1, P3, P4, P5) · 🟡 7 (G1, V7, D4, D11, T6, T12, P2) · 🎨 12 · ❌ 5
+
+Önceki: F6 ✅ 30 · 🟡 6 · 🎨 18 · ❌ 8 · F5b ✅ 26 · 🟡 5 · 🎨 23 · ❌ 8 · F5 ✅ 26 · 🟡 4 · ❌ 9 · F4 ✅ 20 · 🟡 6 · ❌ 13.
 
 ## Bölüm B — Genişletilmiş gereksinimler (case dışı)
 
@@ -119,17 +124,17 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | X-API3 | ProblemDetails + Swagger yalnız Development | ✅ Bütün hata yanıtları ProblemDetails (400/404/500/503/504); Swagger açıklama, parametre, örnek ve hata yanıtlarıyla; Dev 200 / Prod 404 (test + gerçek süreç) | F0.3, F5b | [api.md](api.md) |
 | X-SEC | [security.md](security.md) S1–S12 | 🟡 S1, S4, S7, S8, S9, S11 ✅; S3 rolü ✅ (login onay bekliyor); S2/S6/S10/S12 kısmen | F0–F10 | security.md |
 | X-PERF1 | A–E aşamalı ölçüm | ✅ A, B, C1, C2, D, E + nihai F (+ 2 aday koşusu); her aşamada sonuç doğrulaması | F3–F4 | performance.md §6.4 |
-| X-PERF2 | Uygulama seviyesi yanıt süresi (medyan, p95) | 🟡 HTTP yanıt süresi ölçüldü (F5b, 5 senaryo × 7 ölçüm, min/medyan/maks, durum, boyut). 7 ölçümle p95 anlamlı değil → maks verildi; yük altında p95 ölçümü yapılmadı | F5b | [performance.md](performance.md) §9 |
+| X-PERF2 | Uygulama seviyesi yanıt süresi (medyan, p95) | 🟡 HTTP yanıt süresi ölçüldü (F5b, 5 senaryo × 7 ölçüm, min/medyan/maks, durum, boyut). 7 ölçümle p95 anlamlı değil → maks verildi. **F7:** sayfa düzeyi (tek kullanıcı 365 gün 331 ms) ve eşzamanlılık N = 1/2/4/8 ölçüldü (8'de bellek kuyruğu, TD18); p95 için yük testi yapılmadı | F5b, F7 | [performance.md](performance.md) §9 |
 | X-PERF3 | Kapasite tahmini ile gerçek boyut karşılaştırması | ✅ Tahmin ~675 MB · gerçek 668,5 MB; veri dosyası 712 MB (%6,95) | F2, F4 | [performance.md](performance.md) §5 |
 | X-DATA1 | Tekrar üretilebilir seed (tohum + anchor) | ✅ Parmak izi 7/7 + sıralı tam döküm (348.589 satır, fark 0) + kesintiden devam = kesintisiz + farklı tohum farklı | F2 | [data-generation.md](data-generation.md) §5 |
 | X-DATA2 | D4 alanları + tutarlılık (hesaplanan `TotalAmount`) | ✅ Şema kuralları (F1, 57 test) + tablolar arası 19/19 kural (2M veride) | F1, F2 | `01_schema.sql` · `07_consistency_checks.sql` |
 | X-DATA4 | Ciro ile Net Tahsilat ayrımı; iptal/iade tahsilat sayılmaz (D26) | 🟡 Şemada modellendi (`Payments.Status` + CHECK'ler, testli); sorgular F5 | F1, F5 | [database-schema.md](database-schema.md) §4 |
 | X-DATA5 | Şema script'i güvenli ve tekrar çalıştırılabilir; farklı yapıda durur | ✅ | F1 | 2. çalıştırma + 2 bozulma senaryosu |
 | X-DATA3 | Sentetik kişisel veri kuralı | ✅ E-posta CHECK + dağılım testi D22 (ihlal 0); telefon yok | F2 | `CK_Customers_Email_Synthetic` · tests/02 |
-| X-KPI1 | Ciro tanımı (R1) her ekranda tutarlı | 🟡 SQL düzeyinde kanıtlandı: Σ 30 kategori cirosu = Q01 cirosu (F3 VERIFY); ekranlar F7–F9 | F3, F7–F9 | perf/results/F3_A_verify.txt |
+| X-KPI1 | Ciro tanımı (R1) her ekranda tutarlı | 🟡 SQL düzeyinde kanıtlandı: Σ 30 kategori cirosu = Q01 cirosu (F3 VERIFY); **F7:** Σ 12 aylık trend cirosu = KPI cirosu (testle), il ve ürün payları aynı tanımla; ekranlar F8–F9 | F3, F7–F9 | perf/results/F3_A_verify.txt |
 | X-KPI2 | Başarılı Tamamlanma Oranı (R11) | ❌ | F8 | Birim + SQL testi |
 | X-DES1 | Tek token seti; Sales Intelligence yeniden boyanır | 🟡 Tek token seti ✅ (`tailwind.config.js` = D-B); Satış Analitiği iskeleti D-B bileşenleriyle; nihai ekran F9 | F6, F9 | [frontend.md](frontend.md) |
 | X-DES2 | Mobil: < 1024 px'te çekmece sidebar | ✅ 390 / 768 px'te çekmece, 1024 / 1440 / 1920 px'te sabit kenar çubuğu; yatay taşma 0 (gerçek Chrome); Esc, arka plan, odak tuzağı | F6 | [ui/f6/](ui/f6/) · tarayıcı raporu |
-| X-DES3 | Her UI öğesi çalışıyor ya da açıkça pasif | 🟡 F6 kabuğunda: menü, mobil çekmece, API rozeti, Sistem Durumu çalışıyor; arama, bildirim, filtreler, sayfalama, dışa aktar, yenile **pasif ve "Yakında" işaretli** ([frontend.md](frontend.md) §7); ekranlar F7–F9 | F6–F9 | Pasif öğe listesi |
+| X-DES3 | Her UI öğesi çalışıyor ya da açıkça pasif | 🟡 F6 kabuğunda: menü, mobil çekmece, API rozeti, Sistem Durumu çalışıyor; arama, bildirim **pasif ve "Yakında" işaretli** ([frontend.md](frontend.md) §7). **F7 Genel Bakış:** tarih sekmeleri, özel aralık ve "Verileri Yenile" çalışıyor; "Raporu Dışa Aktar" (Yakında, F8) ve "Harita Detayı" (Pasif) devre dışı ve etiketli ([frontend.md](frontend.md) §8.6). F8–F9 ekranlarında sürer | F6–F9 | Pasif öğe listesi |
 | X-GOV1 | 9 proje dokümanı mevcut ve kodla uyumlu | ✅ | F0.4 | Bu dosyalar |
 | X-GOV2 | Nullable uyarısı = hata | ✅ | F0.2 | `Directory.Build.props` + build 0/0 |

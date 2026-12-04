@@ -1,6 +1,6 @@
 @model PageHeaderModel
 @* Sayfa başlığı kartı — Stitch D-B "Title & Executive Action Bar". Sahte "CANLI VERİ AKIŞI" / "Son güncelleme" yok. *@
-<section class="flex flex-col 2xl:flex-row 2xl:items-center 2xl:justify-between gap-4 bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/60 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+<section data-zn-reveal="blur" class="flex flex-col 2xl:flex-row 2xl:items-center 2xl:justify-between gap-4 bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/60 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
     <div class="flex flex-col min-w-0">
         <div class="flex flex-wrap items-center gap-3">
             <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-primary font-bold border border-blue-100" aria-hidden="true">
@@ -14,8 +14,8 @@
         </div>
         <p class="text-xs text-on-surface-variant mt-1.5">@Model.Description</p>
     </div>
-    @if (Model.GlobalFilterPhase is not null)
+    @if (Model.GlobalFilter is not null)
     {
-        @await Component.InvokeAsync("GlobalFilterBar", new { phase = Model.GlobalFilterPhase })
+        @await Component.InvokeAsync("GlobalFilterBar", new { filter = Model.GlobalFilter })
     }
 </section>

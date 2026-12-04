@@ -11,6 +11,10 @@
    - Deterministik sıralama; SET NOCOUNT ON; yalnız ekranın ihtiyaç duyduğu kolonlar.
    - Sonuç kolon adları Entity DTO özellik adlarıyla birebir (Dapper eşlemesi).
    - Hata kodları 50700–50709 (THROW, uygulama ProblemDetails'e çevirir).
+   - F6.2 · TD15 (parameter sniffing): tarih aralığı alan üç raporun (Q01, Q03, Q04) ana SELECT'inde
+     OPTION (OPTIMIZE FOR UNKNOWN) — plan ilk çağrının aralığına göre değil, ortalama yoğunluğa göre derlenir.
+     usp_SearchOrders (Q02) bilerek DEĞİŞMEDİ (ipucu sayfa 1000'i kötüleştiriyordu). Kanıt: docs/performance.md §10–§11.
+     F6.2 öncesi tanımların bağımsız yedeği: database/rollback/F62_rollback_procedures.sql.
    CREATE OR ALTER → tekrar çalıştırılabilir. Veri değiştirmez.
    ===================================================================== */
 
@@ -49,7 +53,8 @@ BEGIN
         WHERE o.OrderDate >= @StartDate
           AND o.OrderDate <  DATEADD(day, 1, @EndDate)
         GROUP BY o.CustomerId
-    ) c;
+    ) c
+    OPTION (OPTIMIZE FOR UNKNOWN);
 END
 GO
 
@@ -138,7 +143,8 @@ BEGIN
     ) oc
     JOIN dbo.Categories k ON k.CategoryId = oc.CategoryId
     GROUP BY k.CategoryId, k.Name
-    ORDER BY Revenue DESC, k.CategoryId;
+    ORDER BY Revenue DESC, k.CategoryId
+    OPTION (OPTIMIZE FOR UNKNOWN);
 END
 GO
 
@@ -167,7 +173,8 @@ BEGIN
           AND o.OrderDate <  DATEADD(day, 1, @EndDate)
         GROUP BY o.CustomerId
         HAVING SUM(CASE WHEN o.Status NOT IN (4, 5) THEN 1 ELSE 0 END) >= 1
-    ) g;
+    ) g
+    OPTION (OPTIMIZE FOR UNKNOWN);
 END
 GO
 

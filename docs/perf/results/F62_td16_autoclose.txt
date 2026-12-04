@@ -1,0 +1,52 @@
+F6.2 · TD16 AUTO_CLOSE ölçümü — ÖNCESİ (AUTO_CLOSE=ON) ve SONRASI (AUTO_CLOSE=OFF), aynı betik, şarjda.
+Alanlar: pagesBefore = DB'nin tampon havuzundaki sayfa sayısı · cachedProcPlansBefore = önbellekteki prosedür planı · startupLogDelta = hata günlüğüne eklenen 'Starting up database' · süreler ms (virgül ondalık).
+
+03:06:03|BEFORE|server=MEHMET\SQLEXPRESS|AUTO_CLOSE=1|startupLogEntries=46|BatteryStatus=2|Charge=79
+03:06:03|BEFORE|A1|waitMs=13|pages=0
+03:06:03|BEFORE|A1 NO-CONNECTIONS (havuzsuz)|pagesBefore=0|cachedProcPlansBefore=0|startupLogDelta=1|openMs=51,3|select1Ms=0,7|sp1Ms=71,8|sp2Ms=23,7|result=67406|46269|68,64
+03:06:03|BEFORE|A2|waitMs=516|pages=0
+03:06:04|BEFORE|A2 NO-CONNECTIONS (havuzsuz)|pagesBefore=0|cachedProcPlansBefore=0|startupLogDelta=1|openMs=62,2|select1Ms=0,6|sp1Ms=53,2|sp2Ms=23,4|result=67406|46269|68,64
+03:06:04|BEFORE|A3|waitMs=525|pages=0
+03:06:04|BEFORE|A3 NO-CONNECTIONS (havuzsuz)|pagesBefore=0|cachedProcPlansBefore=0|startupLogDelta=1|openMs=52,0|select1Ms=0,6|sp1Ms=53,4|sp2Ms=23,4|result=67406|46269|68,64
+03:06:05|BEFORE|A4|waitMs=515|pages=0
+03:06:05|BEFORE|A4 NO-CONNECTIONS (havuzsuz)|pagesBefore=0|cachedProcPlansBefore=0|startupLogDelta=1|openMs=51,0|select1Ms=0,6|sp1Ms=53,2|sp2Ms=23,5|result=67406|46269|68,64
+03:06:06|BEFORE|A5|waitMs=517|pages=0
+03:06:06|BEFORE|A5 NO-CONNECTIONS (havuzsuz)|pagesBefore=0|cachedProcPlansBefore=0|startupLogDelta=1|openMs=51,5|select1Ms=0,7|sp1Ms=51,6|sp2Ms=24,5|result=67406|46269|68,64
+03:06:06|BEFORE|B1 WARM (DB açık, havuzsuz)|pagesBefore=165|cachedProcPlansBefore=1|startupLogDelta=0|openMs=3,0|select1Ms=0,6|sp1Ms=23,4|sp2Ms=24,2|result=67406|46269|68,64
+03:06:06|BEFORE|B2 WARM (DB açık, havuzsuz)|pagesBefore=165|cachedProcPlansBefore=1|startupLogDelta=0|openMs=3,2|select1Ms=0,3|sp1Ms=24,7|sp2Ms=24,1|result=67406|46269|68,64
+03:06:06|BEFORE|B3 WARM (DB açık, havuzsuz)|pagesBefore=165|cachedProcPlansBefore=1|startupLogDelta=0|openMs=3,2|select1Ms=0,4|sp1Ms=22,7|sp2Ms=23,3|result=67406|46269|68,64
+03:06:06|BEFORE|B4 WARM (DB açık, havuzsuz)|pagesBefore=165|cachedProcPlansBefore=1|startupLogDelta=0|openMs=2,8|select1Ms=0,3|sp1Ms=23,8|sp2Ms=22,1|result=67406|46269|68,64
+03:06:06|BEFORE|B5 WARM (DB açık, havuzsuz)|pagesBefore=165|cachedProcPlansBefore=1|startupLogDelta=0|openMs=3,2|select1Ms=0,3|sp1Ms=21,9|sp2Ms=23,3|result=67406|46269|68,64
+03:06:07|BEFORE|C0|waitMs=510|pages=0
+03:06:07|BEFORE|C1 POOL ilk|pagesBefore=0|cachedProcPlansBefore=0|startupLogDelta=1|openMs=48,9|select1Ms=0,6|sp1Ms=53,1|sp2Ms=25,0|result=67406|46269|68,64
+03:06:07|BEFORE|C2 POOL hemen|pagesBefore=165|cachedProcPlansBefore=1|startupLogDelta=0|openMs=0,1|select1Ms=0,2|sp1Ms=22,8|sp2Ms=23,5|result=67406|46269|68,64
+03:07:07|BEFORE|C3 öncesi|pages=178|conns=1
+03:07:07|BEFORE|C3 POOL 60 sn boşta|pagesBefore=178|cachedProcPlansBefore=1|startupLogDelta=0|openMs=0,1|select1Ms=0,2|sp1Ms=24,7|sp2Ms=26,3|result=67406|46269|68,64
+03:16:07|BEFORE|C4 öncesi (9 dk boşta)|pages=0|conns=0|cachedProcPlans=0
+03:16:07|BEFORE|C4 POOL 9 dk boşta|pagesBefore=0|cachedProcPlansBefore=0|startupLogDelta=1|openMs=52,6|select1Ms=0,6|sp1Ms=52,2|sp2Ms=24,1|result=67406|46269|68,64
+03:16:07|BEFORE|SON|AUTO_CLOSE=1|startupLogEntries=53
+
+03:19:27|AFTER|server=MEHMET\SQLEXPRESS|AUTO_CLOSE=0|startupLogEntries=58|BatteryStatus=2|Charge=79
+03:19:32|AFTER|A1|waitMs=5020|pages=1282
+03:19:32|AFTER|A1 NO-CONNECTIONS (havuzsuz)|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=2,8|select1Ms=0,4|sp1Ms=42,9|sp2Ms=24,2|result=67406|46269|68,64
+03:19:37|AFTER|A2|waitMs=5014|pages=1282
+03:19:37|AFTER|A2 NO-CONNECTIONS (havuzsuz)|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=2,9|select1Ms=0,4|sp1Ms=23,4|sp2Ms=34,0|result=67406|46269|68,64
+03:19:42|AFTER|A3|waitMs=5021|pages=1282
+03:19:42|AFTER|A3 NO-CONNECTIONS (havuzsuz)|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=3,2|select1Ms=0,4|sp1Ms=29,0|sp2Ms=25,3|result=67406|46269|68,64
+03:19:47|AFTER|A4|waitMs=5020|pages=1282
+03:19:48|AFTER|A4 NO-CONNECTIONS (havuzsuz)|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=3,5|select1Ms=1,0|sp1Ms=28,8|sp2Ms=28,7|result=67406|46269|68,64
+03:19:53|AFTER|A5|waitMs=5010|pages=1282
+03:19:53|AFTER|A5 NO-CONNECTIONS (havuzsuz)|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=3,0|select1Ms=0,5|sp1Ms=23,9|sp2Ms=25,3|result=67406|46269|68,64
+03:19:53|AFTER|B1 WARM (DB açık, havuzsuz)|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=2,7|select1Ms=0,3|sp1Ms=24,5|sp2Ms=24,5|result=67406|46269|68,64
+03:19:53|AFTER|B2 WARM (DB açık, havuzsuz)|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=3,2|select1Ms=0,4|sp1Ms=25,2|sp2Ms=23,8|result=67406|46269|68,64
+03:19:53|AFTER|B3 WARM (DB açık, havuzsuz)|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=3,4|select1Ms=0,4|sp1Ms=23,7|sp2Ms=34,9|result=67406|46269|68,64
+03:19:53|AFTER|B4 WARM (DB açık, havuzsuz)|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=3,0|select1Ms=0,4|sp1Ms=24,4|sp2Ms=24,4|result=67406|46269|68,64
+03:19:53|AFTER|B5 WARM (DB açık, havuzsuz)|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=2,9|select1Ms=0,3|sp1Ms=24,0|sp2Ms=23,5|result=67406|46269|68,64
+03:19:58|AFTER|C0|waitMs=5017|pages=1282
+03:19:58|AFTER|C1 POOL ilk|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=3,0|select1Ms=0,3|sp1Ms=25,6|sp2Ms=25,2|result=67406|46269|68,64
+03:19:58|AFTER|C2 POOL hemen|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=0,1|select1Ms=0,5|sp1Ms=26,6|sp2Ms=26,7|result=67406|46269|68,64
+03:20:58|AFTER|C3 öncesi|pages=1282|conns=1
+03:20:58|AFTER|C3 POOL 60 sn boşta|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=0,1|select1Ms=0,4|sp1Ms=31,7|sp2Ms=25,4|result=67406|46269|68,64
+03:29:58|AFTER|C4 öncesi (9 dk boşta)|pages=1282|conns=0|cachedProcPlans=4
+03:29:59|AFTER|C4 POOL 9 dk boşta|pagesBefore=1282|cachedProcPlansBefore=4|startupLogDelta=0|openMs=2,9|select1Ms=0,3|sp1Ms=26,8|sp2Ms=25,6|result=67406|46269|68,64
+03:29:59|AFTER|SON|AUTO_CLOSE=0|startupLogEntries=58

@@ -1,0 +1,41 @@
+@model DataNoticeModel
+@*
+    Veri kapsamı şeridi (Stitch'te yok — D81 gereği; D-B token'larıyla). Sentetik veri setinin son tarihi,
+    "Bugün"ün veri tarihi olduğu, seçili aralık ve kapsam dışı/kısmi aralık uyarıları. Geçersiz filtrede hata satırı.
+*@
+<section class="flex flex-col gap-2" aria-label="Veri kapsamı" data-zn-notice>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 rounded-xl bg-blue-50/60 border border-blue-100 text-xs text-slate-700">
+        <span class="flex items-center gap-1.5 font-semibold text-on-surface">
+            <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">database</span>
+            @(Model.CoverageText ?? "Veri setinin kapsamı alınamadı.")
+        </span>
+        @if (Model.RangeText is not null)
+        {
+            <span class="flex items-center gap-1.5" data-zn-range-text>
+                <span class="material-symbols-outlined text-[16px] text-slate-500" aria-hidden="true">date_range</span>
+                @Model.RangeText
+            </span>
+        }
+        @if (Model.TodayExplanation is not null)
+        {
+            <span class="flex items-center gap-1.5 text-slate-600">
+                <span class="material-symbols-outlined text-[16px] text-slate-500" aria-hidden="true">info</span>
+                @Model.TodayExplanation
+            </span>
+        }
+    </div>
+    @foreach (var notice in Model.Notices)
+    {
+        <p class="flex items-start gap-1.5 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800" role="status">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
+            <span>@notice</span>
+        </p>
+    }
+    @if (Model.Error is not null)
+    {
+        <p class="flex items-start gap-1.5 px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800" role="alert" data-zn-filter-error>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+            <span>@Model.Error</span>
+        </p>
+    }
+</section>

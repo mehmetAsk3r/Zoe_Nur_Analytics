@@ -1,0 +1,79 @@
+Warning: Null value is eliminated by an aggregate or other SET operation.
+Range|CheckName|Result|Detail
+-----|---------|------|------
+1d|Durum ? = KPI toplam siparis; pay ? ? 100|OK|?pay 100.00
+1d|Durum = referans GROUP BY (5 satir)|OK|fark 0
+1d|Il sirasi deterministik (ciro azalan)|OK|NULL
+1d|Iller = referans (? LineTotal, DISTINCT siparis, pay)|OK|10 il, fark 0
+1d|KPI ciro = ? LineTotal|OK|37827928.27 / 37827928.27
+1d|SHA cities|INFO|64A14DA2FD31A6367CD5FAE14E7AEC13BE0B764D396569D3C5989EB5E752F99E
+1d|SHA products|INFO|004B707CC09EC583D9EB62725905253B42028E2EA1DC2AC08E21EB38B5D6084F
+1d|SHA status|INFO|273B7F96C54E2B5670DB4855FC3DF11FAEF1C0DAEF2799611C315A577FEBEBEA
+1d|SHA trend|INFO|0A0A030CF1EAB3B61D84792F17E137C76889057BAB48A7680A4753325F98C1EF
+1d|Trend ? = KPI (adet, ciro, ciroya giren)|OK|NULL
+1d|Trend = referans aylik gruplama|OK|1 ay, fark 0
+1d|örÅnler = referans (? LineTotal, pay)|OK|10 ÅrÅn, fark 0
+30d|Durum ? = KPI toplam siparis; pay ? ? 100|OK|?pay 100.00
+30d|Durum = referans GROUP BY (5 satir)|OK|fark 0
+30d|Il sirasi deterministik (ciro azalan)|OK|NULL
+30d|Iller = referans (? LineTotal, DISTINCT siparis, pay)|OK|10 il, fark 0
+30d|KPI ciro = ? LineTotal|OK|946890439.17 / 946890439.17
+30d|SHA cities|INFO|AF1EC75EC8CC22671A9037946CA00F53E9B21311571F3EA367418605B2E6DDD3
+30d|SHA products|INFO|B386302C67AB450C3C672CFF772BFAFC82AD7EA23B4C52D78FB905437C0858C1
+30d|SHA status|INFO|7DBF07316B99CDBECC7B79F489F83A4C989CB76D07ACF86D05BD93A0DE7B62A7
+30d|SHA trend|INFO|774727D51193D1D3EE7F8C5A2F9316652BE360654536B557C702D91B99E9F62B
+30d|Trend ? = KPI (adet, ciro, ciroya giren)|OK|NULL
+30d|Trend = referans aylik gruplama|OK|1 ay, fark 0
+30d|örÅnler = referans (? LineTotal, pay)|OK|10 ÅrÅn, fark 0
+365d|Durum ? = KPI toplam siparis; pay ? ? 100|OK|?pay 100.00
+365d|Durum = referans GROUP BY (5 satir)|OK|fark 0
+365d|Il sirasi deterministik (ciro azalan)|OK|NULL
+365d|Iller = referans (? LineTotal, DISTINCT siparis, pay)|OK|10 il, fark 0
+365d|KPI ciro = ? LineTotal|OK|7515908889.11 / 7515908889.11
+365d|SHA cities|INFO|A36D83FE124C3DA565B88799D1F147F42DA0064448D561ACE9DB5F14789DE0D8
+365d|SHA products|INFO|687E74A23DD7DDBA5145C4278C944D8D3B93D019ED6E5C46CA62900399CB7B66
+365d|SHA status|INFO|5F0EBACA450945088259E4E0D8F6FF92A912EA20D9CDC15292942A6103301873
+365d|SHA trend|INFO|F841E9058A0BE4F38F599DFE890584A56E1DFB59D74C67297DFD3EE2B2ED22FD
+365d|Trend ? = KPI (adet, ciro, ciroya giren)|OK|NULL
+365d|Trend = referans aylik gruplama|OK|12 ay, fark 0
+365d|örÅnler = referans (? LineTotal, pay)|OK|10 ÅrÅn, fark 0
+ALL|Durum ? = KPI toplam siparis; pay ? ? 100|OK|?pay 100.00
+ALL|Durum = referans GROUP BY (5 satir)|OK|fark 0
+ALL|Il sirasi deterministik (ciro azalan)|OK|NULL
+ALL|Iller = referans (? LineTotal, DISTINCT siparis, pay)|OK|10 il, fark 0
+ALL|Kapsam = MIN/MAX(OrderDate), COUNT|OK|2023-12-01  2026-11-30 ˙ 2000000
+ALL|KPI ciro = ? LineTotal|OK|22551716309.10 / 22551716309.10
+ALL|SHA cities|INFO|15C1DBC82847AF5B2A513E079E8185914C0079B99C23865B450133D67D5F3418
+ALL|SHA products|INFO|CD3A402F3FB4CED504427B941D92655ECB9B617C93C95765D51FE8B399629021
+ALL|SHA status|INFO|043F9B937AF910A0328126209007BB0907191DF7E04ECAFEC334BAAA1531A76C
+ALL|SHA trend|INFO|D0FD2A03E0ECC8ECC0A066A58E56D83C610D6C6004DACED07F8E206D5222A9B9
+ALL|Trend ? = KPI (adet, ciro, ciroya giren)|OK|NULL
+ALL|Trend = referans aylik gruplama|OK|36 ay, fark 0
+ALL|örÅnler = referans (? LineTotal, pay)|OK|10 ÅrÅn, fark 0
+EMPTY|Durum ? = KPI toplam siparis; pay ? ? 100|OK|?pay 
+EMPTY|Durum = referans GROUP BY (5 satir)|OK|fark 0
+EMPTY|Il sirasi deterministik (ciro azalan)|OK|NULL
+EMPTY|Iller = referans (? LineTotal, DISTINCT siparis, pay)|OK|0 il, fark 0
+EMPTY|KPI ciro = ? LineTotal|OK| / 
+EMPTY|SHA cities|INFO|NULL
+EMPTY|SHA products|INFO|NULL
+EMPTY|SHA status|INFO|1B58A0E2BC9EE4F2389875F023879AD9713D514C974236B98B225CD1C7A6685F
+EMPTY|SHA trend|INFO|NULL
+EMPTY|Trend ? = KPI (adet, ciro, ciroya giren)|OK|NULL
+EMPTY|Trend = referans aylik gruplama|OK|0 ay, fark 0
+EMPTY|örÅnler = referans (? LineTotal, pay)|OK|0 ÅrÅn, fark 0
+YTD26|Durum ? = KPI toplam siparis; pay ? ? 100|OK|?pay 100.00
+YTD26|Durum = referans GROUP BY (5 satir)|OK|fark 0
+YTD26|Il sirasi deterministik (ciro azalan)|OK|NULL
+YTD26|Iller = referans (? LineTotal, DISTINCT siparis, pay)|OK|10 il, fark 0
+YTD26|KPI ciro = ? LineTotal|OK|9315820006.97 / 9315820006.97
+YTD26|SHA cities|INFO|92E968001AFE534A0A2D6204BAEDC89C6C5867296AD1BEBC341CEEE545691461
+YTD26|SHA products|INFO|066C25BE667F41563738F9F7F57770E962602C5826F96D88F3B087382C763530
+YTD26|SHA status|INFO|647D4DF05F23EFF0AB882D0EDF5B2DD8071F7281745E8CDB51FF673BC9D6C90D
+YTD26|SHA trend|INFO|805FC1B7132B547D1AB13C9D29D5D8DC8AE916E6702F9A743D403B6EF14FCBA1
+YTD26|Trend ? = KPI (adet, ciro, ciroya giren)|OK|NULL
+YTD26|Trend = referans aylik gruplama|OK|11 ay, fark 0
+YTD26|örÅnler = referans (? LineTotal, pay)|OK|10 ÅrÅn, fark 0
+Tag|OkCount|FailCount
+---|-------|---------
+SUMMARY|49|0

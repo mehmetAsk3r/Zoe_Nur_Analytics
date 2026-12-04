@@ -1,0 +1,355 @@
+/*
+ * Zonurix Motion Design System — BİLEŞEN HAREKETLERİ (F7.1).
+ * Her bileşen data-* özniteliğiyle yapılandırılır; davranış wwwroot/js/motion/*.js, süre/eğri motion-tokens.css.
+ * İçindekiler: 1 kabuk · 2 menü göstergesi · 3 üst ilerleme çizgisi · 4 tarih sekmeleri · 5 yükleniyor katmanı ·
+ *              6 KPI sayacı · 7 durum blokları · 8 çekmece/modal · 9 açılır menü/akordeon · 10 tablo · 11 grafik · 12 sayfa geçişi
+ */
+
+/* ===== 0. İkon yer tutucusu =====
+   Material Symbols (4 MB) gelene kadar ikon adı ("calendar_today") görünmez ama METİN genişliği kaplıyordu; font gelince
+   başlık kartı kısalıp sayfa 7 px kayıyordu (F7 ölçümü: CLS 0,34). İkon kutusu 1em × 1em: font gelmeden de yer sabit. */
+.material-symbols-outlined {
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* ===== 1. Kabuk: kenar çubuğu (geniş ↔ kompakt) =====
+   Yalnız masaüstü kenar çubuğu ([data-zn-sidebar]); mobil çekmecedeki kopya etkilenmez.
+   Genişlik geçişi bilinçli bir istisna (transform değil): yalnız kullanıcı düğmeye basınca, normal süre kadar. */
+@media (min-width: 1024px) {
+  [data-zn-sidebar] {
+    width: var(--zn-sidebar-w);
+    transition: width var(--zn-dur-normal) var(--zn-ease-standard);
+  }
+  .zn-shell {
+    transition: padding-left var(--zn-dur-normal) var(--zn-ease-standard);
+  }
+  header[data-zn-topnav] {
+    transition: left var(--zn-dur-normal) var(--zn-ease-standard), background-color var(--zn-dur-fast) var(--zn-ease-standard);
+  }
+  .zn-sidebar-compact [data-zn-sidebar] { width: var(--zn-sidebar-w-compact); }
+  .zn-sidebar-compact .zn-shell { padding-left: var(--zn-sidebar-w-compact); }
+  .zn-sidebar-compact header[data-zn-topnav] { left: var(--zn-sidebar-w-compact); }
+
+  /* Kompakt: metinler görsel olarak gizlenir ama ekran okuyucuda KALIR (sr-only kalıbı) */
+  .zn-sidebar-compact [data-zn-sidebar] .zn-nav-label,
+  .zn-sidebar-compact [data-zn-sidebar] .zn-brand-text,
+  .zn-sidebar-compact [data-zn-sidebar] .zn-menu-heading,
+  .zn-sidebar-compact [data-zn-sidebar] .zn-api-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  .zn-sidebar-compact [data-zn-sidebar] .zn-brand-row { padding-left: 1.25rem; padding-right: 1.25rem; }
+  .zn-sidebar-compact [data-zn-sidebar] .zn-nav-pad { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .zn-sidebar-compact [data-zn-sidebar] .zn-nav-link { justify-content: center; padding-left: 0; padding-right: 0; }
+  .zn-sidebar-compact [data-zn-sidebar] .zn-nav-dot { display: none; }
+  .zn-sidebar-compact [data-zn-sidebar] .zn-api-card { justify-content: center; margin-left: 0.75rem; margin-right: 0.75rem; padding: 0.75rem 0; }
+  .zn-sidebar-compact [data-zn-sidebar] .zn-sidebar-toggle { justify-content: center; }
+  .zn-sidebar-compact [data-zn-sidebar] .zn-sidebar-toggle .material-symbols-outlined { transform: rotate(180deg); }
+
+  /* Kompakt ipucu: yalnız kompakt modda, fare ya da klavye odağıyla; dokunmatikte hover gerekmez (bağlantı adı zaten var) */
+  .zn-sidebar-compact [data-zn-sidebar] [data-zn-tooltip] { position: relative; }
+  .zn-sidebar-compact [data-zn-sidebar] [data-zn-tooltip]::after {
+    content: attr(data-zn-tooltip);
+    position: absolute;
+    left: calc(100% + 0.75rem);
+    top: 50%;
+    z-index: 60;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.5rem;
+    background: #1e293b;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(calc(var(--zn-shift-sm) * -1), -50%, 0);
+    transition: opacity var(--zn-dur-fast) var(--zn-ease-standard), transform var(--zn-dur-fast) var(--zn-ease-standard);
+  }
+  .zn-sidebar-compact [data-zn-sidebar] [data-zn-tooltip]:hover::after,
+  .zn-sidebar-compact [data-zn-sidebar] [data-zn-tooltip]:focus-visible::after {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0);
+    transition-delay: var(--zn-dur-instant);
+  }
+}
+.zn-sidebar-toggle .material-symbols-outlined {
+  transition: transform var(--zn-dur-normal) var(--zn-ease-standard);
+}
+
+/* ===== 2. Aktif menü göstergesi =====
+   Sol şerit ayrı bir öğe: sayfa geçişinde (View Transitions) eski konumundan yenisine KAYAR. */
+.zn-nav-indicator {
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background-color: #0058be;
+}
+.zn-nav-link {
+  transition: background-color var(--zn-dur-fast) var(--zn-ease-standard), color var(--zn-dur-fast) var(--zn-ease-standard),
+              transform var(--zn-dur-fast) var(--zn-ease-standard);
+}
+.zn-nav-link .material-symbols-outlined {
+  transition: transform var(--zn-dur-fast) var(--zn-ease-standard);
+}
+@media (hover: hover) {
+  .zn-nav-link:not([aria-current]):hover .material-symbols-outlined { transform: translate3d(2px, 0, 0); }
+}
+
+/* ===== 3. Üst ilerleme çizgisi (sayfa/filtre isteği sürerken) ===== */
+.zn-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 90;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  opacity: 0;
+  background: linear-gradient(90deg, #0058be, #8b5cf6);
+  transition: opacity var(--zn-dur-normal) var(--zn-ease-standard);
+}
+.zn-progress.is-active {
+  opacity: 1;
+  animation: zn-progress var(--zn-dur-progress) var(--zn-ease-enter) forwards;
+}
+
+/* ===== 4. Tarih sekmeleri (hap navigasyon) =====
+   Aktif hap sayfa geçişinde yeni konumuna kayar (View Transitions: zn-filter-pill). Tıklanan hap istek sürerken
+   HEMEN "seçiliyor" görünür; eski aktif hap soluklaşır — kullanıcı tıklamanın alındığını görür. */
+.zn-pill {
+  position: relative;
+  transition: color var(--zn-dur-fast) var(--zn-ease-standard), background-color var(--zn-dur-fast) var(--zn-ease-standard),
+              box-shadow var(--zn-dur-fast) var(--zn-ease-standard), transform var(--zn-dur-instant) var(--zn-ease-standard);
+}
+.zn-pill:active { transform: scale(var(--zn-scale-press)); }
+.zn-pill.is-pending {
+  background-color: #fff;
+  color: #0058be;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 0 0 1px rgb(0 88 190 / 0.25);
+}
+[data-zn-pill-nav].is-navigating .zn-pill[aria-current="true"]:not(.is-pending) {
+  opacity: 0.55;
+}
+
+/* ===== 5. Yükleniyor katmanı (bölüm başına) =====
+   Görünürlük aria-busy'den (sunucu her zaman "false" çizer; filtre isteğinde JS "true" yapar).
+   Kısa isteklerde HİÇ görünmez (--zn-loading-delay); yerleşimi itmez (absolute). */
+.zn-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 0.72);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--zn-dur-normal) var(--zn-ease-standard), visibility 0s linear var(--zn-dur-normal);
+}
+[aria-busy="true"] > .zn-loading-overlay {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity var(--zn-dur-normal) var(--zn-ease-standard) var(--zn-loading-delay), visibility 0s linear var(--zn-loading-delay);
+}
+.zn-loading-bar {
+  width: 40%;
+  max-width: 10rem;
+  height: 4px;
+  border-radius: 9999px;
+}
+.zn-spin {
+  animation: zn-spin var(--zn-dur-spin) linear infinite;
+}
+
+/* ===== 6. KPI sayacı =====
+   Görünen sayı aria-hidden (ara sayılar okunmaz); doğru değer yanındaki sr-only metinde. JS sayacı devralana kadar
+   görünen sayı gizli tutulur (eski değerin bir kare "parlaması" yok); JS hiç çalışmazsa --zn-count-guard sonunda görünür. */
+.zn-motion [data-zn-count]:not(.is-counting):not(.is-counted) {
+  animation: zn-count-guard 0s linear var(--zn-count-guard) both;
+}
+[data-zn-count] { font-variant-numeric: tabular-nums; }
+.zn-motion [data-zn-change] {
+  animation: zn-fade-in var(--zn-dur-normal) var(--zn-ease-standard) both;
+  animation-delay: calc(var(--zn-dur-counter) * 0.6);
+}
+.zn-motion.zn-same-page [data-zn-change] { animation-delay: calc(var(--zn-dur-counter) * 0.4); }
+
+/* ===== 7. Durum blokları (boş · hata · bağlantı yok · zaman aşımı) ===== */
+.zn-motion .zn-state-icon {
+  animation: zn-icon-pop var(--zn-dur-medium) var(--zn-ease-pop) both;
+  animation-delay: var(--zn-dur-fast);
+}
+.zn-motion [data-state="Error"] > .zn-state-icon,
+.zn-motion [data-state="Unavailable"] > .zn-state-icon,
+.zn-motion [data-state="Timeout"] > .zn-state-icon {
+  animation: zn-icon-pop var(--zn-dur-medium) var(--zn-ease-pop) both, zn-nudge var(--zn-dur-slow) var(--zn-ease-standard) 1;
+  animation-delay: var(--zn-dur-fast), calc(var(--zn-dur-fast) + var(--zn-dur-medium));
+}
+.zn-retry .material-symbols-outlined { transition: transform var(--zn-dur-normal) var(--zn-ease-standard); }
+.zn-retry:hover .material-symbols-outlined { transform: rotate(-60deg); }
+.zn-retry.is-loading .material-symbols-outlined { animation: zn-spin var(--zn-dur-spin) linear infinite; }
+
+/* ===== 8. Çekmece ve modal =====
+   Açık/kapalı durum JS'de tek kaynaktan (data-zn-state: closed · open · closing); animasyon sürerken yeniden açma/kapama
+   tutarlı (motion-interactions.js). [data-zn-panel]: left (mobil menü) · right (detay çekmecesi) · center (modal). */
+.zn-backdrop {
+  opacity: 0;
+  transition: opacity var(--zn-dur-normal) var(--zn-ease-standard);
+}
+[data-zn-drawer].is-open .zn-backdrop { opacity: 1; }
+[data-zn-panel] {
+  transition: transform var(--zn-dur-medium) var(--zn-ease-enter), opacity var(--zn-dur-medium) var(--zn-ease-enter);
+}
+[data-zn-panel="right"] { transform: translate3d(100%, 0, 0); }
+[data-zn-panel="left"] { transform: translate3d(-100%, 0, 0); }
+[data-zn-panel="center"] { opacity: 0; transform: translate3d(0, var(--zn-shift), 0) scale(var(--zn-scale-pop)); }
+[data-zn-drawer].is-open [data-zn-panel] { transform: none; opacity: 1; }
+[data-zn-drawer].is-closing [data-zn-panel] {
+  transition-duration: var(--zn-dur-normal);
+  transition-timing-function: var(--zn-ease-exit);
+}
+
+/* ===== 9. Açılır menü (<details data-zn-dropdown>) ve akordeon (<details data-zn-accordion>) ===== */
+details[data-zn-dropdown] > summary { transition: background-color var(--zn-dur-fast) var(--zn-ease-standard), box-shadow var(--zn-dur-fast) var(--zn-ease-standard); }
+details[data-zn-dropdown] > summary::-webkit-details-marker { display: none; }
+details[data-zn-dropdown] .zn-dropdown-chevron { transition: transform var(--zn-dur-normal) var(--zn-ease-standard); }
+details[data-zn-dropdown][open]:not(.is-closing) .zn-dropdown-chevron { transform: rotate(180deg); }
+details[data-zn-dropdown] > .zn-dropdown-panel { transform-origin: top left; }
+details[data-zn-dropdown][open] > .zn-dropdown-panel {
+  animation: zn-pop-in var(--zn-dur-normal) var(--zn-ease-enter) both;
+}
+details[data-zn-dropdown].is-closing > .zn-dropdown-panel {
+  animation: zn-pop-out var(--zn-dur-fast) var(--zn-ease-exit) both;
+}
+
+details[data-zn-accordion] { interpolate-size: allow-keywords; }
+details[data-zn-accordion]::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size var(--zn-dur-normal) var(--zn-ease-standard), content-visibility var(--zn-dur-normal) allow-discrete;
+}
+details[data-zn-accordion][open]::details-content { block-size: auto; }
+details[data-zn-accordion] > summary { list-style: none; cursor: pointer; }
+details[data-zn-accordion] > summary::-webkit-details-marker { display: none; }
+details[data-zn-accordion] .zn-accordion-chevron { transition: transform var(--zn-dur-normal) var(--zn-ease-standard); }
+details[data-zn-accordion][open] .zn-accordion-chevron { transform: rotate(180deg); }
+
+/* ===== 10. Tablo =====
+   Satır girişi YALNIZ ilk 12 satırda (büyük tablolarda yüzlerce satır aynı anda canlandırılmaz); sonrakiler doğrudan görünür. */
+[data-zn-rows] > tr { transition: background-color var(--zn-dur-fast) var(--zn-ease-standard), box-shadow var(--zn-dur-fast) var(--zn-ease-standard); }
+[data-zn-rows] > tr:nth-child(1) { --zn-row: 0; }
+[data-zn-rows] > tr:nth-child(2) { --zn-row: 1; }
+[data-zn-rows] > tr:nth-child(3) { --zn-row: 2; }
+[data-zn-rows] > tr:nth-child(4) { --zn-row: 3; }
+[data-zn-rows] > tr:nth-child(5) { --zn-row: 4; }
+[data-zn-rows] > tr:nth-child(6) { --zn-row: 5; }
+[data-zn-rows] > tr:nth-child(7) { --zn-row: 6; }
+[data-zn-rows] > tr:nth-child(8) { --zn-row: 7; }
+[data-zn-rows] > tr:nth-child(9) { --zn-row: 8; }
+[data-zn-rows] > tr:nth-child(10) { --zn-row: 9; }
+[data-zn-rows] > tr:nth-child(11) { --zn-row: 10; }
+[data-zn-rows] > tr:nth-child(12) { --zn-row: 11; }
+.zn-motion [data-zn-rows] > tr:nth-child(-n + 12) {
+  animation: zn-row-in var(--zn-dur-normal) var(--zn-ease-enter) both;
+  animation-delay: calc(var(--zn-dur-fast) + var(--zn-row, 0) * var(--zn-stagger) * 0.6);
+}
+/* Seçili satır (F8 sipariş listesi için hazır): sol şerit + açık zemin */
+[data-zn-rows] > tr[aria-selected="true"] {
+  background-color: rgb(219 234 254 / 0.55);
+  box-shadow: inset 3px 0 0 #0058be;
+}
+/* Sıralama göstergesi (th[aria-sort]) — ok, yön değişince döner */
+.zn-sort-icon { transition: transform var(--zn-dur-normal) var(--zn-ease-standard), opacity var(--zn-dur-fast) var(--zn-ease-standard); opacity: 0.4; }
+th[aria-sort="ascending"] .zn-sort-icon { opacity: 1; transform: rotate(180deg); }
+th[aria-sort="descending"] .zn-sort-icon { opacity: 1; transform: none; }
+/* Sayfalama: geçerli sayfa numarası yeni sayfada hafifçe belirir */
+.zn-motion .zn-page-current { animation: zn-icon-pop var(--zn-dur-normal) var(--zn-ease-pop) both; }
+
+/* ===== 11. Grafik =====
+   Tuval kapsayıcının içini ilk çizimden önce doldurur: Chart.js boyutlandırırken alan değişmez (F7'de tuval 286 → 168 px kayıyordu). */
+.zn-chart-canvas {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+}
+.zn-chart-canvas > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+/* İlerleme çubukları (sıralı listeler): soldan büyür — genişlik değil transform (yerleşim hesabı yok) */
+[data-zn-bars] > :nth-child(1) { --zn-row: 0; }
+[data-zn-bars] > :nth-child(2) { --zn-row: 1; }
+[data-zn-bars] > :nth-child(3) { --zn-row: 2; }
+[data-zn-bars] > :nth-child(4) { --zn-row: 3; }
+[data-zn-bars] > :nth-child(5) { --zn-row: 4; }
+[data-zn-bars] > :nth-child(6) { --zn-row: 5; }
+[data-zn-bars] > :nth-child(7) { --zn-row: 6; }
+[data-zn-bars] > :nth-child(8) { --zn-row: 7; }
+[data-zn-bars] > :nth-child(9) { --zn-row: 8; }
+[data-zn-bars] > :nth-child(n + 10) { --zn-row: 9; }
+.zn-bar { transform-origin: 0 50%; }
+.zn-motion [data-zn-bars] .zn-bar {
+  animation: zn-bar-grow var(--zn-dur-chart) var(--zn-ease-enter) both;
+  animation-delay: calc(var(--zn-dur-fast) + var(--zn-row, 0) * var(--zn-stagger) * 0.6);
+}
+.zn-legend-btn {
+  transition: opacity var(--zn-dur-fast) var(--zn-ease-standard), background-color var(--zn-dur-fast) var(--zn-ease-standard);
+}
+.zn-legend-btn[aria-pressed="false"] { opacity: 0.45; }
+.zn-legend-btn[aria-pressed="false"] .zn-legend-label { text-decoration: line-through; }
+
+/* ===== 12. Sayfa geçişi (View Transitions API — yalnız destekleyen tarayıcıda; diğerlerinde normal sayfa geçişi) =====
+   Kenar çubuğu ve üst çubuk YERİNDE kalır; ana alan kısa bir solma + kayma ile değişir; aktif menü şeridi ve
+   aktif tarih hapı eski konumundan yenisine KAYAR (paylaşılan öğe geçişi). Geri/ileri ve URL'ler değişmez. */
+@view-transition { navigation: auto; }
+@media (min-width: 1024px) {
+  [data-zn-sidebar] { view-transition-name: zn-sidebar; }
+  [data-zn-sidebar] .zn-nav-indicator { view-transition-name: zn-nav-indicator; }
+}
+header[data-zn-topnav] { view-transition-name: zn-topnav; }
+#main { view-transition-name: zn-main; }
+[data-zn-pill-nav] .zn-pill[aria-current="true"] { view-transition-name: zn-filter-pill; }
+
+::view-transition-group(*) {
+  animation-duration: var(--zn-dur-medium);
+  animation-timing-function: var(--zn-ease-standard);
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(zn-sidebar),
+::view-transition-new(zn-sidebar),
+::view-transition-old(zn-topnav),
+::view-transition-new(zn-topnav) {
+  animation: none;
+}
+/* Başka sayfaya geçiş: eski içerik hızla çekilir; yeni içerik kendi sıralı girişiyle gelir (çift animasyon yok). */
+::view-transition-old(zn-main) { animation: zn-vt-out var(--zn-dur-fast) var(--zn-ease-exit) both; }
+::view-transition-new(zn-main) { animation: none; }
+/* Aynı sayfada filtre: kısa çapraz geçiş — sayaçlar ve grafikler değişimi anlatır. */
+:root.zn-same-page::view-transition-old(zn-main) { animation: zn-vt-out var(--zn-dur-fast) var(--zn-ease-exit) both; }
+:root.zn-same-page::view-transition-new(zn-main) { animation: zn-fade-in var(--zn-dur-normal) var(--zn-ease-standard) both; }

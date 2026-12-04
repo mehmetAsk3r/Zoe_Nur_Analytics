@@ -1,0 +1,176 @@
+# F7 · veritabanı durum fotoğrafı (YALNIZ OKUMA) — öncesi 04.12.2026 03:54, sonrası 04.12.2026 04:27
+# Fark beklenen: 5 yeni prosedür (09_dashboard_procedures.sql) + plan önbelleği. Satır sayıları, Orders checksum, indeksler, istatistikler, DB ayarları AYNI.
+
+## ÖNCESİ
+Tag|ProcName|execution_count|CachedAt
+---|--------|---------------|--------
+Tag|Ver|Lvl|Cu|Edition|Cpu|MaxMemMb|Maxdop|Ctfp
+---|---|---|--|-------|---|--------|------|----
+SERVER|16.0.1000.6|RTM|NULL|Express Edition (64-bit)|8|2147483647|0|5
+Tag|name|compatibility_level|is_auto_close_on|is_query_store_on|is_auto_update_stats_on|is_auto_update_stats_async_on|is_parameterization_forced|recovery_model_desc|state_desc|collation_name
+---|----|-------------------|----------------|-----------------|-----------------------|-----------------------------|--------------------------|-------------------|----------|--------------
+DB|ZoeNurAnalyticsDb|160|0|1|1|0|0|SIMPLE|ONLINE|Turkish_100_CI_AS
+Tag|name|value
+---|----|-----
+DBSC|MAXDOP|0
+DBSC|LEGACY_CARDINALITY_ESTIMATION|0
+DBSC|PARAMETER_SNIFFING|1
+DBSC|QUERY_OPTIMIZER_HOTFIXES|0
+DBSC|BATCH_MODE_MEMORY_GRANT_FEEDBACK|1
+DBSC|ROW_MODE_MEMORY_GRANT_FEEDBACK|1
+DBSC|BATCH_MODE_ON_ROWSTORE|1
+DBSC|LAST_QUERY_PLAN_STATS|0
+DBSC|PARAMETER_SENSITIVE_PLAN_OPTIMIZATION|1
+DBSC|CE_FEEDBACK|1
+DBSC|MEMORY_GRANT_FEEDBACK_PERCENTILE_GRANT|1
+DBSC|OPTIMIZED_PLAN_FORCING|1
+DBSC|DOP_FEEDBACK|0
+Tag|actual_state_desc|desired_state_desc|query_capture_mode_desc|current_storage_size_mb|max_storage_size_mb
+---|-----------------|------------------|-----------------------|-----------------------|-------------------
+QS|READ_WRITE|READ_WRITE|AUTO|4|1000
+Tag|MinDate|MaxDate|Days
+---|-------|-------|----
+RANGE|2023-12-01 00:00:21|2026-11-30 23:59:45|1095
+Tag|name|Rows
+---|----|----
+ROWS|Categories|30
+ROWS|Cities|81
+ROWS|Customers|100000
+ROWS|OrderDetails|3614558
+ROWS|Orders|2000000
+ROWS|Payments|2000000
+ROWS|Products|5000
+ROWS|SeedRuns|1
+Tag|OrdersChecksum
+---|--------------
+CHECKSUM|2043679572
+Tag|name|ModifiedAt
+---|----|----------
+PROCS|usp_GetDashboardKpis|2026-12-04 03:16:35
+PROCS|usp_GetRepeatCustomerRate|2026-12-04 03:16:35
+PROCS|usp_GetTopCategories|2026-12-04 03:16:35
+PROCS|usp_SearchOrders|2026-12-04 03:16:35
+Tag|IndexCount
+---|----------
+INDEXES|19
+Tag|Tbl|name|LastUpd|rows|rows_sampled|modification_counter
+---|---|----|-------|----|------------|--------------------
+STATS|Orders|PK_Orders|2026-12-01 23:45:03|2000000|2000000|0
+STATS|Orders|UQ_Orders_OrderNo|2026-12-01 23:45:04|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000006_4F7CD00D|2026-12-01 23:45:06|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000003_4F7CD00D|2026-12-01 23:45:08|2000000|2000000|0
+STATS|Orders|_WA_Sys_0000000A_4F7CD00D|2026-12-01 23:45:08|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000009_4F7CD00D|2026-12-01 23:45:09|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000005_4F7CD00D|2026-12-01 23:45:10|2000000|2000000|0
+STATS|Orders|_WA_Sys_0000000C_4F7CD00D|2026-12-01 23:45:11|2000000|2000000|0
+STATS|Orders|_WA_Sys_0000000D_4F7CD00D|2026-12-01 23:45:12|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000007_4F7CD00D|2026-12-01 23:45:20|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000004_4F7CD00D|2026-12-01 23:45:20|2000000|2000000|0
+STATS|Orders|IX_Orders_ShipCity_Status_OrderDate|2026-12-02 01:01:30|2000000|2000000|0
+STATS|Orders|NCCI_Orders|NULL|NULL|NULL|NULL
+Tag|UserSessionsOnDb
+---|----------------
+CONNS|0
+
+## SONRASI
+Tag|ProcName|execution_count|CachedAt
+---|--------|---------------|--------
+PROC_CACHE|usp_GetTopCategories|240|2026-12-04 04:22:26
+PROC_CACHE|usp_GetTopProducts|280|2026-12-04 04:21:59
+PROC_CACHE|usp_GetRepeatCustomerRate|8|2026-12-04 04:26:40
+PROC_CACHE|usp_GetMonthlySalesTrend|280|2026-12-04 04:21:18
+PROC_CACHE|usp_GetDashboardKpis|16|2026-12-04 04:26:40
+PROC_CACHE|usp_GetTopCities|281|2026-12-04 04:21:41
+PROC_CACHE|usp_GetOrderStatusDistribution|10|2026-12-04 04:26:39
+Tag|Ver|Lvl|Cu|Edition|Cpu|MaxMemMb|Maxdop|Ctfp
+---|---|---|--|-------|---|--------|------|----
+SERVER|16.0.1000.6|RTM|NULL|Express Edition (64-bit)|8|2147483647|0|5
+Tag|name|compatibility_level|is_auto_close_on|is_query_store_on|is_auto_update_stats_on|is_auto_update_stats_async_on|is_parameterization_forced|recovery_model_desc|state_desc|collation_name
+---|----|-------------------|----------------|-----------------|-----------------------|-----------------------------|--------------------------|-------------------|----------|--------------
+DB|ZoeNurAnalyticsDb|160|0|1|1|0|0|SIMPLE|ONLINE|Turkish_100_CI_AS
+Tag|name|value
+---|----|-----
+DBSC|MAXDOP|0
+DBSC|LEGACY_CARDINALITY_ESTIMATION|0
+DBSC|PARAMETER_SNIFFING|1
+DBSC|QUERY_OPTIMIZER_HOTFIXES|0
+DBSC|BATCH_MODE_MEMORY_GRANT_FEEDBACK|1
+DBSC|ROW_MODE_MEMORY_GRANT_FEEDBACK|1
+DBSC|BATCH_MODE_ON_ROWSTORE|1
+DBSC|LAST_QUERY_PLAN_STATS|0
+DBSC|PARAMETER_SENSITIVE_PLAN_OPTIMIZATION|1
+DBSC|CE_FEEDBACK|1
+DBSC|MEMORY_GRANT_FEEDBACK_PERCENTILE_GRANT|1
+DBSC|OPTIMIZED_PLAN_FORCING|1
+DBSC|DOP_FEEDBACK|0
+Tag|actual_state_desc|desired_state_desc|query_capture_mode_desc|current_storage_size_mb|max_storage_size_mb
+---|-----------------|------------------|-----------------------|-----------------------|-------------------
+QS|READ_WRITE|READ_WRITE|AUTO|4|1000
+Tag|MinDate|MaxDate|Days
+---|-------|-------|----
+RANGE|2023-12-01 00:00:21|2026-11-30 23:59:45|1095
+Tag|name|Rows
+---|----|----
+ROWS|Categories|30
+ROWS|Cities|81
+ROWS|Customers|100000
+ROWS|OrderDetails|3614558
+ROWS|Orders|2000000
+ROWS|Payments|2000000
+ROWS|Products|5000
+ROWS|SeedRuns|1
+Tag|OrdersChecksum
+---|--------------
+CHECKSUM|2043679572
+Tag|name|ModifiedAt
+---|----|----------
+PROCS|usp_GetDashboardKpis|2026-12-04 03:16:35
+PROCS|usp_GetDataCoverage|2026-12-04 03:55:42
+PROCS|usp_GetMonthlySalesTrend|2026-12-04 03:55:42
+PROCS|usp_GetOrderStatusDistribution|2026-12-04 03:55:42
+PROCS|usp_GetRepeatCustomerRate|2026-12-04 03:16:35
+PROCS|usp_GetTopCategories|2026-12-04 03:16:35
+PROCS|usp_GetTopCities|2026-12-04 03:55:42
+PROCS|usp_GetTopProducts|2026-12-04 03:55:42
+PROCS|usp_SearchOrders|2026-12-04 03:16:35
+Tag|IndexCount
+---|----------
+INDEXES|19
+Tag|Tbl|name|LastUpd|rows|rows_sampled|modification_counter
+---|---|----|-------|----|------------|--------------------
+STATS|Orders|PK_Orders|2026-12-01 23:45:03|2000000|2000000|0
+STATS|Orders|UQ_Orders_OrderNo|2026-12-01 23:45:04|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000006_4F7CD00D|2026-12-01 23:45:06|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000003_4F7CD00D|2026-12-01 23:45:08|2000000|2000000|0
+STATS|Orders|_WA_Sys_0000000A_4F7CD00D|2026-12-01 23:45:08|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000009_4F7CD00D|2026-12-01 23:45:09|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000005_4F7CD00D|2026-12-01 23:45:10|2000000|2000000|0
+STATS|Orders|_WA_Sys_0000000C_4F7CD00D|2026-12-01 23:45:11|2000000|2000000|0
+STATS|Orders|_WA_Sys_0000000D_4F7CD00D|2026-12-01 23:45:12|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000007_4F7CD00D|2026-12-01 23:45:20|2000000|2000000|0
+STATS|Orders|_WA_Sys_00000004_4F7CD00D|2026-12-01 23:45:20|2000000|2000000|0
+STATS|Orders|IX_Orders_ShipCity_Status_OrderDate|2026-12-02 01:01:30|2000000|2000000|0
+STATS|Orders|NCCI_Orders|NULL|NULL|NULL|NULL
+Tag|UserSessionsOnDb
+---|----------------
+CONNS|0
+
+## diff öncesi → sonrası
+2a3,9
+> PROC_CACHE|usp_GetTopCategories|240|2026-12-04 04:22:26
+> PROC_CACHE|usp_GetTopProducts|280|2026-12-04 04:21:59
+> PROC_CACHE|usp_GetRepeatCustomerRate|8|2026-12-04 04:26:40
+> PROC_CACHE|usp_GetMonthlySalesTrend|280|2026-12-04 04:21:18
+> PROC_CACHE|usp_GetDashboardKpis|16|2026-12-04 04:26:40
+> PROC_CACHE|usp_GetTopCities|281|2026-12-04 04:21:41
+> PROC_CACHE|usp_GetOrderStatusDistribution|10|2026-12-04 04:26:39
+45a53,55
+> PROCS|usp_GetDataCoverage|2026-12-04 03:55:42
+> PROCS|usp_GetMonthlySalesTrend|2026-12-04 03:55:42
+> PROCS|usp_GetOrderStatusDistribution|2026-12-04 03:55:42
+47a58,59
+> PROCS|usp_GetTopCities|2026-12-04 03:55:42
+> PROCS|usp_GetTopProducts|2026-12-04 03:55:42
+
+## Test veritabanı (ZoeNurAnalyticsTestDb) — F7'de dokunulmadı
+Orders 90.000 · prosedür 0 · AUTO_CLOSE 1 · son nesne değişikliği 2026-12-01 22:58:50

@@ -1,0 +1,105 @@
+/*
+ * Zonurix Motion Design System — ERİŞİLEBİLİRLİK (F7.1).
+ * Hareketi azalt iki kaynaktan gelir, ikisi de AYNI kuralı uygular:
+ *   1. İşletim sistemi tercihi: @media (prefers-reduced-motion: reduce)
+ *   2. Kullanıcı düğmesi (üst çubuk): <html class="zn-reduce-motion"> — çerez "zn-motion=reduce", sunucu ilk çizimde ekler
+ * Sonuç: bütün token süreleri ~0, mesafe/ölçek/bulanıklık nötr, sıralı gecikme yok, sonsuz döngüler (parıltı, dönen ikon,
+ * ilerleme çizgisi) durur, sayfa geçişi atlanır. İçerik DOĞRUDAN ve EKSİKSİZ görünür; sayaçlar son değeri hemen yazar,
+ * grafikler animasyonsuz çizilir (motion-counters.js · chart-setup.js aynı ZN.motion.reduced() kararını okur).
+ * Hafif mod (html.zn-motion-lite — düşük çekirdek sayısı ya da veri tasarrufu): bulanıklık ve sıralı gecikme kapalı.
+ */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --zn-dur-instant: 1ms;
+    --zn-dur-fast: 1ms;
+    --zn-dur-normal: 1ms;
+    --zn-dur-medium: 1ms;
+    --zn-dur-slow: 1ms;
+    --zn-dur-chart: 0ms;
+    --zn-dur-counter: 0ms;
+    --zn-stagger: 0ms;
+    --zn-stagger-section: 0ms;
+    --zn-shift-sm: 0px;
+    --zn-shift: 0px;
+    --zn-shift-lg: 0px;
+    --zn-scale-enter: 1;
+    --zn-scale-pop: 1;
+    --zn-scale-press: 1;
+    --zn-blur: 0px;
+    --zn-hover-lift: 0px;
+    --zn-count-guard: 0ms;
+  }
+  @view-transition { navigation: none; }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root.zn-reduce-motion {
+  --zn-dur-instant: 1ms;
+  --zn-dur-fast: 1ms;
+  --zn-dur-normal: 1ms;
+  --zn-dur-medium: 1ms;
+  --zn-dur-slow: 1ms;
+  --zn-dur-chart: 0ms;
+  --zn-dur-counter: 0ms;
+  --zn-stagger: 0ms;
+  --zn-stagger-section: 0ms;
+  --zn-shift-sm: 0px;
+  --zn-shift: 0px;
+  --zn-shift-lg: 0px;
+  --zn-scale-enter: 1;
+  --zn-scale-pop: 1;
+  --zn-scale-press: 1;
+  --zn-blur: 0px;
+  --zn-hover-lift: 0px;
+  --zn-count-guard: 0ms;
+}
+:root.zn-reduce-motion *,
+:root.zn-reduce-motion *::before,
+:root.zn-reduce-motion *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+/* Görünüm geçişi: sınıfla gelen tercih için <head> betiği pagereveal'da geçişi atlar; ek güvence: */
+:root.zn-reduce-motion::view-transition-group(*),
+:root.zn-reduce-motion::view-transition-old(*),
+:root.zn-reduce-motion::view-transition-new(*) {
+  animation: none !important;
+}
+
+/* Hafif mod ve dar ekran YALNIZ hareket tercihi yokken: azaltılmış modun sıfırlarını geri açmasınlar. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Hafif mod: pahalı filtre (blur) ve uzun sıralama kapalı; giriş yine var ama kısa. */
+  :root.zn-motion-lite:not(.zn-reduce-motion) {
+    --zn-blur: 0px;
+    --zn-stagger: 20ms;
+    --zn-stagger-section: 30ms;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 639px) {
+  /* Dar ekran (telefon): bulanıklık yok, sıralama kısa — küçük işlemcide akıcılık önce gelir. */
+  :root:not(.zn-reduce-motion) {
+    --zn-blur: 0px;
+    --zn-stagger: 35ms;
+    --zn-stagger-section: 45ms;
+  }
+}
+
+/* Klavye odağı: kartlar ve düğmeler için görünür halka (genel :focus-visible app.css'te) */
+.zn-card-interactive:focus-visible,
+.zn-legend-btn:focus-visible,
+.zn-pill:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}

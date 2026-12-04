@@ -3,15 +3,18 @@
     Üst bar — Stitch D-B "Header Bar". Arama kutusu ve bildirim zili henüz uygulanmadı: görünüm korunur,
     ama DEVRE DIŞIDIR ve açıkça işaretlidir (sahte kırmızı bildirim noktası yok). Mobilde menü düğmesi eklenir.
 *@
-<header class="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/60 z-40 flex items-center justify-between px-4 sm:px-6 lg:px-8">
+@{
+    var reduceMotion = ShellPreferences.From(Context.Request.Cookies).ReduceMotion;
+}
+<header data-zn-topnav class="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/60 z-40 flex items-center justify-between px-4 sm:px-6 lg:px-8">
     <div class="flex items-center gap-3 sm:gap-6 min-w-0">
-        <button type="button" class="lg:hidden w-9 h-9 -ml-1 rounded-lg flex items-center justify-center text-on-surface hover:bg-slate-100 border border-transparent hover:border-slate-200"
+        <button type="button" class="zn-press lg:hidden w-9 h-9 -ml-1 rounded-lg flex items-center justify-center text-on-surface hover:bg-slate-100 border border-transparent hover:border-slate-200"
                 data-zn-drawer-open="zn-mobile-nav" aria-controls="zn-mobile-nav" aria-expanded="false" aria-label="Menüyü aç">
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
         </button>
 
         <nav aria-label="Konum" class="flex items-center gap-1.5 text-xs text-on-surface-variant font-medium min-w-0">
-            <a asp-controller="Dashboard" asp-action="Index" class="hover:text-primary transition-colors shrink-0">Ana Sayfa</a>
+            <a asp-controller="Dashboard" asp-action="Index" class="hover:text-primary transition-colors shrink-0" data-brand="topnav">@ProductBrand.ProductName</a>
             <span class="material-symbols-outlined text-[15px] text-outline" aria-hidden="true">chevron_right</span>
             <span class="text-on-surface font-semibold truncate" aria-current="page">@(Model?.Title ?? ViewData["Title"])</span>
         </nav>
@@ -27,6 +30,15 @@
     </div>
 
     <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+        @*
+            Hareketi azalt (F7.1) — ÇALIŞIR: animasyonları kapatır, tercih çerezde saklanır (sunucu sonraki sayfada ilk çizimde uygular).
+            İşletim sistemi zaten azaltıyorsa motion-navigation.js düğmeyi pasifleştirir ve nedenini yazar.
+        *@
+        <button type="button" data-zn-motion-toggle aria-pressed="@(reduceMotion ? "true" : "false")" title="@(reduceMotion ? "Animasyonları aç" : "Hareketi azalt (animasyonları kapat)")"
+                class="zn-press w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-slate-100 hover:text-on-surface border border-transparent hover:border-slate-200 aria-pressed:bg-blue-50 aria-pressed:text-primary aria-pressed:border-blue-100 disabled:cursor-not-allowed disabled:opacity-60">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">@(reduceMotion ? "motion_photos_off" : "animation")</span>
+            <span class="sr-only">Hareketi azalt</span>
+        </button>
         <button type="button" disabled aria-disabled="true" title="Bildirimler henüz yok."
                 class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant border border-transparent cursor-not-allowed opacity-60"
                 aria-label="Bildirimler (henüz kullanılamıyor)">

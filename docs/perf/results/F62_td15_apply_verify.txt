@@ -1,0 +1,62 @@
+F6.2 · TD15 uygulama doğrulaması (03:16, 05_procedures.sql uygulandıktan sonra)
+
+Tag|name|Sha|Modified|HintCount
+DEF|usp_GetDashboardKpis|E8A217213FE2591A35439CFF0E5B32B03B30483EADE9485B7339E326AEB41DB7|2026-12-04 03:16:35.560|1
+DEF|usp_GetRepeatCustomerRate|F938EB211B30E6ACF6D3D55F4F35D945D398CC72F5C442816B8E12F48E6F808D|2026-12-04 03:16:35.573|1
+DEF|usp_GetTopCategories|BA8F9630E8536846B85CC8E17F696EE2500362BBE3F1C01DE18085A2AAAB9741|2026-12-04 03:16:35.573|1
+DEF|usp_SearchOrders|4A76D70B755585EA797708397C809DD7971E62F26056DEAC3F580284174C1E35|2026-12-04 03:16:35.570|0
+Tag|obj|grantee|permission_name|state_desc
+PERM|usp_GetDashboardKpis|app_salespulse_reader|EXECUTE|GRANT
+PERM|usp_GetRepeatCustomerRate|app_salespulse_reader|EXECUTE|GRANT
+PERM|usp_GetTopCategories|app_salespulse_reader|EXECUTE|GRANT
+PERM|usp_SearchOrders|app_salespulse_reader|EXECUTE|GRANT
+Tag|obj|Params
+PARAMS|usp_GetDashboardKpis|@StartDate date, @EndDate date
+PARAMS|usp_GetRepeatCustomerRate|@StartDate date, @EndDate date
+PARAMS|usp_GetTopCategories|@StartDate date, @EndDate date
+PARAMS|usp_SearchOrders|@StartDate date, @EndDate date, @CityId tinyint, @Status tinyint, @PageNumber int, @PageSize int
+Tag|name|Cols
+COLS|usp_GetDashboardKpis|TotalOrders int, Revenue decimal(38,2), CustomerCount int, RevenueOrders int, AverageBasket decimal(18,2)
+COLS|usp_GetRepeatCustomerRate|PurchasingCustomers int, RepeatCustomers int, RepeatRatePct decimal(5,2)
+COLS|usp_GetTopCategories|CategoryId smallint, CategoryName nvarchar(60), Revenue decimal(38,2), UnitsSold int, OrderCount int
+COLS|usp_SearchOrders|OrderId int, OrderNo varchar(15), CustomerName nvarchar(150), CityName nvarchar(50), OrderDate datetime2(0), TotalAmount decimal(18,2), PaymentMethod tinyint, Status tinyint
+Tag|Proc_|Case_|Expected|Got|R
+ERR|Q01|NULL|50701|50701|PASS
+ERR|Q01|ters|50702|50702|PASS
+ERR|Q01|>1100|50703|50703|PASS
+ERR|Q03|NULL|50701|50701|PASS
+ERR|Q03|ters|50702|50702|PASS
+ERR|Q03|>1100|50703|50703|PASS
+ERR|Q04|NULL|50701|50701|PASS
+ERR|Q04|ters|50702|50702|PASS
+ERR|Q04|>1100|50703|50703|PASS
+ERR|Q02|CityId NULL|50704|50704|PASS
+ERR|Q02|Status 9|50705|50705|PASS
+ERR|Q02|PageSize 999|50706|50706|PASS
+ERR|Q02|PageNumber 0|50707|50707|PASS
+
+=== Tanım farkı (yedekteki F6.2 öncesi tanım ↔ canlı tanım, satır satır; => eklenen, <= çıkan) ===
+usp_GetDashboardKpis: eklenen 2 satır, silinen 1 satır
+   => ) c
+   => OPTION (OPTIMIZE FOR UNKNOWN);
+   <= ) c;
+usp_GetRepeatCustomerRate: eklenen 2 satır, silinen 1 satır
+   => ) g
+   => OPTION (OPTIMIZE FOR UNKNOWN);
+   <= ) g;
+usp_GetTopCategories: eklenen 2 satır, silinen 1 satır
+   => ORDER BY Revenue DESC, k.CategoryId
+   => OPTION (OPTIMIZE FOR UNKNOWN);
+   <= ORDER BY Revenue DESC, k.CategoryId;
+usp_SearchOrders: eklenen 0 satır, silinen 0 satır
+
+=== Geri dönüş betiği VERIFY (değişiklik SONRASI): transaction içinde geri yükledi, yedekle birebir, sonra GERİ ALDI ===
+BEFORE|usp_GetDashboardKpis|DIFFERS
+BEFORE|usp_GetRepeatCustomerRate|DIFFERS
+BEFORE|usp_GetTopCategories|DIFFERS
+BEFORE|usp_SearchOrders|SAME_AS_BACKUP
+AFTER|usp_GetDashboardKpis|SAME_AS_BACKUP
+AFTER|usp_GetRepeatCustomerRate|SAME_AS_BACKUP
+AFTER|usp_GetTopCategories|SAME_AS_BACKUP
+AFTER|usp_SearchOrders|SAME_AS_BACKUP
+RESULT|VERIFY: geri yükleme çalışıyor; değişiklikler GERİ ALINDI (canlı tanımlar aynen duruyor).

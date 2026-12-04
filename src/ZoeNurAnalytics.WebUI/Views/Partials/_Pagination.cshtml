@@ -5,7 +5,7 @@
     Sayfa bağlantıları F8'de sorgu dizesine bağlanır; şimdilik önceki/sonraki düğmeleri model durumuna göre etkin/pasif.
 *@
 @{
-    var btn = "w-8 h-8 rounded-lg flex items-center justify-center text-xs transition-colors";
+    var btn = "zn-press w-8 h-8 rounded-lg flex items-center justify-center text-xs";
     var idle = "bg-surface-container-low text-on-surface-variant hover:bg-surface-container disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface-container-low";
 }
 <nav class="flex items-center justify-between flex-wrap gap-3 pt-3" aria-label="Sayfalama" data-pagination-enabled="@Model.IsEnabled.ToString().ToLowerInvariant()">
@@ -31,7 +31,7 @@
         <button type="button" class="@btn @idle" disabled="@(!Model.HasPrevious)" aria-label="Önceki sayfa">
             <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chevron_left</span>
         </button>
-        <span class="@btn bg-primary text-on-primary font-bold" aria-current="page">
+        <span class="@btn zn-page-current bg-primary text-on-primary font-bold" aria-current="page">
             <span class="sr-only">Sayfa </span>@Model.PageNumber.ToString("N0")
         </span>
         <button type="button" class="@btn @idle" disabled="@(!Model.HasNext)" aria-label="Sonraki sayfa">

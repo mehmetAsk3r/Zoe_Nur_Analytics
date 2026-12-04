@@ -1,6 +1,6 @@
 # Mimari
 
-Kurallar için [AGENTS.md](../AGENTS.md) §3–§6, kararların gerekçeleri için [decisions.md](decisions.md).
+**Zonurix Analytics** (ürün adı, D83) — teknik ad `ZoeNurAnalytics.*` değişmedi. Kurallar için [AGENTS.md](../AGENTS.md) §3–§6, kararların gerekçeleri için [decisions.md](decisions.md).
 
 ## 1. Katmanlar ve bağımlılık yönü
 
@@ -29,6 +29,39 @@ Tarayıcı → WebUI Controller → I<Ad>ApiClient (Typed HttpClient) ─HTTPS�
 - WebUI istemcileri ağ hatalarında istisna fırlatmaz; durum nesnesi döner (bkz. `ApiPingResult`). Çağıranın iptali yukarı iletilir.
 - API hataları `ProblemDetails` olarak döner; hiçbir ortamda ayrıntı (SQL, stack trace) gösterilmez. Hata zinciri: DataAccess sınıflar → Business kendi tipine çevirir → API 400/503/504/500'e eşler; API SQL istemcisini tanımaz (D64). Sözleşme: [api.md](api.md).
 
+### 2.1 Genel Bakış sayfası (F7, D90)
+
+```
+GET /?range=365d → DashboardController.Index(range, start, end, ct)
+  → IDashboardPageService.BuildAsync
+      1. kapsam: IMemoryCache (10 dk, yalnız başarı) yoksa GET /api/dashboard/data-coverage
+      2. DashboardDateFilter.Resolve(range, start, end, kapsam)   hazır aralık → verinin son gününe göre (D84); geçersiz → API'ye gidilmez
+      3. DashboardDateFilter.PreviousPeriod                        aynı uzunlukta, hemen önceki, ikisi de kapsam içinde (D86)
+      4. Task.WhenAll — 7 çağrı (+ önceki dönem KPI'sı varsa 8), hepsi aynı CancellationToken:
+         kpis · repeat-customer-rate · sales-trend · top-categories · top-cities · order-status-distribution · top-products
+  → DashboardViewModelFactory.Build   her bölüm kendi durumunu alır: Ready · Empty · Error · Unavailable · Timeout (D91)
+  → Razor: Views/Dashboard/Index.cshtml (hesap yok; yalnız ViewModel alanları)
+```
+
+- `IDashboardApiClient` (Typed HttpClient) istisna fırlatmaz: `ApiResult<T>` döner (`Success` · `BadRequest` · `Unavailable` · `Timeout` · `Error`). Bir bölümün hatası diğerlerini düşürmez; API tamamen kapalıysa sayfa yine açılır.
+- Hesaplamalar (yüzde değişim, pay, ₺ biçimi, grafik JSON'u) `Models/Dashboard/` içinde, C#'ta ve test edilir; Razor ve JavaScript yalnız gösterir (`chart-setup.js` grafik yapılandırmasını `data-zn-chart` niteliğinden okur).
+- Toplama SQL'de (D87): WebUI'da sıralama/gruplama/toplama yapılmaz; ilk 10 ve paylar SP'den gelir.
+
+### 2.2 Tarayıcı çalışma zamanı (F7.1)
+
+Veri akışı değişmedi (sunucu çizer; tarayıcı API'yi görmez, D90). Tarayıcıda yalnız **sunum** katmanı çalışır:
+
+```
+<head> satır içi betik ── zn-motion · zn-same-page (sessionStorage) · pagereveal (hareketi azaltta geçişi atla)
+_Layout (sunucu) ──────── ShellPreferences: çerez → <html class> · düğmelerin aria-expanded / aria-pressed
+CSS ───────────────────── motion-tokens → utilities → components → accessibility (app.css içinde)
+JS ────────────────────── motion-engine (ZN.motion) → navigation → counters → loading → interactions → app.js (M.init)
+                          grafikli sayfa: chart.umd.min.js → chart-setup.js (M.register('charts') + M.init)
+Gezinme ───────────────── tam sayfa (SPA yok) + @view-transition; filtre = GET ?range=… (D84 sözleşmesi aynı)
+```
+
+Ayrıntı: [design/MOTION_SYSTEM.md](design/MOTION_SYSTEM.md). Katman kuralı korunur: WebUI derlemesi Business/DataAccess/Dapper'a bağlı değil (testli).
+
 ## 3. Klasör haritası
 
 Mevcut (F0) ve planlanan (→ faz) öğeler:
@@ -40,11 +73,14 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 ├─ docs/                                bu dokümanlar · API sözleşmesi: api.md
 ├─ database/
 │  ├─ 01_schema.sql … 08_app_login.sql  F1–F4 ✅ (şema, veri, ölçüm, indeks, SP, rol)
+│  ├─ 09_dashboard_procedures.sql       F7 ✅ (5 SP, izin yalnız app_salespulse_reader, SelfTest)
+│  ├─ rollback/                         F6.2 geri dönüş betikleri
 │  └─ queries/ · tests/
 ├─ src/
 │  ├─ ZoeNurAnalytics.Entity/
 │  │  ├─ Common/ DateRangeRequest · PagedResult<T>                          F5
 │  │  ├─ Dashboard/ DashboardKpiDto                                          F5
+│  │  │             DataCoverageDto · MonthlySalesDto · MonthlySalesPointDto · MonthlySalesTrendDto · TopCityDto · OrderStatusShareDto · TopProductDto   F7
 │  │  ├─ Orders/ OrderSearchRequest · OrderListItemDto · OrderStatus · PaymentMethod   F5
 │  │  ├─ SalesIntelligence/ TopCategoryDto · RepeatCustomerRateDto           F5
 │  │  └─ Diagnostics/SystemPingResponse.cs
@@ -56,7 +92,8 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 │  │  ├─ Options/DataAccessOptions.cs (CommandTimeoutSeconds)               F5
 │  │  └─ Extensions/ServiceRegistrations.cs              AddDataAccessServices()
 │  ├─ ZoeNurAnalytics.Business/
-│  │  ├─ Services/ I+Dashboard · I+Order · I+SalesIntelligence Service      F5
+│  │  ├─ Services/ I+Dashboard · I+Order · I+SalesIntelligence Service      F5 (Dashboard F7'de +5 metot)
+│  │  │            SalesTrendWindow (12 aylık pencere + ay işaretleri, D85)   F7
 │  │  ├─ Errors/ AnalyticsUnavailableException (→503) · AnalyticsTimeoutException (→504)   F5b
 │  │  ├─ Validation/ AnalyticsRequestValidator · ValidationLimits · ValidationErrorCodes
 │  │  │              ValidationFailure · RequestValidationException · StoredProcedureErrorTranslator   F5
@@ -66,18 +103,28 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 │  │  ├─ Errors/ApiExceptionFilter.cs (bilinen hata → 400/503/504, InvalidFormat)   F5b
 │  │  └─ Extensions/ ServiceRegistrations → AddApiServices() · PipelineExtensions → UseApiPipeline()
 │  └─ ZoeNurAnalytics.WebUI/
-│     ├─ Controllers/ Dashboard · Orders · SalesIntelligence (F6 iskelet) · Home (Sistem Durumu, hata) · Components (yalnız Dev)
+│     ├─ Controllers/ Dashboard (F7 canlı veri) · Orders · SalesIntelligence (F6 iskelet) · Home (Sistem Durumu, hata) · Components (yalnız Dev)
+│     ├─ Branding/ProductBrand.cs         görünen marka — tek merkez (D83)                    F7
+│     ├─ Models/Dashboard/ DashboardDateFilter · DashboardViewModels · DashboardViewModelFactory · TrFormat   F7
+│     ├─ Services/Dashboard/DashboardPageService.cs   kapsam önbelleği + paralel çağrılar     F7
 │     ├─ ViewComponents/ SidebarNavigation · ApiStatus · UserProfileHeader · GlobalFilterBar   F6
 │     ├─ Navigation/AppNavigation.cs      tek menü tanımı + aktif sayfa                         F6
+│     │            ShellPreferences.cs   çerez → <html> sınıfı (kompakt kenar çubuğu, hareketi azalt)   F7.1
 │     ├─ Models/Components/ bileşen modelleri · ComponentStyles (sınıf eşlemeleri)              F6
 │     ├─ Models/ViewModels/ sayfa modelleri · PageSkeletons (veri yok, faz bilgisi)             F6
 │     ├─ Views/Shared/_Layout · Views/Partials/ (_Sidebar, _TopNav, _PageHeader, _KpiCard, _Badge, _FilterBar,
 │     │        _Pagination, _ChartContainer, _TableContainer, _Drawer, _Loading/_Empty/_ErrorState) · Views/Shared/Components/
+│     │        F7: _DataNotice · _SectionLoading · _RankingList · _CityGrid · _StatusDonut · _TopProductRows
 │     ├─ Styles/app.css · tailwind.config.js (token'lar) → wwwroot/css/app.css (derlenmiş)       F6
-│     ├─ wwwroot/js/app.js (çekmece) · js/charts/chart-setup.js · lib/ (Chart.js, fontlar, THIRD-PARTY.md)
+│     │  Styles/motion/ motion-tokens · motion-utilities · motion-components · motion-accessibility   F7.1
+│     ├─ wwwroot/js/motion/ motion-engine (ZN.motion) · navigation · counters · loading · interactions   F7.1
+│     │  wwwroot/js/app.js (başlatıcı) · js/charts/chart-setup.js · lib/ (Chart.js, fontlar, THIRD-PARTY.md)
 │     ├─ Services/Api/ ISystemApiClient · SystemApiClient · ApiOptions · ApiPingResult · ApiConnectionStatus
+│     │               IDashboardApiClient · DashboardApiClient · ApiResult<T>                   F7
 │     ├─ Extensions/ServiceRegistrations.cs              RegisterServices()
 ├─ tests/ZoeNurAnalytics.Tests/         Api/ · DataAccess/ · Business/ · WebUI/ · Architecture/ · Integration/ (gerçek DB)
+├─ tools/browser-validation/            F7.1 gerçek Chrome doğrulaması + ön yüz ölçüm betikleri (proje bağımlılığı değil)
+├─ docs/design/                        DESIGN_SYSTEM · MOTION_SYSTEM · COMPONENT_STANDARDS · ACCESSIBILITY_GUIDE   F7.1
 ├─ Zoe_Nur_Tech/ · Zoe_Nur_Analytics.sln   ESKİ şablon — git dışı, silinmedi (TD6)
 ```
 
@@ -122,5 +169,5 @@ Yaşam döngüleri (D56): bağlantı fabrikası ve çalıştırıcı Singleton; 
 
 - Ana kaynak: Stitch projesi **ZoeNur E-Commerce Analytics Dashboard** (`1465882974221226894`, 01.12.2026) ve içindeki *Frontend Implementation Guide*.
 - Nihai ekranlar (R2): Dashboard **`ecab9132aa5946babfc2cf72623b9867`**, Sales Intelligence **`b65c7c423ab24a16ad7a98e14561406f`**; tek token seti Dashboard sürümünden (slate tabanı, emerald/blue/indigo/rose/amber rozetleri, Plus Jakarta Sans, Material Symbols).
-- Uygulama F6'da başlar. Stitch grafikleri SVG/CSS'tir; case gereği **Chart.js** ile yeniden yazılır. Kenar çubuğu mobilde çekmeceye dönüşecektir.
+- Uygulama F6'da başladı; Dashboard ekranı F7'de canlı veriyle bağlandı. Stitch grafikleri SVG/CSS'tir; case gereği **Chart.js** ile yeniden yazıldı (trend ve durum halkası). Kenar çubuğu mobilde çekmeceye dönüşür. Tasarımdan farklar: [frontend.md](frontend.md) §8.6.
 - 15.10.2026 prototip token'ları (Hanken Grotesk, Lucide, `#5876E8`) **geçersizdir** (K6 → D2).

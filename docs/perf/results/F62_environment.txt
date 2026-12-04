@@ -1,0 +1,47 @@
+F6.2 · ölçüm ortamı ve sırası (04.12.2026, Europe/Malta saati)
+
+Güç: BatteryStatus=2 (ŞARJDA) · şarj %79 · güç planı Balanced (381b4222-…, F3/F4 ile aynı plan)
+     Ölçüm boyunca dört kez okundu (başta, öncesi matrisi öncesi, TD16 öncesi/sonrası): hep 2.
+CPU yükü (başta): %3 · RAM: 31.866 MB toplam, ~9.495 MB boş
+SQL: 16.0.1000.6 RTM · Express Edition (64-bit) · cpu_count 8 · MAXDOP 0 · CTFP 5 · tüm planlarda DOP 1 (Express)
+DB: ZoeNurAnalyticsDb · uyumluluk 160 · Query Store READ_WRITE (AUTO) · PSP = 1
+    ÖNCESİ: AUTO_CLOSE = ON · SONRASI: AUTO_CLOSE = OFF (03:17'de uygulandı)
+Veri: 2.000.000 sipariş · OrderDate 2023-12-01 … 2026-11-30 (1.095 gün) · Orders CHECKSUM 2043679572 (önce/sonra aynı)
+
+F3/F4 koşullarıyla karşılaştırılabilirlik: aynı makine, şarjda, aynı güç planı, sıcak önbellek, aynı 5 referans
+senaryosu. Kontrol: ÖNCESİ taze planla Q03 365 gün 213–226 ms (F4: 235,4) · Q01 27,6 (F4: 34,3) · Q04 22,2 (F4: 25,1)
+→ F6.1'in pil kaynaklı ~2,2 kat yavaşlığı bu ölçümde YOK.
+
+Tarih aralıkları (iki uç dahil):
+  EMPTY 2026-12-01 … 2026-12-31 (verinin bittiği tarihten sonra; bugün 04.12.2026 → "son N gün" filtresi bunu üretir)
+  1d    2025-12-31 … 2025-12-31        7d   2025-12-25 … 2025-12-31        30d  2025-12-02 … 2025-12-31
+  90d   2025-10-03 … 2025-12-31        365d 2025-01-01 … 2025-12-31 (F3/F4 referans senaryosu)
+  ALL   2023-12-01 … 2026-11-30
+Q02 parametreleri: CityId 34, Status 3, PageSize 50, sayfa 1 / 1000.
+
+Yöntem
+  SQL (gerçek prosedürler, ÖNCESİ ve SONRASI aynı betik):
+    - Her derleme aralığı C için: sys.sp_recompile <yalnız o prosedür> (nesne düzeyi; sunucu önbelleği
+      TEMİZLENMEDİ, DBCC çalıştırılmadı) → C ile ilk çağrı (plan derlenir) → 7 çalıştırma aralığının her biri
+      için 1 ısınma + 7 ölçüm. 5 senaryo × 7 C × 7 E × 8 = 1.960 ölçüm + 35 derleme çağrısı, faz başına.
+    - Ayrı bir "tutucu" oturum DB'yi açık tuttu (ÖNCESİ'nde AUTO_CLOSE ölçüm arasında önbelleği boşaltmasın;
+      SONRASI'nda aynı koşul korunsun diye yine kullanıldı).
+    - Süre = SYSDATETIME (sunucu içinde, INSERT…EXEC) · CPU, mantıksal/fiziksel okuma = dm_exec_requests farkı ·
+      bellek tahsisi, taşma, DOP = dm_exec_query_stats last_* (prosedürün ana SELECT ifadesi) ·
+      tahmini/gerçek satır, taşma uyarısı = ayrı çalıştırmada gerçek plan (SET STATISTICS XML; ölçüme girmez).
+    - Doğruluk: her (sorgu, aralık) için iki fazın, 7 derlemenin ve tüm koşuların sonuç özeti (SHA-256) tek olmalı;
+      ayrıca F6.1'in tam özetleriyle (F6.1'de F3 referansıyla doğrulanmıştı) karşılaştırıldı.
+  Dapper ve HTTP: mevcut ölçüm testleri (DataAccessPerformanceTests, ApiPerformanceTests; 1 ısınma + 7 ölçüm,
+    365 gün, her yanıt F3 referansıyla doğrulanır). İki önbellek koşulu:
+      FRESH = 4 prosedürde sp_recompile → testin ısınma çağrısı 365 günle derler
+      SNIFF = 4 prosedürde sp_recompile → her prosedür ÖNCE BOŞ aralıkla (2026-12) çağrılır → sonra test
+  AUTO_CLOSE: 30_autoclose (Q04 SP'si, 2025): bağlantılar kapandıktan sonra yeni bağlantı ×5 · DB açıkken ×5 ·
+    havuzlu bağlantı ilk / hemen / 60 sn / 9 dk boşta; DB'nin bellekteki sayfaları, önbellekteki plan sayısı ve
+    hata günlüğündeki "Starting up database" sayısı her adımda okundu.
+
+Sıra
+  02:54 yedek (canlı tanımlar, izinler, AUTO_CLOSE) + VERIFY · 02:55 durum fotoğrafı (önce)
+  02:56–03:02 ÖNCESİ SQL matrisi · gerçek planlar · 03:03–03:06 ÖNCESİ Dapper/HTTP · 03:06–03:16 ÖNCESİ AUTO_CLOSE
+  03:16 TD15 uygulandı (05_procedures.sql) + doğrulama + geri dönüş VERIFY · 03:17 TD16 uygulandı
+  03:17–03:19 SONRASI SQL matrisi · gerçek planlar · 03:19 SONRASI Dapper/HTTP · 03:19–03:30 SONRASI AUTO_CLOSE
+  → build + tam test paketi → durum fotoğrafı (son).

@@ -1,33 +1,92 @@
-@model ZoeNurAnalytics.WebUI.ViewComponents.GlobalFilterBarViewComponent.Model
+@model GlobalFilterModel
 @*
-    Global tarih filtresi — D-B başlık eylem çubuğu (hızlı aralık sekmeleri · tarih seçici · dışa aktar · yenile).
-    PASİF (F7'de bağlanır): hiçbir sekme seçili görünmez, tarih uydurulmaz, düğmeler devre dışı.
+    Global tarih filtresi — Stitch D-B "Title & Executive Action Bar" sağ grubu: dönem sekmeleri · tarih aralığı düğmesi ·
+    Raporu Dışa Aktar · Verileri Yenile. F7: sekmeler ve özel aralık ÇALIŞIR (GET, sorgu dizesi; JavaScript gerekmez).
+    Hazır aralıklar veri setinin son gününe göre hesaplanır (D81). "Raporu Dışa Aktar" = CSV (R10) → F8, pasif ve işaretli.
+    F7.1: sekmeler hap navigasyonu (data-zn-pill-nav · ← → Home End), aktif hap sayfa geçişinde yeni yerine kayar,
+    tıklanan hap istek sürerken hemen "seçiliyor" görünür (motion-loading.js); tarih seçici animasyonlu açılır menü.
 *@
 @{
-    var hint = $"Bu filtre {Model.Phase} aşamasında etkinleşecek.";
+    var exportBadge = Model.ExportPhase is null ? null : ComponentStyles.Pending(Model.ExportPhase);
+    var customSummary = Model.CustomActive
+        ? "border-primary/50 text-primary ring-2 ring-primary/10"
+        : "border-slate-200 text-on-surface";
 }
-<div class="flex flex-wrap items-center gap-2.5" role="group" aria-label="Tarih filtresi (henüz kullanılamıyor)" title="@hint">
-    <div class="flex items-center bg-slate-100/90 p-1 rounded-lg border border-slate-200/60 overflow-x-auto max-w-full">
+<div class="flex flex-wrap items-center gap-2.5" role="group" aria-label="Tarih filtresi">
+    @* Dönem sekmeleri *@
+    <nav class="flex items-center bg-slate-100/90 p-1 rounded-lg border border-slate-200/60 overflow-x-auto max-w-full" aria-label="Hazır tarih aralıkları" data-zn-pill-nav>
         @foreach (var preset in Model.Presets)
         {
-            <button type="button" disabled aria-disabled="true"
-                    class="px-2.5 py-1 text-xs text-on-surface-variant rounded font-medium whitespace-nowrap cursor-not-allowed">@preset</button>
+            if (preset.IsActive)
+            {
+                <a asp-controller="Dashboard" asp-action="Index" asp-route-range="@preset.Key" data-zn-filter-link aria-current="true"
+                   class="zn-pill px-2.5 py-1 text-xs bg-white text-primary font-bold rounded shadow-sm border border-slate-200/60 whitespace-nowrap">@preset.Label</a>
+            }
+            else
+            {
+                <a asp-controller="Dashboard" asp-action="Index" asp-route-range="@preset.Key" data-zn-filter-link
+                   class="zn-pill px-2.5 py-1 text-xs text-slate-600 hover:text-on-surface hover:bg-white/60 rounded font-medium whitespace-nowrap border border-transparent">@preset.Label</a>
+            }
         }
-    </div>
-    <button type="button" disabled aria-disabled="true"
-            class="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-on-surface-variant shadow-sm cursor-not-allowed">
-        <span class="material-symbols-outlined text-[16px] text-slate-400" aria-hidden="true">calendar_today</span>
-        <span>Tarih aralığı</span>
-        <span class="material-symbols-outlined text-[16px] text-slate-400" aria-hidden="true">expand_more</span>
-    </button>
-    <button type="button" disabled aria-disabled="true"
+    </nav>
+
+    @* Özel tarih aralığı (D-B "Date Range Selector Button") — <details>: klavye ve JavaScript'siz çalışır *@
+    <details class="relative" data-zn-range-picker data-zn-dropdown @(Model.CustomActive ? "open" : null)>
+        <summary class="zn-press list-none flex items-center gap-2 px-3 py-1.5 bg-white border rounded-lg text-xs font-medium cursor-pointer hover:bg-slate-50 shadow-sm @customSummary"
+                 aria-label="Özel tarih aralığı: @Model.RangeLabel">
+            <span class="material-symbols-outlined text-[16px] text-slate-400" aria-hidden="true">calendar_today</span>
+            <span class="whitespace-nowrap">@Model.RangeLabel</span>
+            <span class="zn-dropdown-chevron material-symbols-outlined text-[16px] text-slate-400" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="zn-dropdown-panel absolute left-0 2xl:left-auto 2xl:right-0 mt-2 z-30 w-72 max-w-[calc(100vw-2.5rem)] bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg p-4">
+            <form method="get" asp-controller="Dashboard" asp-action="Index" data-zn-filter-form class="flex flex-col gap-3">
+                <input type="hidden" name="range" value="custom" />
+                <p class="text-xs font-bold text-on-surface">Özel tarih aralığı</p>
+                <label class="flex flex-col gap-1 text-xs font-medium text-on-surface-variant">
+                    Başlangıç
+                    <input type="date" name="start" value="@Model.CustomStart" required
+                           class="h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                </label>
+                <label class="flex flex-col gap-1 text-xs font-medium text-on-surface-variant">
+                    Bitiş
+                    <input type="date" name="end" value="@Model.CustomEnd" required
+                           class="h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                </label>
+                <p class="text-[11px] leading-snug text-on-surface-variant">Seçtiğiniz tarihler değiştirilmez. Veri kapsamı dışındaki günler için sonuç boş olur ve bu açıkça belirtilir. En fazla 1.100 gün.</p>
+                <button type="submit" class="zn-press flex items-center justify-center gap-1.5 h-9 rounded-lg bg-primary hover:bg-blue-700 text-white text-xs font-semibold shadow-sm">
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">check</span>
+                    <span>Uygula</span>
+                </button>
+            </form>
+        </div>
+    </details>
+
+    @* Raporu Dışa Aktar — CSV (R10) F8'de; şimdi pasif ve işaretli *@
+    <button type="button" disabled aria-disabled="true" title="@exportBadge?.Title"
             class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-on-surface-variant text-xs font-semibold cursor-not-allowed">
         <span class="material-symbols-outlined text-[17px]" aria-hidden="true">download</span>
         <span>Raporu Dışa Aktar</span>
+        @if (exportBadge is not null)
+        {
+            <partial name="_Badge" model="exportBadge" />
+        }
     </button>
-    <button type="button" disabled aria-disabled="true"
-            class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary/50 text-white text-xs font-semibold shadow-sm cursor-not-allowed">
-        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">sync</span>
-        <span>Verileri Yenile</span>
-    </button>
+
+    @* Verileri Yenile — aynı filtreyle yeniden ister *@
+    @if (Model.CustomActive)
+    {
+        <a asp-controller="Dashboard" asp-action="Index" asp-route-range="custom" asp-route-start="@Model.CustomStart" asp-route-end="@Model.CustomEnd" data-zn-filter-link
+           class="zn-press flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-primary/20">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">sync</span>
+            <span>Verileri Yenile</span>
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Dashboard" asp-action="Index" asp-route-range="@Model.ActiveKey" data-zn-filter-link
+           class="zn-press flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-primary/20">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">sync</span>
+            <span>Verileri Yenile</span>
+        </a>
+    }
 </div>

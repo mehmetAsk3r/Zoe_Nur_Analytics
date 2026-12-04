@@ -1,0 +1,89 @@
+using System.Text;
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace ZoeNurAnalytics.Tests.DataAccess;
+
+/// <summary>
+/// F6.2 · Veritabanı betiklerinin onaylanan performans kararlarıyla tutarlılığı (diskteki dosyalar; veritabanı gerekmez).
+/// TD15: OPTION (OPTIMIZE FOR UNKNOWN) yalnız Q01/Q03/Q04'te; Q02 değişmez; 50701–50707 korunur.
+/// TD16: temiz kurulum AUTO_CLOSE'u yalnız uygulama veritabanında kapatır.
+/// İddialar yorumları çıkarılmış KODU ölçer (yorumdaki bir açıklama testi geçirmez/kırmaz).
+/// </summary>
+public class DatabaseScriptTests
+{
+    private const string Hint = "OPTION (OPTIMIZE FOR UNKNOWN)";
+
+    private static string RepoFile(params string[] path)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "ZoeNurAnalytics.sln")))
+        {
+            dir = dir.Parent;
+        }
+        var root = dir?.FullName ?? throw new InvalidOperationException("ZoeNurAnalytics.sln bulunamadı.");
+        return File.ReadAllText(Path.Combine([root, .. path]), Encoding.UTF8);
+    }
+
+    /// <summary>Blok (/* */) ve satır (--) yorumlarını atar; dizgi içindeki '--' bu betiklerde yok.</summary>
+    internal static string Code(string sql) =>
+        Regex.Replace(Regex.Replace(sql, @"/\*.*?\*/", " ", RegexOptions.Singleline), @"--[^\r\n]*", " ");
+
+    private static int Count(string text, string value) => Regex.Matches(text, Regex.Escape(value), RegexOptions.IgnoreCase).Count;
+
+    /// <summary>05_procedures.sql → prosedür adı → o prosedürün kodu (yorumsuz).</summary>
+    private static Dictionary<string, string> Procedures()
+    {
+        var code = Code(RepoFile("database", "05_procedures.sql"));
+        var parts = Regex.Split(code, @"CREATE\s+OR\s+ALTER\s+PROCEDURE\s+dbo\.", RegexOptions.IgnoreCase).Skip(1);
+        return parts.ToDictionary(p => Regex.Match(p, @"^\w+").Value, p => p.Split("\nGO", 2)[0]);
+    }
+
+    [Theory]
+    [InlineData("usp_GetDashboardKpis", 1)]
+    [InlineData("usp_GetTopCategories", 1)]
+    [InlineData("usp_GetRepeatCustomerRate", 1)]
+    [InlineData("usp_SearchOrders", 0)]
+    public void ProceduresScript_HasOptimizeForUnknown_OnlyOnDateRangeReports(string procedure, int expected)
+    {
+        var body = Procedures()[procedure];
+
+        Assert.Equal(expected, Count(body, Hint));
+        Assert.Equal(expected, Count(body, "OPTION ("));       // başka sorgu ipucu eklenmedi
+        Assert.Equal(0, Count(body, "RECOMPILE"));
+    }
+
+    [Theory]
+    [InlineData("usp_GetDashboardKpis", "50701,50702,50703")]
+    [InlineData("usp_GetTopCategories", "50701,50702,50703")]
+    [InlineData("usp_GetRepeatCustomerRate", "50701,50702,50703")]
+    [InlineData("usp_SearchOrders", "50701,50702,50703,50704,50705,50706,50707")]
+    public void ProceduresScript_KeepsValidationErrorCodes(string procedure, string codes)
+    {
+        var found = Regex.Matches(Procedures()[procedure], @"THROW\s+(\d+)").Select(m => m.Groups[1].Value);
+
+        Assert.Equal(codes, string.Join(",", found));
+    }
+
+    [Fact]
+    public void SchemaScript_TurnsAutoCloseOff_OnlyForApplicationDatabase_WithoutKillingSessions()
+    {
+        var code = Code(RepoFile("database", "01_schema.sql"));
+        var block = Regex.Match(code, @"IF\s+N'\$\(DatabaseName\)'\s*=\s*N'ZoeNurAnalyticsDb'.*?SET\s+AUTO_CLOSE\s+OFF\s*;", RegexOptions.Singleline);
+
+        Assert.True(block.Success, "01_schema.sql: AUTO_CLOSE OFF yalnız ZoeNurAnalyticsDb koşuluyla bulunamadı.");
+        Assert.Equal(1, Count(code, "AUTO_CLOSE OFF"));
+        Assert.Equal(0, Count(code, "ROLLBACK IMMEDIATE"));
+        Assert.Equal(0, Count(code, "AUTO_CLOSE ON"));
+    }
+
+    [Fact]
+    public void RollbackScript_HoldsFourPreChangeDefinitions_WithoutTheHint()
+    {
+        var script = RepoFile("database", "rollback", "F62_rollback_procedures.sql");
+
+        Assert.Equal(4, Regex.Matches(script, @"INSERT @Backup \(Name, Sha, Def\) VALUES \(N'usp_\w+', '[0-9A-F]{64}', N'").Count);
+        Assert.Equal(0, Count(script, "OPTIMIZE FOR UNKNOWN"));   // F6.2 ÖNCESİ tanımlar
+        Assert.Contains("THROW 50795", script);                   // onaysız çalışmaz
+    }
+}

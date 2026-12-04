@@ -1,0 +1,28 @@
+F7 · ölçüm ortamı (04.12.2026)
+
+Güç (D82): Win32_Battery.BatteryStatus = 2 (şarjda) — 04:20 (matris öncesi) ve 04:25 (uygulama ölçümü öncesi) okundu; PowerOnline = True
+Güç planı: Balanced
+İşletim sistemi: Microsoft Windows 11 Home 10.0.26300
+İşlemci: AMD Ryzen AI 9 365 w/ Radeon 880M (20 mantıksal çekirdek) · RAM: 31,1 GB
+Çalışma zamanı: Microsoft.AspNetCore.App 8.0.26 [C:\Program Files\dotnet\shared\Microsoft.AspNetCore.App] · Build: Debug (dotnet test --no-build)
+SQL Server: Express Edition (64-bit) 16.0.1000.6
+  zamanlayıcı (scheduler): 8 görünür/çevrimiçi (Express sınırı) · max server memory 2147483647 (varsayılan; Express tampon havuzu 1.410 MB ile sınırlı)
+  MAXDOP 0 · cost threshold 5 · ölçülen bütün planlar DOP 1
+  sorgu belleği semaforu (dm_exec_query_resource_semaphores): havuz 1 · semafor 0 = 5.220 MB hedef/toplam · semafor 1 (küçük sorgular) = 274 MB
+  ZoeNurAnalyticsDb: AUTO_CLOSE OFF (D79) · test DB'si AUTO_CLOSE ON (dokunulmadı)
+
+Yöntem
+1. SQL (F7_sql_*.csv): F6.2 matris betiğinin F7 uyarlaması — 10 sorgu (Q01–Q04 + Q02 iki sayfa, yeni Q05–Q09);
+   her derleme aralığı için yalnız o prosedüre sp_recompile → derleme çağrısı → 7 aralığın her biri için 1 ısınma + 5 ölçüm.
+   Derleme sırası: EMPTY → 1d → 365d → ALL (EMPTY önce = parameter sniffing'in en kötü durumu, TD15).
+   Aralıklar: 1d 2025-12-31 · 7d 2025-12-25…31 · 30d 2025-12-02…31 · 90d 2025-10-03…12-31 · 365d 2025 · ALL 2023-12-01…2026-11-30 · EMPTY 2026-12.
+   Sunucu önbelleği temizlenmedi (FREEPROCCACHE/DROPCLEANBUFFERS YOK); sıcak önbellek; tutucu oturum açık.
+   Q05 (usp_GetDataCoverage) parametresizdir: aralık etiketi yalnız tekrar sayacı.
+   Q06 (usp_GetMonthlySalesTrend) matriste aralıkla doğrudan çağrıldı; uygulama bu SP'yi hep 12 aylık pencereyle çağırır (D85).
+2. Dapper / HTTP / Sayfa / Eşzamanlılık (F7_app_runs.csv, F7_concurrency.csv): tests/…/Integration/DashboardF7PerformanceTests.cs,
+   1 ısınma + 7 ölçüm; API Production ortamında test içi Kestrel (127.0.0.1, HTTP); WebUI aynı süreçte, API'ye gerçek Typed HttpClient ile
+   (zaman aşımı 10 sn, üretimdeki gibi). "Data" = DashboardPageService.BuildAsync (8 paralel API çağrısı + JSON), "Page" = GET / → HTML'nin tamamı.
+   Eşzamanlılık: N = 1, 2, 4, 8 sayfa aynı anda (Son 365 gün), 3 tur; ~50 ms aralıkla dm_exec_query_memory_grants örneklendi;
+   RESOURCE_SEMAPHORE beklemesi dm_os_wait_stats'tan önce/sonra okundu (sunucu geneli, sıfırlanmadı).
+Doğrulama: SQL'de her (sorgu, aralık) grubunun sonuç özeti tek (1.720 ölçüm); 365 gün özetleri bağımsız referansla aynı (F7_verify.txt 49/49);
+Dapper/HTTP'de 365 gün ürün ve il özetleri referansla aynı; her sayfada 4 KPI + 5 bölüm "Ready".

@@ -1,11 +1,14 @@
 @model DashboardPageViewModel
 @*
-    Genel Bakış — F6 İSKELETİ (Stitch D-B). Bölümler tasarımdaki sırayla; veriler F7'de API'den
-    (/api/dashboard/kpis, /api/sales-intelligence/top-categories). Hiçbir sayı yok.
+    Genel Bakış — F7 (Stitch D-B, canlı veri). Bölümler tasarımdaki sırayla:
+    başlık + global filtre · veri kapsamı şeridi · 4 KPI · aylık trend · (kategoriler | iller) · (durum donut'u | ürün tablosu).
+    Veri: DashboardPageService → API (bkz. docs/api.md). Razor'da iş kuralı yok; metin ve sınıflar view model'den gelir.
 *@
 <partial name="_PageHeader" model="Model.Header" />
 
-<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-label="Ana göstergeler">
+<partial name="_DataNotice" model="Model.Notice" />
+
+<section class="zn-stagger-inner grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-label="Ana göstergeler">
     @foreach (var kpi in Model.Kpis)
     {
         <partial name="_KpiCard" model="kpi" />
@@ -14,7 +17,19 @@
 
 <partial name="_ChartContainer" model="Model.Trend" />
 
-<partial name="_TableContainer" model="Model.TopCategories" />
+<section class="grid grid-cols-1 xl:grid-cols-2 gap-5" aria-label="Kategori ve il performansı">
+    <partial name="_RankingList" model="Model.Categories" />
+    <partial name="_CityGrid" model="Model.Cities" />
+</section>
+
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-5" aria-label="Sipariş durumu ve ürün performansı">
+    <div class="xl:col-span-4 flex flex-col">
+        <partial name="_StatusDonut" model="Model.Status" />
+    </div>
+    <div class="xl:col-span-8 flex flex-col min-w-0">
+        <partial name="_TableContainer" model="Model.Products" />
+    </div>
+</section>
 
 @section Scripts {
     <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>

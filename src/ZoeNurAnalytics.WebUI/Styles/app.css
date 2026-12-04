@@ -1,7 +1,12 @@
 /*
- * SalesPulse — Tailwind giriş dosyası. Derlenmiş çıktı: wwwroot/css/app.css (elle düzenlenmez).
+ * Zonurix Analytics — Tailwind giriş dosyası. Derlenmiş çıktı: wwwroot/css/app.css (elle düzenlenmez).
  * Fontlar YEREL (wwwroot/lib/fonts); CDN yok. Lisanslar: wwwroot/lib/THIRD-PARTY.md
+ * Motion Design System (F7.1): Styles/motion/*.css — derlemede bu dosyanın İÇİNE gömülür (çıktıda @import kalmaz).
  */
+@import "./motion/motion-tokens.css";
+@import "./motion/motion-utilities.css";
+@import "./motion/motion-components.css";
+@import "./motion/motion-accessibility.css";
 
 @font-face {
   font-family: 'Plus Jakarta Sans';

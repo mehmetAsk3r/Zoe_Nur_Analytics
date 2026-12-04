@@ -1,11 +1,21 @@
 using System.Net.Http.Headers;
 using Microsoft.Extensions.Options;
 using ZoeNurAnalytics.WebUI.Services.Api;
+using ZoeNurAnalytics.WebUI.Services.Dashboard;
 
 namespace ZoeNurAnalytics.WebUI.Extensions;
 
 public static class ServiceRegistrations
 {
+    /// <summary>Bütün API istemcileri aynı adres, zaman aşımı ve JSON kabul başlığıyla çalışır.</summary>
+    private static void ConfigureApiClient(IServiceProvider serviceProvider, HttpClient client)
+    {
+        var options = serviceProvider.GetRequiredService<IOptions<ApiOptions>>().Value;
+        client.BaseAddress = new Uri(options.BaseUrl.TrimEnd('/') + "/");
+        client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+    }
+
     /// <summary>
     /// WebUI'nin bütün kayıtları. WebUI veriye yalnız API üzerinden ulaşır;
     /// Business ve DataAccess katmanlarına referansı yoktur.
@@ -27,13 +37,13 @@ public static class ServiceRegistrations
             .Validate(o => o.TimeoutSeconds is > 0 and <= 100, "Api:TimeoutSeconds 1–100 arasında olmalı.")
             .ValidateOnStart();
 
-        services.AddHttpClient<ISystemApiClient, SystemApiClient>((serviceProvider, client) =>
-        {
-            var options = serviceProvider.GetRequiredService<IOptions<ApiOptions>>().Value;
-            client.BaseAddress = new Uri(options.BaseUrl.TrimEnd('/') + "/");
-            client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
-            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        });
+        services.AddHttpClient<ISystemApiClient, SystemApiClient>(ConfigureApiClient);
+
+        // F7: Genel Bakış — Typed HttpClient (aynı API adresi ve zaman aşımı) + sayfa servisi.
+        // Veri kapsamı (son sipariş günü) statik veri seti için 10 dk önbellekte tutulur (IMemoryCache).
+        services.AddMemoryCache();
+        services.AddHttpClient<IDashboardApiClient, DashboardApiClient>(ConfigureApiClient);
+        services.AddScoped<IDashboardPageService, DashboardPageService>();
 
         return services;
     }

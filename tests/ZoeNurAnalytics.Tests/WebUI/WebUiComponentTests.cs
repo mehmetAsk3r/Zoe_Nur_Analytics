@@ -81,15 +81,15 @@ public class WebUiComponentTests
     [Fact]
     public void PageSkeletons_ContainNoReadyStateAndNoValues()
     {
-        var dashboard = PageSkeletons.Dashboard();
+        // F7: Genel Bakış artık iskelet değil (canlı veri, DashboardViewModelFactory). Kalan iskeletler F8/F9 sayfaları.
         var orders = PageSkeletons.Orders();
         var sales = PageSkeletons.SalesIntelligence();
-        var kpis = dashboard.Kpis.Concat(sales.Kpis).ToList();
+        var kpis = sales.Kpis.ToList();
 
-        Assert.Equal(8, kpis.Count);
+        Assert.Equal(4, kpis.Count);
         Assert.All(kpis, k => { Assert.Equal(ComponentState.Pending, k.State); Assert.Null(k.Value); Assert.Null(k.Change); });
-        Assert.All(new[] { dashboard.Trend, sales.PeriodComparison }, c => { Assert.NotEqual(ComponentState.Ready, c.State); Assert.Null(c.ConfigJson); });
-        Assert.All(new[] { dashboard.TopCategories, orders.Orders, sales.TopCategories }, t => Assert.NotEqual(ComponentState.Ready, t.State));
+        Assert.All(new[] { sales.PeriodComparison }, c => { Assert.NotEqual(ComponentState.Ready, c.State); Assert.Null(c.ConfigJson); });
+        Assert.All(new[] { orders.Orders, sales.TopCategories }, t => Assert.NotEqual(ComponentState.Ready, t.State));
         Assert.False(orders.Filter.IsEnabled);
         Assert.False(sales.Filter.IsEnabled);
         Assert.False(orders.Orders.Pagination!.IsEnabled);

@@ -3,16 +3,16 @@
 ## Çalıştırma
 
 ```powershell
-dotnet test ZoeNurAnalytics.sln                                                        # hepsi (285) — veritabanı gerekir
-dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # birim + mimari + HTTP + WebUI (260), DB gerekmez
-dotnet test ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, yalnız okuma (23)
-dotnet test ZoeNurAnalytics.sln --filter "Category=Performance"                         # Dapper + HTTP süresi (2) — TEK BAŞINA çalıştırın
+dotnet test ZoeNurAnalytics.sln                                                        # hepsi (412) — veritabanı gerekir
+dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # birim + mimari + HTTP + WebUI + DB betikleri (368), DB gerekmez
+dotnet test ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, yalnız okuma (41)
+dotnet test ZoeNurAnalytics.sln --filter "Category=Performance"                         # Dapper + HTTP + F7 sayfa/eşzamanlılık süresi (3) — TEK BAŞINA çalıştırın
 dotnet test ZoeNurAnalytics.sln --filter "FullyQualifiedName~SystemApiClientTests"     # tek sınıf
 ```
 
 - Birim ve mimari testleri veritabanına ve ağa çıkmaz. `HttpClient` testleri `HttpMessageHandler` stub'ı, servis testleri elle yazılmış sahte repository'ler kullanır (mock kütüphanesi yok).
-- **Veritabanı testleri** (D60): bağlantı API User Secrets'taki `ConnectionStrings:ZoeNurAnalyticsDb`'den (ya da `ConnectionStrings__ZoeNurAnalyticsDb` ortam değişkeninden) okunur; yalnız `ZoeNurAnalyticsDb` kabul edilir. Bağlantı yoksa ya da başka veritabanını gösteriyorsa testler **kırmızı** olur — atlanmış ya da başarılı görünmez. Yalnız okuma yapılır (4 SP + iki katalog sorgusu).
-- Ölçüm testi tam paketle birlikte koşarsa sonuç parameter sniffing'den etkilenebilir ([performance.md](performance.md) §8.3, TD15); sayı raporlanacaksa tek başına çalıştırılır.
+- **Veritabanı testleri** (D60): bağlantı API User Secrets'taki `ConnectionStrings:ZoeNurAnalyticsDb`'den (ya da `ConnectionStrings__ZoeNurAnalyticsDb` ortam değişkeninden) okunur; yalnız `ZoeNurAnalyticsDb` kabul edilir. Bağlantı yoksa ya da başka veritabanını gösteriyorsa testler **kırmızı** olur — atlanmış ya da başarılı görünmez. Yalnız okuma yapılır (9 SP + katalog sorguları: kolon sözleşmesi, izinler, bellek tahsisi DMV'leri).
+- Ölçüm testi sayı raporlanacaksa yine **tek başına** çalıştırılır (makine yükü). F6.2'den önce tam pakette boş/ters aralıklı bir test önce koşunca plan bozuluyordu (TD15; paket 3 dk 40 sn sürüyordu); `OPTIMIZE FOR UNKNOWN` sonrası paket **~10 sn** ([performance.md](performance.md) §11). F7'de ölçüm testleri dahil tam paket **1 dk 38 sn** (F7 ölçümü ~1 dk 21 sn; `ZOENUR_F7_PERF_OUTPUT` ortam değişkeni verilirse ham CSV'leri yazar).
 - **HTTP testleri** (F5b, D67): API test içinde gerçek Kestrel ile `127.0.0.1:0`'da, uygulamanın kendi `AddApiServices` + `UseApiPipeline` koduyla başlar (`Api/TestApiHost.cs`); yeni NuGet paketi yok. Veritabanı gerektirmeyen HTTP testlerinde Business servisleri gerçek, repository'ler test çiftidir. SQL Server servisi hiçbir testte durdurulmaz.
 
 ## Test türleri
@@ -26,9 +26,9 @@ dotnet test ZoeNurAnalytics.sln --filter "FullyQualifiedName~SystemApiClientTest
 | SQL tutarlılık | Σ kalem = `Subtotal`, durum–tarih kuralları, hacimler | F2 |
 | Manuel | Faz kapanışında senaryo tablosu | Her faz |
 
-## Mevcut testler (F6: 285 / 285 geçti · 03.12.2026)
+## Mevcut testler (F6.2: 301 / 301 geçti · 04.12.2026)
 
-F0.4'ün 24 testi korunuyor; F5'te 82, F5b'de 55, **F6'da 124** test eklendi (WebUI sayfa/navigasyon/API durumu 28 · bileşen 25 · ön yüz dosyaları 71; hepsi DB'siz).
+F0.4'ün 24 testi korunuyor; F5'te 82, F5b'de 55, F6'da 124, **F6.2'de 16** test eklendi (veritabanı betikleri 10 — DB'siz · canlı DB 6). F6'nın 285 testi değişmeden geçiyor.
 
 | Dosya | Test | Doğruladığı |
 |---|---|---|
@@ -36,14 +36,16 @@ F0.4'ün 24 testi korunuyor; F5'te 82, F5b'de 55, **F6'da 124** test eklendi (We
 | `Business/OrderServiceTests.cs` | 38 | Bütün değerler + token iletimi · varsayılan sayfalama (1/50) · durum 0/6/255 ve eksik · il 0/82/255 ve eksik · il sınırları 1/81 · sayfa no 0/-1/100.001/`int.MaxValue` · sınırlar 1/100.000 · sayfa boyutu 0/10/49/51/1.000/-50 · 25/50/100 · ters tarih · **bütün hatalar tek seferde** · sayfadan fazla satır → hata · **SP kodlarının 7/7 eşlemesi** (mesajda SQL ayrıntısı yok) · iptal yayılır. Her geçersiz durumda repository **hiç çağrılmaz** |
 | `Business/SalesIntelligenceServiceTests.cs` | 4 | İki metotta tarih + token iletimi · geçersiz aralıkta repository çağrılmaz · 10'dan fazla kategori → hata |
 | `Business/BusinessServiceRegistrationTests.cs` | 11 | 7 kaydın yaşam döngüsü (çalıştırıcı Singleton, repository/servis Scoped) · `ValidateScopes` + `ValidateOnBuild` ile çözülme · timeout varsayılanı 30 · 0 ve 301 → `OptionsValidationException` |
-| `Architecture/AssemblyDependencyTests.cs` | 7 | Business derlemesinde ASP.NET Core / Dapper / SqlClient yok · DataAccess'te ASP.NET Core yok · Entity yalnız çalışma zamanı · hiçbir katmanda EF Core yok · **API derlemesinde Dapper/SqlClient yok · 3 analitik controller yalnız Business servis arayüzü alır · bütün action'lar GET** |
+| `Architecture/AssemblyDependencyTests.cs` | 8 | Business derlemesinde ASP.NET Core / Dapper / SqlClient yok · DataAccess'te ASP.NET Core yok · Entity yalnız çalışma zamanı · hiçbir katmanda EF Core yok · **API derlemesinde Dapper/SqlClient yok · 3 analitik controller yalnız Business servis arayüzü alır · bütün action'lar GET** · **F7: WebUI derlemesinde SqlClient/Dapper/Business/DataAccess yok** |
 | `Integration/StoredProcedureIntegrationTests.cs` | 13 | **F3 referansları:** KPI değerleri · Order Explorer s.1 ve s.1.000 SHA-256 (+ 50 satır, sıra SQL'den, durum) · ilk 10 kategori SHA-256 · tekrar oranı · boş aralık: 0'lar ve `null` oranlar · **DTO ↔ SP kolon adı/sırası/tipi 4/4** · Business atlanırsa SP reddi (50706, 50702) tipli istisnaya çevrilir · hazır iptal · çalışan sorgunun iptali |
+| `DataAccess/DatabaseScriptTests.cs` (F6.2) | 10 | `05_procedures.sql`: `OPTION (OPTIMIZE FOR UNKNOWN)` yalnız Q01/Q03/Q04'te (Q02'de 0, başka ipucu/RECOMPILE yok) 4 · 50701–50707 kodları prosedür başına korunmuş 4 · `01_schema.sql` AUTO_CLOSE OFF yalnız `ZoeNurAnalyticsDb` koşuluyla, ROLLBACK IMMEDIATE yok · geri dönüş betiği 4 öncesi tanımı içeriyor, ipucunu içermiyor, onaysız çalışmıyor. Yorumlar ayıklanarak ölçülür |
+| `Integration/PerformanceStabilizationTests.cs` (F6.2) | 6 | Canlı tanımlarda ipucu 3/3 var, `usp_SearchOrders`'ta yok · uygulama DB'sinde `AUTO_CLOSE` kapalı · **önce verinin bittiği tarihten sonraki boş aralık, sonra 2025** → KPI, ilk 10 kategori (SHA-256), tekrar oranı F3 referansıyla birebir |
 | `Integration/DataAccessPerformanceTests.cs` | 1 | 5 senaryo × (1 ısınma + 7 ölçüm); her ölçülen çağrının sonucu referansla aynı |
 | `Api/ApiHttpTests.cs` | 41 | Gerçek HTTP, DB gerekmez: ping · KPI 200 + camelCase + **decimal ölçeği** (`1234.50`) · sipariş filtrelerinin aynen iletilmesi · boş sonuç 200 · **14 Business doğrulama senaryosu** (alan + kod; repository hiç çağrılmaz) · **6 biçim hatası** (`InvalidFormat`, il parametresine enjeksiyon denemesi dahil) · **gerçek SqlClient bağlantı hatası → 503** · zaman aşımı → 504 · SP reddi → 400 · beklenmeyen hata → 500 (Production ve Development; gövdede sızıntı yok) · **istemci iptali repository'ye iner** · POST/PUT/DELETE 405 · bilinmeyen yol 404 · Swagger Dev (5 yol, açıklama, örnek, hata kodları) / Prod 404 · yabancı Host 400 |
 | `Integration/ApiHttpIntegrationTests.cs` | 8 | Gerçek DB + gerçek HTTP: KPI, Order Explorer s.1 ve s.1.000, ilk 10 kategori, tekrar oranı **F3 referansıyla birebir** (JSON'dan geri okunan değerlerle SHA-256) · HTTP sonucu = doğrudan servis sonucu · boş aralık 200 · geçersiz istek 400 |
 | `Integration/DataAccessTimeoutIntegrationTests.cs` | 2 | Gerçek komut zaman aşımı (1 sn + `WAITFOR`) → `DataSourceTimeoutException` · ulaşılamayan sunucu → `DataSourceUnavailableException` |
 | `Integration/ApiPerformanceTests.cs` | 1 | 5 senaryo × (1 ısınma + 7 ölçüm) HTTP; durum, boyut, her yanıt referansla aynı |
-| `WebUI/WebUiPageTests.cs` | 28 | Gerçek HTTP (WebUI gerçek Kestrel, `TestWebUiHost`): 4 rota 200 + başlık + **tek aktif menü öğesi** (masaüstü + mobil) · bilinmeyen yol 404 · menü bağlantıları, mobil menü düğmesi, "İçeriğe geç" · bileşen kataloğu yalnız Development · **API bağlı → rozet, istek başına tek ping** · **API kapalı (gerçek HttpClient, ulaşılamayan adres) → sayfalar 200 + kontrollü mesaj** · Sistem Durumu `data-api-status` · **sahte değer yok** (Ready yok, canvas yok, satır yok, ₺/% + rakam yok, tasarımdaki sahte metinler yok) · yalnız yerel kaynak, Bootstrap/jQuery yok · Chart.js yalnız grafik sayfalarında · yerel dosyalar sunuluyor · şablon kalıntıları 404 · hata sayfası ayrıntısız |
+| `WebUI/WebUiPageTests.cs` | 27 | Gerçek HTTP (WebUI gerçek Kestrel, `TestWebUiHost`): 4 rota 200 + başlık + **tek aktif menü öğesi** (masaüstü + mobil) · bilinmeyen yol 404 · menü bağlantıları, mobil menü düğmesi, "İçeriğe geç" · bileşen kataloğu yalnız Development · **API bağlı → rozet, istek başına tek ping** · **API kapalı (gerçek HttpClient, ulaşılamayan adres) → sayfalar 200 + kontrollü mesaj** · Sistem Durumu `data-api-status` · **sahte değer yok** (Ready yok, canvas yok, satır yok, ₺/% + rakam yok, tasarımdaki sahte metinler yok) · yalnız yerel kaynak, Bootstrap/jQuery yok · Chart.js yalnız grafik sayfalarında · yerel dosyalar sunuluyor · şablon kalıntıları 404 · hata sayfası ayrıntısız |
 | `WebUI/WebUiComponentTests.cs` | 25 | Rozet renkleri (5 durum, rehber §2) · sayfalama hesabı (4 durum + pasif) · navigasyon aktifliği · sayfa iskeletlerinde Ready/değer yok · **gerçek Razor çıktısı** (test derlemesindeki `ComponentTestController`): KPI değeri yalnız Ready'de · rozet · durum bileşenleri `role` · sayfalama aralığı ve pasif düğmeler · **grafik yapılandırmasındaki `<script>` kodlanıyor** · tablo durumu kaydırma alanı dışında · filtre pasif/etkin · çekmece `role="dialog"` |
 | `WebUI/FrontendAssetTests.cs` | 71 | **Derlenmiş CSS her bileşen sınıfını içeriyor** (Tailwind safelist; 50 bileşen sınıfı + 5 kabuk sınıfı) · CSS yalnız yerel font · `tailwind.config.js` D-B token'ları · yerel kütüphaneler + lisanslar · THIRD-PARTY envanteri · Bootstrap/jQuery klasörleri yok · `Views`'ta `Html.Raw(` ve dış URL yok · WebUI derlemesi Business/DataAccess/Dapper/SqlClient referans etmiyor |
 | `DataAccess/DataAccessServiceRegistrationTests.cs` | 5 | Fabrika singleton · her çağrıda yeni, kapalı `SqlConnection` · bağlantı cümlesi eksikse açılışta hata (null/boş/boşluk) |
@@ -157,3 +159,64 @@ Gerçek **Chrome** (Playwright 1.65, `channel=chrome`, geçici sanal ortamda; pr
 | `Host: evil.example` | 400 | ✅ |
 | WebUI, API açık | 200 · `Connected` | ✅ |
 | WebUI, API kapalı | 200 · `Unavailable` · hata sayfası yok | ✅ |
+
+## F7 eklemeleri (04.12.2026 · 412 / 412 geçti, şarjda)
+
+Önceki 301 testin hiçbiri silinmedi; **üçü F7'nin gerçek değişikliğine uyarlandı** (iddia gevşetilmedi, yeni duruma taşındı):
+
+| Test | F6'da | F7'de | Neden |
+|---|---|---|---|
+| `WebUiPageTests` başlık iddiası | `· SalesPulse` | `· Zonurix Analytics` | Marka (D83) |
+| `WebUiPageTests.Pages_ShowNoAnalyticValues` | `/` dahil 4 sayfa | `/` çıkarıldı (27 test) | Genel Bakış artık canlı veri gösteriyor; "sahte değer yok" iddiası `DashboardPageTests`'te API kapalı/boş senaryolarıyla sürüyor |
+| `WebUiComponentTests` iskelet testi | Genel Bakış + Satış Analitiği iskeletleri (8 KPI) | Yalnız Sipariş Yönetimi + Satış Analitiği iskeletleri (4 KPI); aynı iddialar (Ready yok, değer yok, filtre/sayfalama pasif) | `PageSkeletons.Dashboard` kaldırıldı (sayfa canlı) |
+
+| Dosya | Test | Doğruladığı |
+|---|---|---|
+| `Business/DashboardF7ServiceTests.cs` | 14 | Trend penceresi = bitiş ayı dahil 12 takvim ayı (D85) · SP pencereyle çağrılır, token iletilir · kısmi son ay ve seçimle kesişen aylar işaretlenir · **veritabanının döndürmediği ay sıfırla uydurulmaz** · ters aralık ve > 1.100 gün yeni uçlarda repository'ye ulaşmadan reddedilir · kapsam olduğu gibi döner · veri kaynağı hataları yeni uçlarda da tipli istisnaya çevrilir |
+| `Api/DashboardF7ApiTests.cs` | 19 | Gerçek HTTP, DB gerekmez: 5 uç 200 + ISO tarih + camelCase + decimal ölçeği · boş sonuç 200 (4 uç) · ters/uzun/eksik/bozuk tarih → 400, repository çağrılmaz (4 uç) · 503/504 ayrıntısız (4 uç) · gerçek SqlClient hatası → 503 · POST/DELETE 405 · Swagger başlığı "Zonurix Analytics API" + 5 yol + SP adları |
+| `WebUI/DashboardModelTests.cs` | 40 | Tarih filtresi: "Bugün" = veri tarihi ve yazılır · bilinmeyen/eksik aralık → YTD · kapsam yoksa hazır aralık tahmin edilmez · özel aralık aynen korunur, kısmi kapsam açıklanır · sınır API ile aynı (1.100) · **önceki dönem eşit uzunlukta, hemen önce ve yalnız kapsam içinde** (Aralık 2026'da sahte −%100 yakalandı → düzeltildi) · yüzde değişim gerçek önceki değere göre, karşılaştırılabilir değer yoksa uydurulmaz · çubuk yüzdesi · ₺ `tr-TR` biçimi · geçersiz filtre → her yerde hata · kapsam yok → Unavailable · **Typed HttpClient:** camelCase okuma + değişmez tarih biçimi, HTTP kodu → bileşen durumu, 400 mesajı, bağlantı reddi → Unavailable, zaman aşımı → Timeout, okunamayan gövde → Error, çağıran iptali yutulmaz |
+| `WebUI/DashboardPageTests.cs` | 25 | Gerçek Razor + gerçek Kestrel (`TestWebUiHost` + `FakeDashboardApiClient`): canlı veriyle her bölüm · varsayılan YTD ve **her uç aynı aralıkla bir kez** · Tüm Veri'de oran uydurulmaz · özel aralık değiştirilmez · bozuk tarih sayfayı düşürmez · geçersiz aralıkta rapor ucu çağrılmaz · **API kapalı → 200, her bölüm Unavailable, sayı yok** · zaman aşımı kendi durumu · bir ucun hatası diğerlerini gizlemez · **gerçek sıfır 0, tanımsız ortalama Empty** · sunucu çizimi asla busy değil, her bölümde yükleniyor katmanı · **XSS:** API metni ve grafik JSON'u HTML kodlanıyor · marka her sayfada Zonurix, eski ad görünmüyor |
+| `Integration/DashboardF7IntegrationTests.cs` | 12 | Gerçek DB: kapsam (01.12.2023–30.11.2026, 2.000.000) · trend, il, durum, ürün 2025 sonuçları **bağımsız referans sorgularıyla SHA-256 birebir** · Σ trend cirosu/siparişi = KPI · Σ durum = KPI toplam sipariş · boş aralık (Aralık 2026) · **DTO ↔ SP kolon sözleşmesi 5/5** · 5 SP'de EXECUTE **yalnız** `app_salespulse_reader` |
+| `Integration/DashboardF7PerformanceTests.cs` | 1 | Dapper (5 uç × 5 aralık) · HTTP (8 uç × 5 aralık) · sayfa verisi ve tam sayfa (7 aralık) · eşzamanlılık N = 1/2/4/8 + bellek tahsisi DMV örneklemesi; her ölçülen sonuç referansla ve "Ready" durumuyla doğrulanır ([performance.md](performance.md) §12) |
+
+Yardımcılar: `WebUI/FakeDashboardApiClient.cs` (çağrı kaydı, durum enjeksiyonu), `Business/FakeRepositories.cs` (+5 metot), `WebUI/TestWebUiHost.cs` (dashboard istemcisi ve zaman aşımı parametresi).
+
+### F7 (04.12.2026) — tarayıcı testleri (C# testlerinden AYRI)
+
+Gerçek **Chrome** (Playwright, `channel=chrome`, geçici sanal ortam; projeye bağımlılık eklenmedi), gerçek süreçler (API 7110 + WebUI 7120, HTTPS, Development), canlı veritabanı. Ham rapor: [ui/f7/tarayici-dogrulama-raporu.json](ui/f7/tarayici-dogrulama-raporu.json) · görüntüler: [ui/f7/](ui/f7/)
+
+| Senaryo | Sonuç |
+|---|---|
+| 5 çözünürlük (1920×1080 · 1440×900 · 1024×768 · 768×1024 · 390×844) | Yatay taşma **0** · 4 KPI + 5 bölüm **9/9 Ready** · 2 grafik çizili (trend 12 ay × 2 veri seti, halka 5 dilim) · ilk 10 kategori/il, 10 ürün satırı |
+| Üst çubuk | 5/5 görünür, `position: fixed`; 1.500 px kaydırma sonrası yine üstte · marka bağlantısı "Zonurix Analytics" görünür · `<title>` "Genel Bakış · Zonurix Analytics" |
+| Kontrast (WCAG AA, 5 çözünürlükte, görünür etkin metin) | **İlk koşuda 7 ihlal bulundu** (pasif filtre sekmeleri 4,38:1, "Bugün" açıklaması 4,44:1 — `#64748b` gri zeminde) → `text-slate-600` (#475569) yapıldı → **0 ihlal** |
+| KPI değişim rozeti | **İlk koşuda 1280–1440 px'te ciro rozeti kartın dışına taşıyordu** (₺9.315.820.007 uzun) → değer satırı `flex-wrap`, rozet `whitespace-nowrap` → her genişlikte tam görünür |
+| Filtre: "Son 30 Gün" tıklaması | 9/9 bölümde yükleniyor örtüsü (`aria-busy`) → yeni sayfa `?range=30d`, örtü 0, KPI'lar değişti (628.973 → 106.246 sipariş) |
+| Özel aralık formu: 2025 | KPI = API = bağımsız referans: 671.898 · ₺7.515.908.889,11 · 69.837 · ₺12.575,41 · önceki dönem 02.01.2024–31.12.2024 |
+| Bugün / Tüm Veri | "Bugün" = 30.11.2026 ve ekranda açıklanıyor · Tüm Veri'de önceki dönem yok → oran yazılmıyor, nedeni şeritte |
+| Boş aralık (Aralık 2026) | Tarih değiştirilmedi · "kapsam dışında" uyarısı · 4 bölüm Empty · trend penceredeki veriyle · AOV Empty (tanımsız) |
+| Ters aralık | Rose hata şeridi, 9/9 Error, grafik yok, API'ye istek yok |
+| API kapalı (yalnız WebUI çalışıyor) | Sayfa **200**, 9/9 **Unavailable**, hiçbir sayı yok, kontrast ihlali 0 |
+| Mobil (390) | Çekmece açılıyor, odak içeride, aktif öğe Genel Bakış, Esc kapatıyor · 8 filtre bağlantısı erişilebilir (sekme şeridi yatay kayar) |
+| Ağ | Dış istek 0 · **tarayıcıdan API'ye istek 0** (D90) · konsol hatası 0 · başarısız istek 0 |
+| Stitch ile yan yana (1280 px, 2×) | [14-karsilastirma-stitch-DB.png](ui/f7/14-karsilastirma-stitch-DB.png); farklar [frontend.md](frontend.md) §8.6 |
+
+## F7.1 eklemeleri (04.12.2026 · 463 / 463 geçti, şarjda · build 0 uyarı / 0 hata)
+
+Önceki 412 testin **hiçbiri değişmedi ve silinmedi** (F7.1 sırasında 4'ü kırmızıya döndü: boş `class=""` yazılıyordu → test değil **kod** düzeltildi, `ShellPreferences.HtmlClass` tercih yoksa `null`). DB gerektirmeyen: 419.
+
+| Dosya | Test | Doğruladığı |
+|---|---|---|
+| `WebUI/MotionSystemTests.cs` | 51 | **Token tek kaynak** (11 token yalnız `motion-tokens.css`'te tanımlı) · talimat aralıkları (grafik/sayaç 600–900 ms, ötelem 40–70 ms) · Tailwind varsayılan geçişi token'dan · `app.css` dört dosyayı içe alır · **derlenmiş CSS** 11 parça (token, keyframe, `@view-transition`, hareketi azalt medya sorgusu + kullanıcı sınıfı, kompakt kenar çubuğu, ikon kutusu 1em, tuval kabı) ve `@import` yok, azaltılmışta sayfa geçişi kapalı · **betik sırası** motor → … → app.js · 5 motion betiğinde dış URL / `eval` / `new Function` / `innerHTML` / motor dışı `addEventListener` yok · `chart-setup.js` ve `app.js` **modül olarak kaydoluyor** · sayaç `getBoundingClientRect` kullanmıyor · Chart.js varsayılanı nesneyle değiştirilmiyor · **çerez → `<html>` sınıfı** (5 durum, tanınmayan değer yok sayılır) · tercih yokken `<html lang="tr">` · tercih varken sınıf + `aria-pressed=true` + `aria-expanded=false` **ilk çizimde** · Ready KPI'da değişmez kültürde sayaç öznitelikleri + `sr-only` değer · Error/Timeout'ta **sayaç yok, "Tekrar dene" var** · Boş'ta sayaç yok, tekrar dene yok, gerçek sıfır sayaçlı · `CountAttributes` tr-TR kültüründe bile noktalı · lejant düğmeleri yalnız Ready grafikte · katalogda çekmece/modal/akordeon · çekmece `<body>`'ye taşınıyor |
+
+### F7.1 (04.12.2026) — gerçek tarayıcı testleri (C# testlerinden AYRI)
+
+Betik **repoda**: [`tools/browser-validation/f71_motion_validation.py`](../tools/browser-validation/f71_motion_validation.py) (Python + Playwright, yüklü Chrome; projeye bağımlılık eklenmedi). Gerçek süreçler (API 7110 + WebUI 7120, Development), canlı veritabanı.
+
+| Mod | Kapsam | Sonuç |
+|---|---|---|
+| `live` | 5 çözünürlük × 4 sayfa (taşma, kontrast, durumlar, sayaç = sunucu, grafik sayısı, eksen başlığı, CLS, uzun görev) + 15 etkileşim senaryosu (açılış, sayaç, filtre, grafik, sayfa geçişi, kenar çubuğu, kartlar, mobil menü, hareketi azalt ×2, hızlı filtre, geri/ileri, klavye, dinleyici temizliği, katalog) + konsol/ağ | **75 / 75** · 4 ekran kaydı |
+| `apidown` | Yalnız WebUI: Bağlantı yok durumları, sayaç yok, ikon/dürtme, Tekrar dene, kontrast | **9 / 9** · 1 ekran kaydı |
+
+Rapor ve ilk koşularda yakalanıp düzeltilen 3 hata: [ui/f7.1/visual-validation-report.md](ui/f7.1/visual-validation-report.md) · ham: [ui/f7.1/browser-validation.json](ui/f7.1/browser-validation.json).
+Performans/kare süresi betikleri: `f71_frontend_perf.py` · `f71_long_frames.py` · `f71_frame_timing.py` ([performance.md](performance.md) §13).

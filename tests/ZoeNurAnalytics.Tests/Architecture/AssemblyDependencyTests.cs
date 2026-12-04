@@ -85,6 +85,20 @@ public class AssemblyDependencyTests
     }
 
     [Fact]
+    public void WebUI_HasNoSqlDapperBusinessOrDataAccessDependency()
+    {
+        // F7: Genel Bakış canlı veriyi YALNIZ REST API'den alır (Typed HttpClient); WebUI veritabanına bağlanamaz.
+        var references = ReferencedAssemblies(typeof(ZoeNurAnalytics.WebUI.Services.Dashboard.DashboardPageService).Assembly);
+
+        Assert.DoesNotContain("Dapper", references);
+        Assert.DoesNotContain("Microsoft.Data.SqlClient", references);
+        Assert.DoesNotContain("System.Data.SqlClient", references);
+        Assert.DoesNotContain("ZoeNurAnalytics.Business", references);
+        Assert.DoesNotContain("ZoeNurAnalytics.DataAccess", references);
+        Assert.Contains("ZoeNurAnalytics.Entity", references);
+    }
+
+    [Fact]
     public void NoLayer_UsesEntityFramework()
     {
         var assemblies = new[] { typeof(DateRangeRequest).Assembly, typeof(DashboardRepository).Assembly, typeof(DashboardService).Assembly };

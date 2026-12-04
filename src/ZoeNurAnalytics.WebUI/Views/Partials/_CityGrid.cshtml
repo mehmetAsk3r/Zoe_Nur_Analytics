@@ -1,0 +1,49 @@
+@model CityGridModel
+@*
+    İl kutucukları — Stitch D-B "Satışlara Göre İlk 10 İl (Türkiye)" (plaka · il · sipariş · pay).
+    "Harita Detayı" R10 gereği kapsam dışı: düğme pasif ve "Pasif" rozetiyle işaretli.
+*@
+<section class="zn-card group relative bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/60 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between"
+         aria-labelledby="@(Model.Id)-title" data-zn-section data-state="@Model.State" aria-busy="false">
+    <partial name="_SectionLoading" />
+    <div>
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+                <h3 id="@(Model.Id)-title" class="text-base font-bold text-on-surface">@Model.Title</h3>
+                <p class="text-xs text-on-surface-variant">@Model.Subtitle</p>
+            </div>
+            @if (Model.MapBadge is not null)
+            {
+                <button type="button" disabled aria-disabled="true" title="@Model.MapBadge.Title"
+                        class="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 cursor-not-allowed">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">map</span>
+                    <span>Harita Detayı</span>
+                    <partial name="_Badge" model="Model.MapBadge" />
+                </button>
+            }
+        </div>
+        @if (Model.State == ComponentState.Ready)
+        {
+            <ol class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                @foreach (var city in Model.Items)
+                {
+                    var tile = ComponentStyles.CityTile(city.IsTop);
+                    <li class="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/60 transition-colors flex items-center justify-between gap-2" title="Ciro: @city.RevenueText">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 shrink-0 rounded-lg @tile.Plate font-bold text-center font-mono leading-7 text-xs" aria-label="Plaka @city.PlateCode">@city.PlateCode</span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 leading-tight truncate">@city.Name</p>
+                                <p class="font-mono text-[11px] text-slate-500">@city.OrdersText · @city.RevenueText</p>
+                            </div>
+                        </div>
+                        <span class="shrink-0 px-2 py-0.5 rounded-full text-xs @tile.Share font-bold">@city.ShareText</span>
+                    </li>
+                }
+            </ol>
+        }
+        else
+        {
+            <partial name="_ComponentState" model="(Model.State, Model.StateMessage)" />
+        }
+    </div>
+</section>

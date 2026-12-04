@@ -6,14 +6,14 @@
 
 <partial name="_FilterBar" model="Model.Filter" />
 
-<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-label="Karşılaştırmalı göstergeler">
+<section class="zn-stagger-inner grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-label="Karşılaştırmalı göstergeler">
     @foreach (var kpi in Model.Kpis)
     {
         <partial name="_KpiCard" model="kpi" />
     }
 </section>
 
-<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
     <partial name="_ChartContainer" model="Model.PeriodComparison" />
     <partial name="_TableContainer" model="Model.TopCategories" />
 </div>

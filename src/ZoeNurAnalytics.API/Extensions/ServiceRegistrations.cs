@@ -35,7 +35,7 @@ public static class ServiceRegistrations
         {
             options.SwaggerDoc("v1", new OpenApiInfo
             {
-                Title = "SalesPulse API (ZoeNur Analytics)",
+                Title = "Zonurix Analytics API",
                 Version = "v1",
                 Description =
                     "Salt okunur e-ticaret analitiği. Bütün uçlar GET'tir; veri yazma yoktur. " +

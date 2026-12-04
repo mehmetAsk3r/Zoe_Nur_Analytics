@@ -1,11 +1,12 @@
-# SalesPulse — E-Commerce Analytics Platform
+# Zonurix Analytics — E-Commerce Analytics Platform
 
-> **SalesPulse Dapper** · teknik ad: **ZoeNur Analytics**
+> *Intelligence Through Data*
+> Ürün adı: **Zonurix Analytics** (F7, D83) · case adı: **SalesPulse Dapper** · teknik ad: **ZoeNur Analytics** (solution, projeler, veritabanı — değişmedi)
 > M&Y Yazılım Eğitim Akademi · 7. Proje — Dapper Case
 
 ## Vizyon
 
-SalesPulse, milyonlarca siparişi olan bir e-ticaret işletmesinin satış eğilimlerini, müşteri davranışlarını, ürün/kategori performansını ve bölgesel satışlarını tek panelden izlemesini sağlayan **salt okunur** bir analitik ve karar destek uygulamasıdır.
+Zonurix Analytics, milyonlarca siparişi olan bir e-ticaret işletmesinin satış eğilimlerini, müşteri davranışlarını, ürün/kategori performansını ve bölgesel satışlarını tek panelden izlemesini sağlayan **salt okunur** bir analitik ve karar destek uygulamasıdır.
 
 ## Projenin amacı
 
@@ -13,7 +14,7 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 
 ## Mevcut durum
 
-> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2), SQL performans çalışması (F3–F4), Dapper veri erişim + iş katmanı (F5), REST API (F5b) ve **ön yüz temeli (F6: tasarım sistemi, uygulama kabuğu, bileşenler)** tamamlandı. Ekranlar henüz veri göstermiyor; analitik bölümler hangi fazda bağlanacağını yazıyor (F7–F9).
+> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2), SQL performans çalışması (F3–F4), Dapper veri erişim + iş katmanı (F5), REST API (F5b), ön yüz temeli (F6), plan kararlılığı (F6.2) ve **Genel Bakış ekranı canlı veriyle (F7)** tamamlandı. Order Explorer (F8) ve Sales Intelligence (F9) ekranları henüz veri göstermiyor; hangi fazda bağlanacaklarını yazıyorlar.
 
 | Hazır | Henüz yok |
 |---|---|
@@ -21,13 +22,14 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 | Veritabanı şeması: 8 tablo, kısıtlar, 57 kısıt testi | Uygulama login'i `salespulse_app` (onay bekliyor) |
 | **2.000.000 sipariş** · 3.614.558 kalem · 100.000 müşteri (sentetik) | — |
 | Tablolar arası 19 tutarlılık kuralı + 22 dağılım testi | — |
-| 4 stored procedure · 3 performans indeksi · en düşük yetkili rol | Parameter sniffing düzeltmesi (TD15) — karar bekliyor |
-| **Dapper repository'leri (3) + iş servisleri (3)**: doğrulama, SP hata çevirisi, iptal; sonuçlar F3 referansıyla birebir | — |
+| **9 stored procedure** (F7'de +5) · 3 performans indeksi (F7'de yeni indeks yok) · en düşük yetkili rol · **plan kararlılığı** (F6.2: `OPTIMIZE FOR UNKNOWN`, `AUTO_CLOSE OFF`) | — |
+| **Dapper repository'leri (3) + iş servisleri (3)** (F7'de dashboard repository/servisine 5 metot): doğrulama, SP hata çevirisi, iptal; sonuçlar F3 referansıyla birebir | — |
 | Ölçülmüş optimizasyon: A → nihai, ×9–×111 (5/5 hedef) | — |
 | Bağlantı fabrikası ve DI altyapısı | — |
-| **REST API:** 4 salt okunur GET ucu + ping, ProblemDetails hata zinciri (400/503/504), Swagger (Development) — [docs/api.md](docs/api.md) | Dashboard, Order Explorer, Sales Intelligence ekranları (F7–F9) |
-| **Ön yüz (F6):** Stitch D-B tasarım sistemi (Tailwind v3.4, yerel font ve ikonlar, CDN yok) · kenar çubuğu + üst bar + mobil çekmece · 10 bileşen · Chart.js altyapısı — [docs/frontend.md](docs/frontend.md) | Ekranlarda canlı veri (F7–F9) |
-| 285 otomatik test (260 birim/mimari/HTTP/WebUI + 23 gerçek DB + 2 ölçüm) + gerçek tarayıcı doğrulaması | — |
+| **REST API:** 9 salt okunur GET ucu + ping (F7'de +5), ProblemDetails hata zinciri (400/503/504), Swagger (Development) — [docs/api.md](docs/api.md) | Order Explorer, Sales Intelligence ekranları (F8–F9) |
+| **Ön yüz (F6):** Stitch D-B tasarım sistemi (Tailwind v3.4, yerel font ve ikonlar, CDN yok) · kenar çubuğu + üst bar + mobil çekmece · bileşenler · Chart.js — [docs/frontend.md](docs/frontend.md) | — |
+| **Genel Bakış (F7):** 4 KPI (önceki döneme göre değişim yalnız gerçek önceki dönem varsa) · 12 aylık trend · ilk 10 kategori · ilk 10 il · durum dağılımı · ilk 10 ürün · verinin son gününe sabitlenmiş tarih filtresi · bölüm durumları (yükleniyor/hazır/boş/hata/erişilemiyor/zaman aşımı) | Dışa aktarma, harita detayı (F8+) |
+| **412 otomatik test** (368 birim/mimari/HTTP/WebUI/DB betiği + 41 gerçek DB + 3 ölçüm) + gerçek tarayıcı doğrulaması (5 ekran boyutu) | — |
 
 Ayrıntı: [docs/roadmap.md](docs/roadmap.md) · Case uyumu: [docs/case-compliance.md](docs/case-compliance.md)
 
@@ -95,7 +97,9 @@ Varsayımlar, sonuçlar ve tekrar üretilebilirlik kanıtı: [docs/data-generati
 
 C# veri erişim katmanı (Dapper) ve HTTP katmanı bu sürelere kayda değer bir ek yük getirmedi: Dapper ile HTTP yanıtı aynı koşuda ölçüldüğünde fark ölçüm oynaklığı içinde (~0–1 ms en küçük değerlerde). Süreyi belirleyen SQL; en ağır uç ilk 10 kategori (~0,3 sn).
 
-**Açık risk:** stored procedure planı ilk çağrının tarih aralığına göre derlenir (parameter sniffing). Dar bir aralık önce gelirse kategoriler raporu ~7,5 sn'ye çıkıyor; düzeltme karar bekliyor (TD15).
+**Plan kararlılığı (F6.2):** stored procedure planı ilk çağrının tarih aralığına göre derleniyordu (parameter sniffing): boş bir aralık önce gelirse ilk 10 kategori **7,5 sn**, KPI ve tekrar oranı ~0,5 sn sürüyordu. Tarih alan üç rapora `OPTION (OPTIMIZE FOR UNKNOWN)` eklendi ve veritabanında `AUTO_CLOSE` kapatıldı; artık her sorgunun tek planı var ve hangi aralık önce gelirse gelsin 365 günlük rapor 26–231 ms (SQL, Dapper ve HTTP'de ölçüldü, sonuçlar birebir aynı). Bedeli: tüm veri aralığında en iyi plana göre %7–17 yavaş.
+
+**Genel Bakış (F7):** beş yeni sorgunun her biri 365 günde ≤ 225 ms (SQL, en kötü derleme sırası); sayfa 8 paralel API çağrısıyla dolar, tek kullanıcıda 365 gün **0,33 sn**, tüm veri 0,78 sn. Sınır: SQL Express'in sorgu belleği (5,2 GB) nedeniyle **8 eşzamanlı** açılışta istekler kuyruğa giriyor (sayfa ~1,4 sn) — TD18, öneri aşamasında.
 
 Ayrıntı: [docs/performance.md](docs/performance.md)
 
@@ -124,6 +128,8 @@ sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\04_indexes.sq
 sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\05_procedures.sql
 $env:SALESPULSE_APP_PASSWORD = 'unused'   # CreateLogin=0 iken kullanılmaz
 sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\08_app_login.sql -v CreateLogin=0 SelfTest=1
+# 5) F7 Genel Bakış prosedürleri (rolden sonra; izin yalnız app_salespulse_reader'a)
+sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -v SelfTest=1 -i database\09_dashboard_procedures.sql
 ```
 
 Login oluşturma (`CreateLogin=1`) güçlü bir şifreyi yalnız `SALESPULSE_APP_PASSWORD` ortam değişkeninden okur; şifre hiçbir dosyaya yazılmaz.
@@ -144,8 +150,8 @@ dotnet user-secrets set "ConnectionStrings:ZoeNurAnalyticsDb" "<bağlantı cüml
 
 ```powershell
 dotnet build ZoeNurAnalytics.sln
-dotnet test  ZoeNurAnalytics.sln                                                        # 285 test, veritabanı gerekir
-dotnet test  ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # 260 test, DB gerekmez
+dotnet test  ZoeNurAnalytics.sln                                                        # 463 test, veritabanı gerekir
+dotnet test  ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # 419 test, DB gerekmez
 ```
 
 Veritabanı testleri bağlantı bulamazsa **başarısız** olur (atlanmış görünmez). Ayrıntı: [docs/testing.md](docs/testing.md).
@@ -166,9 +172,14 @@ GET /api/dashboard/kpis?startDate=2025-01-01&endDate=2025-12-31
 GET /api/orders?startDate=2025-01-01&endDate=2025-12-31&cityId=34&status=3&pageNumber=1&pageSize=50
 GET /api/sales-intelligence/top-categories?startDate=2025-01-01&endDate=2025-12-31
 GET /api/sales-intelligence/repeat-customer-rate?startDate=2025-01-01&endDate=2025-12-31
+GET /api/dashboard/data-coverage
+GET /api/dashboard/sales-trend?startDate=2025-01-01&endDate=2025-12-31
+GET /api/dashboard/top-cities?startDate=2025-01-01&endDate=2025-12-31
+GET /api/dashboard/order-status-distribution?startDate=2025-01-01&endDate=2025-12-31
+GET /api/dashboard/top-products?startDate=2025-01-01&endDate=2025-12-31
 ```
 
-WebUI açılış sayfası **Genel Bakış**'tır. Her sayfanın kenar çubuğunda API bağlantı durumu görünür (ayrıntı: **Sistem Durumu**, `/Home`); API kapalıysa sayfalar yine açılır, rozet "Bağlı değil" der.
+WebUI açılış sayfası **Genel Bakış**'tır (varsayılan aralık: yılbaşından verinin son gününe, 01.01–30.11.2026; adres parametreleri `?range=today|7d|30d|90d|365d|ytd|all|custom&start=&end=`). Her sayfanın kenar çubuğunda API bağlantı durumu görünür (ayrıntı: **Sistem Durumu**, `/Home`); API kapalıysa sayfalar yine açılır, rozet "Bağlı değil" der.
 
 **Ön yüz CSS'i** (Tailwind CSS v3.4 Standalone CLI, Node.js gerekmez). Derlenmiş `app.css` depoda olduğu için yalnız stil değiştirirken gerekir:
 
@@ -177,9 +188,16 @@ WebUI açılış sayfası **Genel Bakış**'tır. Her sayfanın kenar çubuğund
 ./tools/tailwind/tailwind.ps1 -Watch     # geliştirme sırasında
 ```
 
+**Hareket sistemi (F7.1).** Bütün ekranlar ortak token'lı animasyon ve etkileşim dilini kullanır (sayfa geçişleri, KPI sayaçları, grafik geçişleri, kompakt kenar çubuğu, yükleniyor geri bildirimi, çekmece/modal). Üst çubuktaki düğme ya da işletim sistemi tercihi **hareketi azaltır**; içerik animasyona bağlı değildir. Kurallar: [docs/design/MOTION_SYSTEM.md](docs/design/MOTION_SYSTEM.md). Gerçek tarayıcı doğrulaması (uygulamalar çalışırken, Python + Playwright + yüklü Chrome; proje bağımlılığı değildir):
+
+```powershell
+python tools/browser-validation/f71_motion_validation.py live      # 5 çözünürlük + etkileşimler → docs/ui/f7.1/
+python tools/browser-validation/f71_motion_validation.py apidown   # yalnız WebUI çalışırken
+```
+
 ## Yol haritası
 
-F0 Altyapı → F1 Şema → F2 Veri üretimi → F3 İlk ölçüm → F4 İndeks + SP → F5 DataAccess/Business → F5b API → F6 UI kabuğu → F7 Dashboard → F8 Order Explorer → F9 Sales Intelligence → F10 Teslim.
+F0 Altyapı → F1 Şema → F2 Veri üretimi → F3 İlk ölçüm → F4 İndeks + SP → F5 DataAccess/Business → F5b API → F6 UI kabuğu → F7 Dashboard ✅ → F7.1 Hareket sistemi ✅ → F8 Order Explorer → F9 Sales Intelligence → F10 Teslim.
 Ayrıntı ve durum: [docs/roadmap.md](docs/roadmap.md)
 
 ## Teknik sınırlamalar
@@ -191,4 +209,4 @@ Ayrıntı ve durum: [docs/roadmap.md](docs/roadmap.md)
 
 ## Bu README'de sonradan doldurulacak bölümler
 
-Case §08 gereği: ekran görüntüleri (F10). (Tablo ilişkileri F1'de, veri üretim yöntemi F2'de, performans bulguları F4'te eklendi.)
+Case §08 gereği: ekran görüntüleri (F10). F7 Genel Bakış ekran görüntüleri (5 ekran boyutu): [docs/ui/f7/](docs/ui/f7/). F7.1 hareket sistemi görüntü ve ekran kayıtları: [docs/ui/f7.1/](docs/ui/f7.1/). (Tablo ilişkileri F1'de, veri üretim yöntemi F2'de, performans bulguları F4'te eklendi.)

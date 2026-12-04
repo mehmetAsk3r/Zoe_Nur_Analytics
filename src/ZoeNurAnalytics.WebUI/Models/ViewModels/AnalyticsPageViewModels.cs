@@ -2,12 +2,7 @@ using ZoeNurAnalytics.WebUI.Models.Components;
 
 namespace ZoeNurAnalytics.WebUI.Models.ViewModels;
 
-/// <summary>Genel Bakış (F6 iskeleti). KPI ve grafikler F7'de API'ye bağlanır; şimdi "Henüz bağlanmadı" gösterir.</summary>
-public sealed record DashboardPageViewModel(
-    PageHeaderModel Header,
-    IReadOnlyList<KpiCardModel> Kpis,
-    ChartContainerModel Trend,
-    TableContainerModel TopCategories);
+// Genel Bakış (F7) modeli: Models/Dashboard/DashboardViewModels.cs (DashboardPageViewModel).
 
 /// <summary>Sipariş Yönetimi / Order Explorer (F6 iskeleti; nihai ekran F8).</summary>
 public sealed record OrderExplorerPageViewModel(

@@ -1,7 +1,7 @@
 # API Sözleşmesi
 
-SalesPulse REST API'sinin **tek** sözleşme dokümanı (F5b, 03.12.2026). Swagger (yalnız Development) aynı bilgiyi koddan üretir: `https://localhost:7110/swagger`.
-Kararlar: [decisions.md](decisions.md) D63–D69 · Hata kodlarının SQL karşılıkları: [database-schema.md](database-schema.md) §6 · Ölçüm: [performance.md](performance.md) §9.
+**Zonurix Analytics** REST API'sinin **tek** sözleşme dokümanı (F5b, 03.12.2026; F7 uçları 04.12.2026). Teknik adlar (`ZoeNurAnalytics.*`, veritabanı) değişmedi (D83). Swagger (yalnız Development) aynı bilgiyi koddan üretir: `https://localhost:7110/swagger`.
+Kararlar: [decisions.md](decisions.md) D63–D69, F7: D84–D87 · Hata kodlarının SQL karşılıkları: [database-schema.md](database-schema.md) §6 · Ölçüm: [performance.md](performance.md) §9, §11, §12.
 
 ## 1. Genel kurallar
 
@@ -25,13 +25,20 @@ Kararlar: [decisions.md](decisions.md) D63–D69 · Hata kodlarının SQL karş�
 | GET | `/api/orders` | Order Explorer: filtre + sayfa | `usp_SearchOrders` |
 | GET | `/api/sales-intelligence/top-categories` | Ciroya göre ilk 10 kategori | `usp_GetTopCategories` |
 | GET | `/api/sales-intelligence/repeat-customer-rate` | Tekrar alışveriş oranı | `usp_GetRepeatCustomerRate` |
+| GET | `/api/dashboard/data-coverage` | Verinin ilk/son tarihi ve sipariş sayısı (F7) | `usp_GetDataCoverage` |
+| GET | `/api/dashboard/sales-trend` | 12 aylık aylık satış trendi (F7) | `usp_GetMonthlySalesTrend` |
+| GET | `/api/dashboard/top-cities` | Ciroya göre ilk 10 il (F7) | `usp_GetTopCities` |
+| GET | `/api/dashboard/order-status-distribution` | Sipariş durumu dağılımı (F7) | `usp_GetOrderStatusDistribution` |
+| GET | `/api/dashboard/top-products` | Ciroya göre ilk 10 ürün (F7) | `usp_GetTopProducts` |
 
-### 2.1 Ortak tarih parametreleri (dört analitik uçta)
+### 2.1 Ortak tarih parametreleri (`data-coverage` ve `ping` dışındaki bütün uçlarda)
 
 | Parametre | Tip | Zorunlu | Kural |
 |---|---|---|---|
 | `startDate` | `yyyy-MM-dd` | ✓ | — |
 | `endDate` | `yyyy-MM-dd` | ✓ | ≥ `startDate`; aralık ≤ 1.100 gün |
+
+API tarihleri **olduğu gibi** uygular; verinin dışına taşan aralık boş/kısmi sonuç verir, tarih kaydırılmaz. "Son 30 gün", "Yılbaşından bugüne" gibi hazır aralıkları **WebUI** `data-coverage`'ın son tarihine (bugün 30.11.2026) göre hesaplar (D84); API'de hazır aralık parametresi yoktur.
 
 ### 2.2 `GET /api/dashboard/kpis`
 
@@ -87,6 +94,79 @@ GET /api/sales-intelligence/repeat-customer-rate?startDate=2025-01-01&endDate=20
 
 Satın alma = durumu 4/5 olmayan sipariş. `repeatCustomers` ≥ 2 satın alma. `repeatRatePct` yüzde (0–100, 2 hane); satın alan yoksa `null`.
 
+### 2.6 `GET /api/dashboard/data-coverage` (F7)
+
+Parametresiz. WebUI hazır aralıkları ve "Veri 30.11.2026'ya kadar" notunu bundan üretir (10 dk önbellek, yalnız başarılı yanıt).
+
+```
+GET /api/dashboard/data-coverage
+200 {"firstOrderDate":"2023-12-01","lastOrderDate":"2026-11-30","totalOrders":2000000}
+```
+
+Tablo boşsa tarihler `null`, `totalOrders` 0.
+
+### 2.7 `GET /api/dashboard/sales-trend` (F7)
+
+Seçilen aralığın **bitiş ayı dahil 12 takvim ayı** (D85). Pencere seçimden bağımsızdır; SP pencereyle çağrılır, aylar seçimle işaretlenir.
+
+```
+GET /api/dashboard/sales-trend?startDate=2025-01-01&endDate=2025-12-31
+200 {"windowStart":"2025-01-01","windowEnd":"2025-12-31","selectedStart":"2025-01-01","selectedEnd":"2025-12-31",
+     "months":[{"year":2025,"month":1,"orderCount":46112,"revenue":447603207.50,"revenueOrders":40997,
+                "isPartialMonth":false,"isInSelectedRange":true}, … 12 ay]}
+
+GET /api/dashboard/sales-trend?startDate=2026-12-01&endDate=2026-12-31
+200 {"windowStart":"2026-01-01","windowEnd":"2026-12-31", … ,"months":[ … 11 ay (Oca–Kas 2026), hepsi "isInSelectedRange":false]}
+```
+
+| Alan | Anlam |
+|---|---|
+| `windowStart` / `windowEnd` | Pencere: bitiş ayının 11 ay öncesinin 1'i … seçimin bitiş günü |
+| `months[]` | Yalnız **verisi olan** aylar (eksik ay uydurulmaz, 0 ile doldurulmaz); yıl/ay artan |
+| `orderCount` | Aydaki bütün siparişler (her durum) |
+| `revenue` / `revenueOrders` | R1 cirosu ve ciroya giren sipariş (durum 4/5 hariç) — KPI ile aynı tanım |
+| `isPartialMonth` | Ay, pencerenin bitiş gününde kesildi (bitiş ayın son günü değil) |
+| `isInSelectedRange` | Ay, seçilen aralıkla kesişiyor |
+
+### 2.8 `GET /api/dashboard/top-cities` (F7)
+
+```
+GET /api/dashboard/top-cities?startDate=2025-01-01&endDate=2025-12-31
+200 [{"cityId":34,"cityName":"İstanbul","revenue":1681788055.22,"orderCount":134185,"revenueSharePct":22.38}, … 10 satır]
+```
+
+İl = sipariş anındaki **teslimat ili**. En fazla 10 satır, ciro azalan, eşitlikte `cityId`. `revenueSharePct` paydası **81 ilin** toplam cirosu (ilk 10'un değil). `orderCount` = ciroya giren sipariş.
+
+### 2.9 `GET /api/dashboard/order-status-distribution` (F7)
+
+```
+GET /api/dashboard/order-status-distribution?startDate=2025-01-01&endDate=2025-12-31
+200 [{"status":1,"orderCount":0,"sharePct":0.00},{"status":2,"orderCount":0,"sharePct":0.00},
+     {"status":3,"orderCount":597667,"sharePct":88.95},{"status":4,"orderCount":30301,"sharePct":4.51},
+     {"status":5,"orderCount":43930,"sharePct":6.54}]
+```
+
+**Her zaman 5 satır** (1–5, artan). Bütün siparişler sayılır (iptal/iade dahil); toplam KPI `totalOrders`'a eşittir. Aralıkta hiç sipariş yoksa her satır `orderCount: 0`, `sharePct: null` — **gerçek sıfır** (sipariş var, o durumda yok → `0.00`) ile **veri yok** (`null`) ayrıdır. (Sentetik veride 2025 sonu itibarıyla 1 ve 2 durumunda sipariş yok.)
+
+### 2.10 `GET /api/dashboard/top-products` (F7)
+
+```
+GET /api/dashboard/top-products?startDate=2025-01-01&endDate=2025-12-31
+200 [{"productId":1991,"sku":"SKU-TEL-0108","productName":"Klasik Akıllı Telefon 0108","categoryName":"Telefon & Aksesuar",
+      "unitsSold":27407,"revenue":787360472.41,"revenueSharePct":10.48}, … 10 satır]
+```
+
+En fazla 10 satır, ciro azalan, eşitlikte `productId`. `revenueSharePct` paydası aralığın toplam cirosu. **Stok bilgisi yok** (şemada stok kolonu yok; D89).
+
+### 2.11 F7 uçlarının ortak davranışı
+
+| Durum | Yanıt |
+|---|---|
+| Boş aralık (ör. Aralık 2026) | **200** — `[]`; trend'de penceredeki diğer aylar; durum dağılımında 5 sıfır satır |
+| Ters / eksik / > 1.100 gün / ayrıştırılamayan tarih | **400** (§3, §4); veritabanına gidilmez |
+| Veritabanına ulaşılamıyor | **503** · zaman aşımı **504** (ayrıntısız) |
+| GET dışı yöntem | **405** |
+
 ## 3. Doğrulama
 
 İki aşama, **aynı yanıt biçimi** (D64):
@@ -136,6 +216,8 @@ SP'nin kendi reddi (Business'ı geçen bir girdinin SP'de reddedilmesi = sözle�
 
 ## 5. Bilinen sınırlamalar
 
-- **Parameter sniffing (TD15):** Dar ya da boş bir tarih aralığı plan önbelleğine önce girerse, sonraki geniş aralık istekleri yavaşlar (ilk 10 kategori ~7–9 sn). Düzeltme SP değişikliği gerektirir; karar bekliyor.
-- **`AUTO_CLOSE` (TD16):** API boşta kalınca veritabanı kapanır; ilk istek soğuk başlar.
+- ~~Parameter sniffing (TD15)~~ — **çözüldü (F6.2, D78)**; F7'nin beş yeni SP'si de aynı ipucunu taşır, her derleme sırasında tek plan ([performance.md](performance.md) §12.1).
+- ~~`AUTO_CLOSE` (TD16)~~ — **çözüldü (F6.2, D79)**; uygulama veritabanı boşta da açık kalır.
+- **Eşzamanlılık (TD18):** SQL Express sorgu belleği sınırı nedeniyle ~5'ten fazla eşzamanlı Genel Bakış açılışında istekler bellek kuyruğunda bekler (8 eşzamanlıda sayfa ~1,4 sn).
+- **"Tüm veri" aralığı** hedef dışıdır: en yavaş uç `top-categories` ~584 ms, `top-cities` ~461 ms (HTTP medyanı).
 - Toplam kayıt sayısı, isteğe bağlı filtreler, kolon sıralaması, CSV ve hız sınırı: F8.

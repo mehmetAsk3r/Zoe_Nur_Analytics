@@ -24,6 +24,40 @@ internal sealed class FakeDashboardRepository : IDashboardRepository
         LastToken = cancellationToken;
         return ThrowOnCall is null ? Task.FromResult(Result) : Task.FromException<DashboardKpiDto>(ThrowOnCall);
     }
+
+    // F7 — Genel Bakış uçları. Hepsi aynı sayaç/aralık/belirteç kaydını kullanır.
+    public DataCoverageDto Coverage { get; init; } = new(new DateOnly(2023, 12, 1), new DateOnly(2026, 11, 30), 2_000_000);
+    public IReadOnlyList<MonthlySalesDto> MonthlyRows { get; init; } = [];
+    public IReadOnlyList<TopCityDto> CityRows { get; init; } = [];
+    public IReadOnlyList<OrderStatusShareDto> StatusRows { get; init; } = [];
+    public IReadOnlyList<TopProductDto> ProductRows { get; init; } = [];
+
+    public Task<DataCoverageDto> GetDataCoverageAsync(CancellationToken cancellationToken)
+    {
+        Calls++;
+        LastToken = cancellationToken;
+        return ThrowOnCall is null ? Task.FromResult(Coverage) : Task.FromException<DataCoverageDto>(ThrowOnCall);
+    }
+
+    public Task<IReadOnlyList<MonthlySalesDto>> GetMonthlySalesAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+        => Record(startDate, endDate, cancellationToken, MonthlyRows);
+
+    public Task<IReadOnlyList<TopCityDto>> GetTopCitiesAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+        => Record(startDate, endDate, cancellationToken, CityRows);
+
+    public Task<IReadOnlyList<OrderStatusShareDto>> GetOrderStatusDistributionAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+        => Record(startDate, endDate, cancellationToken, StatusRows);
+
+    public Task<IReadOnlyList<TopProductDto>> GetTopProductsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+        => Record(startDate, endDate, cancellationToken, ProductRows);
+
+    private Task<IReadOnlyList<T>> Record<T>(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken, IReadOnlyList<T> rows)
+    {
+        Calls++;
+        LastRange = (startDate, endDate);
+        LastToken = cancellationToken;
+        return ThrowOnCall is null ? Task.FromResult(rows) : Task.FromException<IReadOnlyList<T>>(ThrowOnCall);
+    }
 }
 
 internal sealed class FakeOrderRepository : IOrderRepository

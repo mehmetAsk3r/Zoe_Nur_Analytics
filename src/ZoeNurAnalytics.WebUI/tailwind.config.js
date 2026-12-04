@@ -1,5 +1,5 @@
 /**
- * SalesPulse (ZoeNur Analytics) — Tailwind CSS v3.4 yapılandırması.
+ * Zonurix Analytics — Tailwind CSS v3.4 yapılandırması.
  *
  * TASARIM TOKEN'LARININ TEK MERKEZİ. Kaynak: Stitch projesi 1465882974221226894,
  * onaylı ekran D-B "Genel Bakış" (ecab9132aa5946babfc2cf72623b9867) içindeki tailwind.config —
@@ -80,6 +80,22 @@ module.exports = {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
         body: ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      // Motion token'ları (F7.1) — TEK kaynak Styles/motion/motion-tokens.css. transition-colors / transition-all gibi
+      // sınıfların varsayılan süresi ve eğrisi de token'dan gelir: hareketi azalt açıldığında hepsi birlikte sıfırlanır.
+      transitionDuration: {
+        DEFAULT: 'var(--zn-dur-fast)',
+        'zn-instant': 'var(--zn-dur-instant)',
+        'zn-fast': 'var(--zn-dur-fast)',
+        'zn-normal': 'var(--zn-dur-normal)',
+        'zn-medium': 'var(--zn-dur-medium)',
+        'zn-slow': 'var(--zn-dur-slow)',
+      },
+      transitionTimingFunction: {
+        DEFAULT: 'var(--zn-ease-standard)',
+        'zn-standard': 'var(--zn-ease-standard)',
+        'zn-enter': 'var(--zn-ease-enter)',
+        'zn-exit': 'var(--zn-ease-exit)',
       },
     },
   },

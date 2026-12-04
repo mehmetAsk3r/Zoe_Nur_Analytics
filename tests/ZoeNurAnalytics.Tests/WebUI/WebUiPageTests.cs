@@ -38,7 +38,7 @@ public class WebUiPageTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
-        Assert.Contains($"<title>{title} · ZoeNur Analytics</title>", html);
+        Assert.Contains($"<title>{title} · Zonurix Analytics</title>", html); // F7: marka (D83)
         Assert.Contains($"<h1 class=\"text-2xl font-bold text-on-surface tracking-tight\">{title}</h1>", html);
 
         // Menü iki yerde çizilir (masaüstü kenar çubuğu + mobil çekmece): aktif öğe her ikisinde de aynı ve tek.
@@ -127,7 +127,7 @@ public class WebUiPageTests
     // ---------- Sahte veri yok · CDN yok · şablon kalıntısı yok ----------
 
     [Theory]
-    [InlineData("/", "F7")]
+    // F7: Genel Bakış artık canlı veri gösterir → DashboardPageTests. Kalan iskelet sayfalar:
     [InlineData("/Orders", "F8")]
     [InlineData("/SalesIntelligence", "F9")]
     public async Task Pages_ShowNoAnalyticValues_OnlyPendingStates(string url, string phase)

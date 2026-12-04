@@ -1,0 +1,1220 @@
+{
+ "tarih": "2026-12-04",
+ "tarayici": "Google Chrome (Playwright channel=chrome, headless)",
+ "canli": {
+  "mode": "live",
+  "pages": {
+   "dashboard@1920x1080": {
+    "url": "/",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 1920,
+    "innerWidth": 1920,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": true,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": false,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [
+     "Bu Yıl (YTD)"
+    ],
+    "notice": "database Sentetik veri seti: 30.11.2026 tarihine kadar. date_range Seçili aralık: 01.01.2026 – 30.11.2026 (334 gün) · Bu Yıl (YTD) info Hazır aralıklar takvimin bugününe değil veri setinin son gününe göre hesaplanır: \"Bugün\" = 30.11.2026 (veri tarihi). warning Değişim oranları önceki eşit dönemle karşılaştırılır: 01.02.2025 – 31.12.2025.",
+    "filterError": null,
+    "kpis": [
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "628.973",
+      "precise": null,
+      "change": "arrow_upward\n                        +%0,5\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺9.315.820.007",
+      "precise": "₺9.315.820.006,97",
+      "change": "arrow_upward\n                        +%31,8\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "68.270",
+      "precise": null,
+      "change": "trending_flat\n                        %0,0\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre değişim yok"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺16.552,10",
+      "precise": null,
+      "change": "arrow_upward\n                        +%30,4\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     }
+    ],
+    "sections": [
+     {
+      "state": "Ready",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Ready",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Ready",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [
+     {
+      "type": "bar",
+      "labels": 12,
+      "datasets": 2,
+      "w": 1508,
+      "h": 278
+     },
+     {
+      "type": "doughnut",
+      "labels": 5,
+      "datasets": 1,
+      "w": 192,
+      "h": 192
+     }
+    ],
+    "canvases": 2,
+    "rankingItems": 20,
+    "productRows": 10,
+    "fontJakarta": true,
+    "busySections": 0,
+    "contrast_failures": [],
+    "topNavAfterScroll": {
+     "top": 0,
+     "visible": true
+    }
+   },
+   "dashboard@1440x900": {
+    "url": "/",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": true,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": false,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [
+     "Bu Yıl (YTD)"
+    ],
+    "notice": "database Sentetik veri seti: 30.11.2026 tarihine kadar. date_range Seçili aralık: 01.01.2026 – 30.11.2026 (334 gün) · Bu Yıl (YTD) info Hazır aralıklar takvimin bugününe değil veri setinin son gününe göre hesaplanır: \"Bugün\" = 30.11.2026 (veri tarihi). warning Değişim oranları önceki eşit dönemle karşılaştırılır: 01.02.2025 – 31.12.2025.",
+    "filterError": null,
+    "kpis": [
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "628.973",
+      "precise": null,
+      "change": "arrow_upward\n                        +%0,5\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺9.315.820.007",
+      "precise": "₺9.315.820.006,97",
+      "change": "arrow_upward\n                        +%31,8\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "68.270",
+      "precise": null,
+      "change": "trending_flat\n                        %0,0\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre değişim yok"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺16.552,10",
+      "precise": null,
+      "change": "arrow_upward\n                        +%30,4\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     }
+    ],
+    "sections": [
+     {
+      "state": "Ready",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Ready",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Ready",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [
+     {
+      "type": "bar",
+      "labels": 12,
+      "datasets": 2,
+      "w": 1028,
+      "h": 278
+     },
+     {
+      "type": "doughnut",
+      "labels": 5,
+      "datasets": 1,
+      "w": 192,
+      "h": 192
+     }
+    ],
+    "canvases": 2,
+    "rankingItems": 20,
+    "productRows": 10,
+    "fontJakarta": true,
+    "busySections": 0,
+    "contrast_failures": [],
+    "topNavAfterScroll": {
+     "top": 0,
+     "visible": true
+    }
+   },
+   "dashboard@1024x768": {
+    "url": "/",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 1024,
+    "innerWidth": 1024,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": true,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": false,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [
+     "Bu Yıl (YTD)"
+    ],
+    "notice": "database Sentetik veri seti: 30.11.2026 tarihine kadar. date_range Seçili aralık: 01.01.2026 – 30.11.2026 (334 gün) · Bu Yıl (YTD) info Hazır aralıklar takvimin bugününe değil veri setinin son gününe göre hesaplanır: \"Bugün\" = 30.11.2026 (veri tarihi). warning Değişim oranları önceki eşit dönemle karşılaştırılır: 01.02.2025 – 31.12.2025.",
+    "filterError": null,
+    "kpis": [
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "628.973",
+      "precise": null,
+      "change": "arrow_upward\n                        +%0,5\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺9.315.820.007",
+      "precise": "₺9.315.820.006,97",
+      "change": "arrow_upward\n                        +%31,8\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "68.270",
+      "precise": null,
+      "change": "trending_flat\n                        %0,0\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre değişim yok"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺16.552,10",
+      "precise": null,
+      "change": "arrow_upward\n                        +%30,4\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     }
+    ],
+    "sections": [
+     {
+      "state": "Ready",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Ready",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Ready",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [
+     {
+      "type": "bar",
+      "labels": 12,
+      "datasets": 2,
+      "w": 612,
+      "h": 278
+     },
+     {
+      "type": "doughnut",
+      "labels": 5,
+      "datasets": 1,
+      "w": 192,
+      "h": 192
+     }
+    ],
+    "canvases": 2,
+    "rankingItems": 20,
+    "productRows": 10,
+    "fontJakarta": true,
+    "busySections": 0,
+    "contrast_failures": [],
+    "topNavAfterScroll": {
+     "top": 0,
+     "visible": true
+    }
+   },
+   "dashboard@768x1024": {
+    "url": "/",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 768,
+    "innerWidth": 768,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": false,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": true,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [
+     "Bu Yıl (YTD)"
+    ],
+    "notice": "database Sentetik veri seti: 30.11.2026 tarihine kadar. date_range Seçili aralık: 01.01.2026 – 30.11.2026 (334 gün) · Bu Yıl (YTD) info Hazır aralıklar takvimin bugününe değil veri setinin son gününe göre hesaplanır: \"Bugün\" = 30.11.2026 (veri tarihi). warning Değişim oranları önceki eşit dönemle karşılaştırılır: 01.02.2025 – 31.12.2025.",
+    "filterError": null,
+    "kpis": [
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "628.973",
+      "precise": null,
+      "change": "arrow_upward\n                        +%0,5\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺9.315.820.007",
+      "precise": "₺9.315.820.006,97",
+      "change": "arrow_upward\n                        +%31,8\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "68.270",
+      "precise": null,
+      "change": "trending_flat\n                        %0,0\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre değişim yok"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺16.552,10",
+      "precise": null,
+      "change": "arrow_upward\n                        +%30,4\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     }
+    ],
+    "sections": [
+     {
+      "state": "Ready",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Ready",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Ready",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [
+     {
+      "type": "bar",
+      "labels": 12,
+      "datasets": 2,
+      "w": 628,
+      "h": 278
+     },
+     {
+      "type": "doughnut",
+      "labels": 5,
+      "datasets": 1,
+      "w": 192,
+      "h": 192
+     }
+    ],
+    "canvases": 2,
+    "rankingItems": 20,
+    "productRows": 10,
+    "fontJakarta": true,
+    "busySections": 0,
+    "contrast_failures": [],
+    "topNavAfterScroll": {
+     "top": 0,
+     "visible": true
+    }
+   },
+   "dashboard@390x844": {
+    "url": "/",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": false,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": true,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [
+     "Bu Yıl (YTD)"
+    ],
+    "notice": "database Sentetik veri seti: 30.11.2026 tarihine kadar. date_range Seçili aralık: 01.01.2026 – 30.11.2026 (334 gün) · Bu Yıl (YTD) info Hazır aralıklar takvimin bugününe değil veri setinin son gününe göre hesaplanır: \"Bugün\" = 30.11.2026 (veri tarihi). warning Değişim oranları önceki eşit dönemle karşılaştırılır: 01.02.2025 – 31.12.2025.",
+    "filterError": null,
+    "kpis": [
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "628.973",
+      "precise": null,
+      "change": "arrow_upward\n                        +%0,5\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺9.315.820.007",
+      "precise": "₺9.315.820.006,97",
+      "change": "arrow_upward\n                        +%31,8\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "68.270",
+      "precise": null,
+      "change": "trending_flat\n                        %0,0\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre değişim yok"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺16.552,10",
+      "precise": null,
+      "change": "arrow_upward\n                        +%30,4\n                        Önceki eşit döneme (01.02.2025 – 31.12.2025) göre artış"
+     }
+    ],
+    "sections": [
+     {
+      "state": "Ready",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Ready",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Ready",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [
+     {
+      "type": "bar",
+      "labels": 12,
+      "datasets": 2,
+      "w": 266,
+      "h": 278
+     },
+     {
+      "type": "doughnut",
+      "labels": 5,
+      "datasets": 1,
+      "w": 192,
+      "h": 192
+     }
+    ],
+    "canvases": 2,
+    "rankingItems": 20,
+    "productRows": 10,
+    "fontJakarta": true,
+    "busySections": 0,
+    "contrast_failures": [],
+    "topNavAfterScroll": {
+     "top": 0,
+     "visible": true
+    }
+   }
+  },
+  "interactions": {
+   "preset_30d": {
+    "before_url": "/",
+    "after_url": "/?range=30d",
+    "busy_on_click": {
+     "busy": 9,
+     "overlayShown": 9
+    },
+    "busy_after_load": 0,
+    "kpi_before": [
+     "628.973",
+     "₺9.315.820.007",
+     "68.270",
+     "₺16.552,10"
+    ],
+    "kpi_after": [
+     "106.246",
+     "₺1.831.416.069",
+     "37.257",
+     "₺18.754,90"
+    ],
+    "changed": true,
+    "active_preset": [
+     "Son 30 Gün"
+    ],
+    "notice": "database Sentetik veri seti: 30.11.2026 tarihine kadar. date_range Seçili aralık: 01.11.2026 – 30.11.2026 (30 gün) · Son 30 Gün info Hazır aralıklar takvimin bugününe değil veri setinin son gününe göre hesaplanır: \"Bugün\" = 30.11.2026 (veri tarihi). warning Değişim oranları önceki eşit dönemle karşılaştırılır: 02.10.2026 – 31.10.2026."
+   },
+   "custom_2025": {
+    "url": "/?range=custom&start=2025-01-01&end=2025-12-31",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": true,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": false,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [],
+    "notice": "database Sentetik veri seti: 30.11.2026 tarihine kadar. date_range Seçili aralık: 01.01.2025 – 31.12.2025 (365 gün) · Özel Aralık info Hazır aralıklar takvimin bugününe değil veri setinin son gününe göre hesaplanır: \"Bugün\" = 30.11.2026 (veri tarihi). warning Değişim oranları önceki eşit dönemle karşılaştırılır: 02.01.2024 – 31.12.2024.",
+    "filterError": null,
+    "kpis": [
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "671.898",
+      "precise": null,
+      "change": "arrow_upward\n                        +%6,9\n                        Önceki eşit döneme (02.01.2024 – 31.12.2024) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺7.515.908.889",
+      "precise": "₺7.515.908.889,11",
+      "change": "arrow_upward\n                        +%43,7\n                        Önceki eşit döneme (02.01.2024 – 31.12.2024) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "69.837",
+      "precise": null,
+      "change": "arrow_upward\n                        +%2,4\n                        Önceki eşit döneme (02.01.2024 – 31.12.2024) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺12.575,41",
+      "precise": null,
+      "change": "arrow_upward\n                        +%34,5\n                        Önceki eşit döneme (02.01.2024 – 31.12.2024) göre artış"
+     }
+    ],
+    "sections": [
+     {
+      "state": "Ready",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Ready",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Ready",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [
+     {
+      "type": "bar",
+      "labels": 12,
+      "datasets": 2,
+      "w": 1028,
+      "h": 278
+     },
+     {
+      "type": "doughnut",
+      "labels": 5,
+      "datasets": 1,
+      "w": 192,
+      "h": 192
+     }
+    ],
+    "canvases": 2,
+    "rankingItems": 20,
+    "productRows": 10,
+    "fontJakarta": true,
+    "busySections": 0
+   },
+   "empty_dec2026": {
+    "url": "/?range=custom&start=2026-12-01&end=2026-12-31",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": true,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": false,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [],
+    "notice": "database Sentetik veri seti: 30.11.2026 tarihine kadar. date_range Seçili aralık: 01.12.2026 – 31.12.2026 (31 gün) · Özel Aralık info Hazır aralıklar takvimin bugününe değil veri setinin son gününe göre hesaplanır: \"Bugün\" = 30.11.2026 (veri tarihi). warning Seçilen aralık veri kapsamının tamamen dışında (veri: 01.12.2023 – 30.11.2026). Sonuçlar boş; tarihleriniz değiştirilmedi. warning Önceki eşi",
+    "filterError": null,
+    "kpis": [
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "0",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺0",
+      "precise": "₺0,00",
+      "change": null
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "0",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Empty",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     }
+    ],
+    "sections": [
+     {
+      "state": "Ready",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Empty",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Empty",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Empty",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Empty",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [
+     {
+      "type": "bar",
+      "labels": 11,
+      "datasets": 2,
+      "w": 1028,
+      "h": 278
+     }
+    ],
+    "canvases": 1,
+    "rankingItems": 0,
+    "productRows": 0,
+    "fontJakarta": true,
+    "busySections": 0
+   },
+   "invalid_reversed": {
+    "url": "/?range=custom&start=2025-12-31&end=2025-01-01",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": true,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": false,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [],
+    "notice": "database Sentetik veri seti: 30.11.2026 tarihine kadar. info Hazır aralıklar takvimin bugününe değil veri setinin son gününe göre hesaplanır: \"Bugün\" = 30.11.2026 (veri tarihi). error Bitiş tarihi başlangıç tarihinden önce olamaz.",
+    "filterError": "error\nBitiş tarihi başlangıç tarihinden önce olamaz.",
+    "kpis": [
+     {
+      "state": "Error",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Error",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Error",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Error",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     }
+    ],
+    "sections": [
+     {
+      "state": "Error",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Error",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Error",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Error",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Error",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [],
+    "canvases": 0,
+    "rankingItems": 0,
+    "productRows": 0,
+    "fontJakarta": true,
+    "busySections": 0
+   },
+   "all_data": {
+    "url": "/?range=all",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": true,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": false,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [
+     "Tüm Veri"
+    ],
+    "notice": "database Sentetik veri seti: 30.11.2026 tarihine kadar. date_range Seçili aralık: 01.12.2023 – 30.11.2026 (1.096 gün) · Tüm Veri info Hazır aralıklar takvimin bugününe değil veri setinin son gününe göre hesaplanır: \"Bugün\" = 30.11.2026 (veri tarihi). warning Önceki eşit dönem veri kapsamının dışında kaldığı için değişim oranı gösterilmiyor.",
+    "filterError": null,
+    "kpis": [
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "2.000.000",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺22.551.716.309",
+      "precise": "₺22.551.716.309,10",
+      "change": null
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "94.349",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺12.651,02",
+      "precise": null,
+      "change": null
+     }
+    ],
+    "sections": [
+     {
+      "state": "Ready",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Ready",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Ready",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [
+     {
+      "type": "bar",
+      "labels": 12,
+      "datasets": 2,
+      "w": 1028,
+      "h": 278
+     },
+     {
+      "type": "doughnut",
+      "labels": 5,
+      "datasets": 1,
+      "w": 192,
+      "h": 192
+     }
+    ],
+    "canvases": 2,
+    "rankingItems": 20,
+    "productRows": 10,
+    "fontJakarta": true,
+    "busySections": 0
+   },
+   "today": {
+    "url": "/?range=today",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": true,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": false,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [
+     "Bugün"
+    ],
+    "notice": "database Sentetik veri seti: 30.11.2026 tarihine kadar. date_range Seçili aralık: 30.11.2026 (1 gün) · Bugün info Hazır aralıklar takvimin bugününe değil veri setinin son gününe göre hesaplanır: \"Bugün\" = 30.11.2026 (veri tarihi). warning \"Bugün\" takvimin bugünü değil, veri setinin son günüdür (30.11.2026). warning Değişim oranları önceki eşit dönemle karşılaştırılır: 29.11.2026.",
+    "filterError": null,
+    "kpis": [
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "6.201",
+      "precise": null,
+      "change": "arrow_upward\n                        +%6,2\n                        Önceki eşit döneme (29.11.2026) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺100.606.028",
+      "precise": "₺100.606.027,55",
+      "change": "arrow_upward\n                        +%3,9\n                        Önceki eşit döneme (29.11.2026) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "5.532",
+      "precise": null,
+      "change": "arrow_upward\n                        +%4,9\n                        Önceki eşit döneme (29.11.2026) göre artış"
+     },
+     {
+      "state": "Ready",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "₺16.988,52",
+      "precise": null,
+      "change": "arrow_downward\n                        −%2,2\n                        Önceki eşit döneme (29.11.2026) göre azalış"
+     }
+    ],
+    "sections": [
+     {
+      "state": "Ready",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Ready",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Ready",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Ready",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [
+     {
+      "type": "bar",
+      "labels": 12,
+      "datasets": 2,
+      "w": 1028,
+      "h": 278
+     },
+     {
+      "type": "doughnut",
+      "labels": 5,
+      "datasets": 1,
+      "w": 192,
+      "h": 192
+     }
+    ],
+    "canvases": 2,
+    "rankingItems": 20,
+    "productRows": 10,
+    "fontJakarta": true,
+    "busySections": 0
+   },
+   "mobile_390": {
+    "drawer_visible": true,
+    "focus_inside": true,
+    "active_in_drawer": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "closed_by_escape": true,
+    "filter_links": 8,
+    "filter_links_in_viewport_width": 8
+   }
+  },
+  "external_requests": [],
+  "api_requests_from_browser": [],
+  "console_errors": [],
+  "failed_requests": []
+ },
+ "api_kapali": {
+  "mode": "apidown",
+  "pages": {
+   "apidown@1440x900": {
+    "url": "/",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": true,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": false,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [
+     "Bu Yıl (YTD)"
+    ],
+    "notice": "database Veri setinin kapsamı alınamadı. warning API'ye ulaşılamıyor. error Veri setinin kapsamı alınamadığı için hazır tarih aralığı hesaplanamadı.",
+    "filterError": "error\nVeri setinin kapsamı alınamadığı için hazır tarih aralığı hesaplanamadı.",
+    "kpis": [
+     {
+      "state": "Unavailable",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Unavailable",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Unavailable",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Unavailable",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     }
+    ],
+    "sections": [
+     {
+      "state": "Unavailable",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Unavailable",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Unavailable",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Unavailable",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Unavailable",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [],
+    "canvases": 0,
+    "rankingItems": 0,
+    "productRows": 0,
+    "fontJakarta": true,
+    "busySections": 0,
+    "http_status": 200,
+    "contrast_failures": []
+   },
+   "apidown@390x844": {
+    "url": "/",
+    "title": "Genel Bakış · Zonurix Analytics",
+    "overflowX": false,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "topNav": {
+     "visible": true,
+     "top": 0,
+     "height": 64,
+     "position": "fixed",
+     "brandLink": "Zonurix Analytics",
+     "brandVisible": true
+    },
+    "sidebarVisible": false,
+    "sidebarBrand": "Zonurix Analytics — Genel Bakış",
+    "menuButtonVisible": true,
+    "activeNav": [
+     "dashboard\n                    Genel Bakış"
+    ],
+    "activePreset": [
+     "Bu Yıl (YTD)"
+    ],
+    "notice": "database Veri setinin kapsamı alınamadı. warning API'ye ulaşılamıyor. error Veri setinin kapsamı alınamadığı için hazır tarih aralığı hesaplanamadı.",
+    "filterError": "error\nVeri setinin kapsamı alınamadığı için hazır tarih aralığı hesaplanamadı.",
+    "kpis": [
+     {
+      "state": "Unavailable",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Unavailable",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Unavailable",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     },
+     {
+      "state": "Unavailable",
+      "title": "progress_activity\n        Yükleniyor…",
+      "value": "—",
+      "precise": null,
+      "change": null
+     }
+    ],
+    "sections": [
+     {
+      "state": "Unavailable",
+      "heading": "Aylık Ciro ve Sipariş Hacmi Trendi (Son 12 Ay)"
+     },
+     {
+      "state": "Unavailable",
+      "heading": "Gelire Göre İlk 10 Kategori"
+     },
+     {
+      "state": "Unavailable",
+      "heading": "Satışlara Göre İlk 10 İl (Türkiye)"
+     },
+     {
+      "state": "Unavailable",
+      "heading": "Sipariş Durumu Dağılımı"
+     },
+     {
+      "state": "Unavailable",
+      "heading": "En Çok Satan İlk 10 Ürün (Satış Adedi & Ciro)"
+     }
+    ],
+    "charts": [],
+    "canvases": 0,
+    "rankingItems": 0,
+    "productRows": 0,
+    "fontJakarta": true,
+    "busySections": 0,
+    "http_status": 200,
+    "contrast_failures": null
+   }
+  },
+  "interactions": {},
+  "external_requests": [],
+  "api_requests_from_browser": [],
+  "console_errors": [],
+  "failed_requests": []
+ }
+}

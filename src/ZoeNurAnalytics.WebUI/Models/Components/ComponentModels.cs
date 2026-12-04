@@ -14,6 +14,12 @@ public static class StateMessages
     public static StateMessageModel Error(string message = "Veriler şu an alınamadı. Lütfen biraz sonra tekrar deneyin.") =>
         new("Veri alınamadı", message, "error");
 
+    public static StateMessageModel Unavailable(string message = "API'ye ya da veri kaynağına şu an ulaşılamıyor. API çalışıyor mu?") =>
+        new("Bağlantı yok", message, "cloud_off");
+
+    public static StateMessageModel Timeout(string message = "Sorgu zamanında tamamlanmadı. Daha kısa bir aralık deneyin ya da biraz sonra yenileyin.") =>
+        new("Zaman aşımı", message, "hourglass_disabled");
+
     /// <summary>Henüz uygulanmamış bölüm — sahte veri yerine açık bilgi.</summary>
     public static StateMessageModel Pending(string phase) =>
         new("Henüz bağlanmadı", $"Bu bölüm {phase} aşamasında canlı API verisine bağlanacak.", "schedule");
@@ -25,11 +31,52 @@ public sealed record KpiCardModel(string Title, string Icon, KpiAccent Accent)
     public ComponentState State { get; init; } = ComponentState.Pending;
     public string? Value { get; init; }
     public string? Change { get; init; }
+    /// <summary>Değişim yönü ikonu (arrow_upward / arrow_downward / trending_flat).</summary>
+    public string? ChangeIcon { get; init; }
+    /// <summary>Değişimin açıklaması (önceki dönem tarihleri) — title ve ekran okuyucu metni.</summary>
+    public string? ChangeTitle { get; init; }
+    /// <summary>Değerin tam/okunur açıklaması (title).</summary>
+    public string? ValueTitle { get; init; }
     public string? FooterLabel { get; init; }
     public string? FooterValue { get; init; }
     public StateMessageModel? StateMessage { get; init; }
 
+    /// <summary>
+    /// Sayaç animasyonunun (F7.1, motion-counters.js) hedef sayısı — yalnız Ready'de dolu. Ekranda kalan son metin
+    /// HER ZAMAN sunucunun ürettiği <see cref="Value"/>'dur; sayaç yalnız ara kareleri çizer, değeri değiştirmez.
+    /// </summary>
+    public decimal? CountValue { get; init; }
+
+    public CountFormat CountFormat { get; init; } = CountFormat.Integer;
+
+    /// <summary>Sayacın önceki değerini hatırlamak için kararlı anahtar (ör. "orders"). Filtre değişince eski gerçek değerden başlar.</summary>
+    public string? CountKey { get; init; }
+
     public ComponentStyles.KpiAccentStyle Style => ComponentStyles.Kpi(Accent);
+}
+
+/// <summary>Sayaç biçimi — sunucudaki <c>TrFormat</c> ile aynı Türkçe biçimler (motion-counters.js).</summary>
+public enum CountFormat
+{
+    /// <summary>671.898</summary>
+    Integer,
+    /// <summary>₺7.515.908.889 (kuruşsuz)</summary>
+    Currency,
+    /// <summary>₺12.575,41</summary>
+    CurrencyPrecise,
+}
+
+/// <summary>Sayaç öznitelikleri (data-zn-count…) — kültürden bağımsız sayı ve biçim anahtarı.</summary>
+public static class CountAttributes
+{
+    public static string? Number(decimal? value) => value?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public static string Format(CountFormat format) => format switch
+    {
+        CountFormat.Currency => "currency0",
+        CountFormat.CurrencyPrecise => "currency2",
+        _ => "int",
+    };
 }
 
 /// <summary>Sayfa başlığı kartı (D-B "Title &amp; Executive Action Bar").</summary>
@@ -37,8 +84,8 @@ public sealed record PageHeaderModel(string Title, string Icon, string Descripti
 {
     public BadgeModel? Badge { get; init; }
 
-    /// <summary>Doluysa başlığın sağında global tarih filtresi (GlobalFilterBar) çizilir; değer = etkinleşeceği faz.</summary>
-    public string? GlobalFilterPhase { get; init; }
+    /// <summary>Doluysa başlığın sağında global tarih filtresi (GlobalFilterBar ViewComponent) çizilir (F7).</summary>
+    public Dashboard.GlobalFilterModel? GlobalFilter { get; init; }
 }
 
 /// <summary>Filtre çubuğundaki tek alan (S-B "Analiz Parametreleri &amp; Filtreler").</summary>

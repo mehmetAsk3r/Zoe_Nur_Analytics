@@ -5,6 +5,8 @@
     {
         ComponentState.Loading => StateMessages.Loading(),
         ComponentState.Error => StateMessages.Error(),
+        ComponentState.Unavailable => StateMessages.Unavailable(),
+        ComponentState.Timeout => StateMessages.Timeout(),
         _ => StateMessages.Empty(),
     };
     var partialName = Model.State switch
@@ -14,9 +16,10 @@
         _ => "_EmptyState",
     };
 }
-@if (Model.State == ComponentState.Pending)
+@if (Model.State is ComponentState.Pending or ComponentState.Unavailable or ComponentState.Timeout)
 {
-    <partial name="_StateMessage" model="message" view-data='new ViewDataDictionary(ViewData) { ["StateKind"] = "Pending" }' />
+    @* Durum adı data-state'e olduğu gibi yazılır: "veri yok" (Empty) ile "veri alınamadı" (Unavailable/Timeout/Error) ayrışır *@
+    <partial name="_StateMessage" model="message" view-data='new ViewDataDictionary(ViewData) { ["StateKind"] = Model.State.ToString() }' />
 }
 else
 {

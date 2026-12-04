@@ -10,6 +10,7 @@ Kararlar: [decisions.md](decisions.md) D18–D30 · Performans indeksleri bu faz
 | Veritabanı | `ZoeNurAnalyticsDb` · SQL Server 2022 Express |
 | Harmanlama | `Turkish_100_CI_AS` (Türkçe büyük/küçük harf eşleşmesi: "istanbul" = "İstanbul") |
 | Recovery | `SIMPLE` (veri sentetik ve yeniden üretilebilir) |
+| `AUTO_CLOSE` | **OFF** (F6.2, D79 — yalnız `ZoeNurAnalyticsDb`; Express varsayılanı ON'du, boşta DB kapanıp plan önbelleği siliniyordu). Test DB'si ON kalır. Geri dönüş: [F62_rollback_auto_close.sql](../database/rollback/F62_rollback_auto_close.sql) |
 | Şema | `dbo`, 8 tablo, 58 kolon, 58 kısıt |
 | Anahtarlar | Veri tablolarında IDENTITY yok: kimlikler seed'de deterministik üretilir (D24). Yalnız `SeedRuns` IDENTITY |
 | Tarih/saat | `datetime2(0)`, **Türkiye yerel saati** (UTC+3, 2016'dan beri yaz saati yok) (D25) |
@@ -266,9 +267,23 @@ Telefon tutulmaz (D22).
 | `dbo.usp_GetTopCategories` | `@StartDate, @EndDate` | `CategoryId, CategoryName, Revenue, UnitsSold, OrderCount` |
 | `dbo.usp_GetRepeatCustomerRate` | `@StartDate, @EndDate` | `PurchasingCustomers, RepeatCustomers, RepeatRatePct` |
 
+**Genel Bakış prosedürleri (F7, D87, [09_dashboard_procedures.sql](../database/09_dashboard_procedures.sql)):** tablo, kolon, indeks ve mevcut 4 prosedür değişmedi; betik yeniden çalıştırılabilir (`CREATE OR ALTER`), `SelfTest=1` geçici `WITHOUT LOGIN` kullanıcıyla yetkiyi sınar (7/7).
+
+| Prosedür | Parametreler | Sonuç kolonları | Kaynak · kural |
+|---|---|---|---|
+| `dbo.usp_GetDataCoverage` | — | `FirstOrderDate, LastOrderDate, TotalOrders` | `Orders` MIN/MAX/COUNT; boş tabloda tarihler NULL |
+| `dbo.usp_GetMonthlySalesTrend` | `@StartDate, @EndDate` | `Year, Month, OrderCount, Revenue, RevenueOrders` | `Orders`, yıl/ay grubu; ciro = `Subtotal` (durum 4/5 hariç; `Subtotal` = Σ `LineTotal`, tutarlılık kuralı) · yalnız verili aylar |
+| `dbo.usp_GetTopCities` | `@StartDate, @EndDate` | `CityId, CityName, Revenue, OrderCount, RevenueSharePct` | `Orders.ShipCityId` (teslimat ili) + `Cities`; ilk 10, pay paydası 81 il |
+| `dbo.usp_GetOrderStatusDistribution` | `@StartDate, @EndDate` | `Status, OrderCount, SharePct` | Her zaman 5 satır (1–5); bütün siparişler; sipariş yoksa `SharePct` NULL |
+| `dbo.usp_GetTopProducts` | `@StartDate, @EndDate` | `ProductId, Sku, ProductName, CategoryName, UnitsSold, Revenue, RevenueSharePct` | `Orders` + `OrderDetails` (Σ `Quantity × UnitPrice`, durum 4/5 hariç) + `Products` + `Categories`; ilk 10 |
+
+Tarih alan dördünde 50701–50703 doğrulaması ve `OPTION (OPTIMIZE FOR UNKNOWN)` vardır (D78 dersi). Doğruluk: bağımsız referans sorgularıyla 49/49 ([F7_verify.txt](perf/results/F7_verify.txt)), entegrasyon testlerinde SHA-256.
+
+**Plan kararlılığı (F6.2, D78):** F4'ün tarih aralığı alan üç rapor prosedürünün (`usp_GetDashboardKpis`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate`) ana SELECT'inde `OPTION (OPTIMIZE FOR UNKNOWN)` vardır — plan ilk çağrının aralığına göre derlenmez (parameter sniffing, TD15). `usp_SearchOrders`'ta yoktur. F6.2 öncesi tanımların bağımsız yedeği: [F62_rollback_procedures.sql](../database/rollback/F62_rollback_procedures.sql).
+
 Doğrulama hataları (`THROW`): 50701 tarih zorunlu · 50702 tarih sırası · 50703 aralık > 1.100 gün · 50704 il/durum zorunlu · 50705 durum 1–5 · 50706 PageSize ∉ {25, 50, 100} · 50707 PageNumber 1–100.000.
 
-**Erişim (F4, [08_app_login.sql](../database/08_app_login.sql)):** rol `app_salespulse_reader` = yalnız bu 4 prosedürde `EXECUTE`; dbo şemasında `INSERT/UPDATE/DELETE/ALTER` **DENY**; tablolara doğrudan `SELECT` yok (prosedürler sahiplik zinciriyle okur). Login `salespulse_app` onay bekliyor (D52).
+**Erişim (F4, [08_app_login.sql](../database/08_app_login.sql); F7'de +5):** rol `app_salespulse_reader` = yalnız bu **9** prosedürde `EXECUTE` (F4'ün 4'ü + F7'nin 5'i; F7 izinleri yalnız bu role verildi, yeni login/kullanıcı yok); dbo şemasında `INSERT/UPDATE/DELETE/ALTER` **DENY**; tablolara doğrudan `SELECT` yok (prosedürler sahiplik zinciriyle okur). Login `salespulse_app` onay bekliyor (D52).
 
 ## 7. Çalıştırma
 

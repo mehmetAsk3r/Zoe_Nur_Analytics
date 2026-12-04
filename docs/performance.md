@@ -3,6 +3,9 @@
 > F3 (01.12.2026): aşama A ölçüldü. **F4 (02.12.2026): B, C1, C2, D, E ve nihai yapılandırma (F) ölçüldü; beş hedefin beşi karşılandı** (§6.4). §5 kapasite değerleri veri boyutu ölçümüdür, benchmark değildir.
 > **F5 (02.12.2026): C# veri erişim (Dapper) süresi ayrı metrik olarak ölçüldü** (§8) ve **parameter sniffing riski** bulundu (§8.3, TD15).
 > **F5b (03.12.2026): HTTP yanıt süresi ayrı metrik olarak ölçüldü** (§9).
+> **F6.1 (04.12.2026): TD15 ve TD16 yalnız okumayla ölçüldü** (§10). ⚠️ Pil gücünde ölçüldü — mutlak süreler F4 ile doğrudan karşılaştırılamaz.
+> **F6.2 (04.12.2026): TD15 (`OPTIMIZE FOR UNKNOWN`, Q01/Q03/Q04) ve TD16 (`AUTO_CLOSE OFF`) uygulandı; öncesi/sonrası şarjda, gerçek prosedürlerle SQL + Dapper + HTTP katmanında ölçüldü — ikisi de çözüldü** (§11).
+> **F7.1 (04.12.2026): ön yüz (tarayıcı) öncesi/sonrası ölçüldü** — backend, FCP, LCP, kullanılabilir, animasyon bitişi, CLS, uzun görev ve kare süresi ayrı ayrı (§13). CLS 0,34 → 0; LCP Genel Bakış'ta ~+200 ms (giriş animasyonunun bedeli).
 
 Ölçüm: [03_baseline_measure.sql](../database/03_baseline_measure.sql) (A) · [06_after_measure.sql](../database/06_after_measure.sql) (B–F) · Sorgular: [baseline/](../database/queries/baseline/) · [optimized/](../database/queries/optimized/) · İndeksler: [04_indexes.sql](../database/04_indexes.sql) · Prosedürler: [05_procedures.sql](../database/05_procedures.sql) · Ham sonuçlar: [perf/results/](perf/results/) · Planlar: [perf/plans/](perf/plans/)
 
@@ -262,3 +265,425 @@ Düzeltme SP/DB değişikliği gerektirir; F5 kapsamında **yapılmadı**, karar
 **Yorum:** HTTP katmanının (Kestrel + MVC + JSON) eklediği süre, aynı koşudaki Dapper süresinin oynaklığı içinde kalıyor; en küçük değerler arasındaki fark ~0–1 ms. Süreyi belirleyen SQL'dir; en ağır uç ilk 10 kategori (~0,3 sn). Yanıtlar küçük (en büyüğü 50 satırlık sayfa, ~9,4 KB).
 
 **Ölçülmeyenler:** HTTPS (TLS) maliyeti, eşzamanlı yük, p95/p99, soğuk başlangıç (TD16) ve sniffing'li plan (TD15; tam pakette Q03 ~8–9 sn gözlendi, §8.3).
+
+## 10. F6.1 — TD15 parameter sniffing ve TD16 `AUTO_CLOSE` incelemesi · 04.12.2026
+
+> **Yalnız okuma.** SP, indeks, DB ve sunucu ayarı değişmedi; önbellek temizleme komutu çalıştırılmadı. Öneriler **onay bekliyor**: [proposals/](perf/proposals/). Ortam, yöntem, sıra: [F61_environment.txt](perf/results/F61_environment.txt).
+>
+> ⚠️ **Ölçümler pil gücündeydi** (F3/F4 şarjda). Aynı plan ve aynı mantıksal okumayla süreler F4'ün **~2,1–2,4 katı** (Q03 en iyi plan 555 ms ↔ F4 235 ms). Varyantlar aynı koşullarda arka arkaya ölçüldüğü için **aralarındaki karşılaştırma geçerli**; mutlak değerlerin §6 hedefleriyle karşılaştırılması için şarjda yeniden ölçüm gerekir (§10.7).
+
+### 10.1 Yöntem (özet)
+
+- SP gövdesindeki SELECT, `sp_executesql` ile **benzersiz etiketli** metin olarak çalıştırıldı → her senaryo ilk çağrının parametreleriyle taze derlenir (SP'deki sniffing'in aynısı). Satır = planın derlendiği aralık (C), sütun = çalıştırılan aralık (E); her hücre **1 ısınma + 7 ölçüm**, medyan. Ham: [F61_td15_runs.csv](perf/results/F61_td15_runs.csv) (3.060 satır) · özet: [F61_td15_summary.csv](perf/results/F61_td15_summary.csv).
+- Aralıklar (iki uç dahil): 1d · 7d · 30d · 90d · 365d (F3/F4 referansı) · ALL (1.095 gün) · **EMPTY** (2026-12, verinin bittiği tarihten sonra — ek senaryo; bugün 04.12.2026 olduğundan "son N gün" filtresi bunu üretir).
+- **Doğruluk:** 35 (sorgu, aralık) grubunun hepsinde tüm varyant/derleme/koşularda **tek sonuç** (SHA-256). 365d sonuçları F3 referansıyla birebir.
+- Gerçek SP'lerde (önbellek AUTO_CLOSE ile boşken) kontrol: [F61_realsp_probe.txt](perf/results/F61_realsp_probe.txt). Önerinin prosedür biçimi geçici (`#`) prosedürlerle doğrulandı: [F61_tempproc_validation.txt](perf/results/F61_tempproc_validation.txt).
+
+### 10.2 Kök neden
+
+Plan, önbelleğe **ilk giren çağrının** tarih aralığına göre derlenir; sonraki bütün çağrılar o planı kullanır. AUTO_CLOSE (TD16) her boşta kalmada önbelleği boşalttığı için planı fiilen "o an gelen ilk istek" belirler.
+
+| Sorgu | Dar/boş aralıkla derlenen plan | Geniş aralıkta olan |
+|---|---|---|
+| Q01, Q04 | Aynı batch planı ama tahmin ~2.000 satır → **4,6 MB** bellek tahsisi | 672 bin satır gelir → hash tablosu **tempdb'ye taşar** (`SpillToTempDb`, `HashSpillDetails`), fiziksel okuma, CPU ≪ süre |
+| Q03 | 1d: farklı birleştirme sırası, tahmin 3.470 ↔ gerçek 1,08 M. **EMPTY: Nested Loops + 1 milyon tekil arama** | 1d planı ×1,0–1,2 (zararsız). **EMPTY planı: 6 M mantıksal okuma, 10,6 sn / 25,3 sn** + taşma |
+| Q02 | Sayfa 1000 dar planda 50.000 satırı Nested Loops ile atlar | 10 → 35–39 ms (hedef 100 ms içinde) |
+
+Planlar: [perf/plans/F61-*.sqlplan](perf/plans/) · **PSP (SQL 2022) devreye girmedi**: matristeki 50 önbellek planının ve gerçek SP'lerin 8 planının hiçbirinde `Dispatcher` yok — PSP yalnız **eşitlik** koşullarında çalışır, buradaki koşul tarih **aralığı**.
+
+### 10.3 Ölçüm matrisi — bugünkü gövde (BASE), medyan ms
+
+**Q01 Dashboard KPI**
+
+| derleme ↓ / çalıştırma → | 1d | 7d | 30d | 90d | 365d | ALL | EMPTY |
+|---|---|---|---|---|---|---|---|
+| 1d | 6,0 | 17,1 | **502,7** | **533,2** | **531,5** | **908,6** | — |
+| 7d | 4,9 | 10,8 | 20,9 | **519,8** | **558,7** | **684,6** | — |
+| 30d | 4,1 | 11,0 | 24,7 | 40,8 | 80,3 | 269,9 | — |
+| 365d | 6,0 | 12,5 | 19,6 | 39,5 | 73,1 | 219,6 | — |
+| ALL | 6,0 | 10,4 | 18,8 | 43,5 | 75,2 | 205,8 | — |
+| EMPTY | 7,0 | 13,8 | **441,3** | **490,1** | **537,1** | **878,4** | 1,3 |
+
+**Q03 İlk 10 kategori**
+
+| derleme ↓ / çalıştırma → | 1d | 7d | 30d | 90d | 365d | ALL | EMPTY |
+|---|---|---|---|---|---|---|---|
+| 1d | 141,5 | 166,9 | 216,1 | 343,7 | 648,9 | 1.415,9 | — |
+| 30d | 125,0 | 140,8 | 182,7 | 294,0 | 529,7 | 1.492,0 | — |
+| 365d | 107,7 | 131,5 | 163,8 | 274,6 | 555,0 | 1.475,8 | — |
+| ALL | 182,2 | 218,9 | 254,1 | 338,3 | 581,9 | 1.464,1 | — |
+| EMPTY | 35,6 | **585,3** | **1.034,3** | **2.695,5** | **10.622,9** | **25.251,1** | 2,0 |
+
+**Q04 Tekrar alışveriş**
+
+| derleme ↓ / çalıştırma → | 1d | 7d | 30d | 90d | 365d | ALL | EMPTY |
+|---|---|---|---|---|---|---|---|
+| 1d | 4,0 | 10,0 | 19,1 | **468,1** | **532,5** | **660,9** | — |
+| 7d | 6,0 | 8,0 | 19,6 | 36,6 | 66,9 | 168,8 | — |
+| 365d | 4,0 | 9,1 | 16,9 | 31,2 | 56,8 | 137,2 | — |
+| EMPTY | 4,0 | 11,1 | 21,1 | **459,7** | **502,0** | **677,1** | 1,0 |
+
+**Q02** (sayfa 1 her senaryoda 2–5 ms) · sayfa 1000: 30d+ derlemede 7–12 ms, 1d/7d/EMPTY derlemesinde geniş aralıkta **30–39 ms**. Tam tablo: özet CSV.
+
+Gerçek SP'lerde aynı tablo: önce 1 gün → ardından 2025 yılı Q01 588–622 ms, Q03 582–597 ms, Q04 543–569 ms; önce 2025 → Q01 197 ms (ilk, soğuk) sonra doğru plan.
+
+### 10.4 Çözüm seçenekleri — medyan ms
+
+| Sorgu · aralık | Taze derleme (C = E) | **BASE en kötü** | `RECOMPILE` | `OPTIMIZE FOR UNKNOWN` |
+|---|---|---|---|---|
+| Q01 · 1d | 6,0 | 7,0 | 16,0–16,6 | 4,7–7,8 |
+| Q01 · 365d | 73,1 | **558,7** | 78,1–83,8 | 78,0–82,6 |
+| Q01 · ALL | 205,8 | **908,6** | 219,7–240,9 | 209,1–265,8 |
+| Q03 · 1d | 141,5 | 182,2 | 150,2–151,4 | 123,4–127,2 |
+| Q03 · 365d | 555,0 (en iyi derleme 529,7) | **10.622,9** | 558,3–567,8 | 537,4–605,4 |
+| Q03 · ALL | 1.464,1 (en iyi 1.415,9) | **25.251,1** | 1.422,1–1.464,0 | 1.489,9–1.568,3 |
+| Q03 · EMPTY | 2,0 | 2,0 | 21,0 | 5,5 |
+| Q04 · 365d | 56,8 | **532,5** | 66,4–72,2 | 58,2–62,5 |
+| Q04 · ALL | 140,8 (en iyi 137,2) | **677,1** | 141,0–152,7 | 137,0–145,0 |
+| Q02 s.1 · 365d | 2,8 | 4,0 | 19,1–19,9 | 3,0–4,0 |
+| Q02 s.1000 · 365d | 10,4 (en iyi 9,6) | 38,6 | 23,4–23,5 | **35,7–37,5** |
+
+Aralıklar: RECOMPILE derleme çağrısı 1d ve EMPTY · UNKNOWN derleme çağrısı 1d, ALL ve EMPTY · BASE en kötü = 7 derleme aralığının en yavaşı.
+
+| Seçenek | SQL 2022 Express + uyumluluk 160'ta | Sonuç |
+|---|---|---|
+| `OPTION (RECOMPILE)` | Destekleniyor | Sniffing yok; her çağrıda derleme: Q01/Q04 +8–10 ms, Q02 +15–20 ms, Q03 +25–45 ms. Plan önbelleğe girmez → **bellek tahsisi geri bildirimi çalışmaz**, Q03 her çağrıda tam tahsis ister (365d: 667 MB, ALL: 1,2 GB — Express'in ~1,4 GB tampon havuzundan). Plan Query Store'da izlenir ama DMV'de görünmez |
+| `OPTIMIZE FOR UNKNOWN` | Destekleniyor | Plan parametre değerinden **bağımsız**: Q01/Q04'te en geniş aralığın planıyla **aynı plan hash'i**, Q03'te 90d planı. Derleme maliyeti yok (önbellek). Q03 bellek tahsisi sabit 410 MB (bugünkü 365d planı 667 MB, ALL planı 1,2 GB). Q02 sayfa 1000'i kötüleştiriyor (35 ms) |
+| Parameter Sensitive Plan Optimization | Ayar açık (`PARAMETER_SENSITIVE_PLAN_OPTIMIZATION = 1`), uyumluluk 160 | **Bu sorgularda uygulanmıyor** — yalnız eşitlik koşulu; 58 planda `Dispatcher` yok |
+| Query Store hints | `sp_query_store_set_hints` mevcut, Query Store READ_WRITE | Teknik olarak mümkün (SP'ye dokunmadan aynı `OPTION`'ı ekler) ama ipucu **kodda değil DB'de** yaşar: `05_procedures.sql` yeniden çalıştırılınca query_id değişebilir, DB yeniden kurulunca kaybolur, repoda görünmez. Etki, ilgili `OPTION` ile aynı olur (ayrı ölçülmedi) |
+| Sorgu yapısını iyileştirmek | — | Kök neden yapı değil tahmindir (tek tablo aralık taraması). Aralık uzunluğuna göre iki alt SP'ye ayırmak dar/geniş kovaları ayırır ama kova içindeki sniffing (ör. Q01 7d→90d = 520 ms) sürer ve bakım iki katına çıkar. Ölçülmedi, önerilmiyor |
+
+### 10.5 Önerilen TD15 çözümü (onay bekliyor)
+
+**Q01, Q03, Q04 → `OPTION (OPTIMIZE FOR UNKNOWN)`; Q02 değişmez.** Dosya: [F61_TD15_optimize_for_unknown.sql](perf/proposals/F61_TD15_optimize_for_unknown.sql).
+
+Prosedür biçiminde doğrulama (geçici `#` prosedür, derleme önce EMPTY / 1d / ALL ile yapıldı, 365d medyan ms):
+
+| | Bugünkü gövde (en kötü) | Öneri (en kötü) | Sonuç F3 ile |
+|---|---|---|---|
+| Q01 | 531,9 · 576,8 | **74,8 · 95,6 · 77,5** | birebir |
+| Q03 | **10.624,1** · 552,5 | **556,6 · 572,2 · 577,1** | SHA-256 birebir |
+| Q04 | 528,4 · 545,9 | **68,1 · 64,3 · 65,9** | birebir |
+
+Neden RECOMPILE değil: aynı korumayı derleme maliyeti olmadan veriyor, plan önbellekte kalıyor (DMV ile izlenebilir, bellek geri bildirimi çalışır) ve Q03'ün bellek tahsisi sabit ve daha küçük. Bedeli: Q03 ALL'da en iyi plana göre +%2–7; Q01 1d'de fark yok.
+
+### 10.6 TD16 — `AUTO_CLOSE` ölçümü
+
+Ham: [F61_td16_autoclose.txt](perf/results/F61_td16_autoclose.txt) (Q04 SP'si, 2025; her soğuk açılış hata günlüğüne bir "Starting up database" ekledi).
+
+| Durum | Bağlantı açma | İlk SP çağrısı | İkinci çağrı |
+|---|---|---|---|
+| **Soğuk** (DB kapalı, 5 tekrar) | 116,6–173,2 ms | 116,0–206,9 ms | 58,7–79,1 ms |
+| **Sıcak** (DB açık, 5 tekrar) | 5,9–7,7 ms | 59,1–81,7 ms | 62,9–89,1 ms |
+| Havuz, 60 sn boşta | 0,2 ms | 63,2 ms | 66,7 ms |
+| **Havuz, 9 dk boşta** | **160,4 ms** (soğuk) | **128,9 ms** | 64,6 ms |
+
+- Bağlantı havuzu DB'yi yalnız boşta bağlantılar duruyorken açık tutar; havuz boştaki bağlantıları birkaç dakika sonra kapatınca DB kapanır, sonraki istek **soğuk** başlar (+~150 ms açılış, +~60–130 ms ilk sorgu) ve **plan önbelleği sıfırlanır** → TD15'in ilk istek ruleti her seferinde yeniden oynanır.
+- `AUTO_CLOSE OFF`: veri/şema değişmez; DB açık kalır (birkaç MB bellek), planlar ve sayfalar korunur. Sunucu yeniden başlarsa önbellek yine boşalır (TD15 çözümü bu yüzden ayrıca gerekli). Komut ve geri dönüş: [F61_TD16_auto_close_off.sql](perf/proposals/F61_TD16_auto_close_off.sql).
+
+### 10.7 Hedefler ve açık nokta
+
+| Hedef (F3/F4 medyan, 365d) | F4 (şarjda) | F6.1 pil — en iyi plan | F6.1 pil — öneri, en kötü sıra | Değerlendirme |
+|---|---|---|---|---|
+| Q01 ≤ 500 ms | 34,3 | 73,1 | 95,6 | ✅ pilde bile |
+| Q02 s.1 ≤ 50 ms | 1,3 | 2,8 | 4,0 (değişmiyor) | ✅ |
+| Q02 s.1000 ≤ 100 ms | 18,3 | 9,6–11,5 | 38,6 (değişmiyor) | ✅ |
+| Q03 ≤ 500 ms | 235,4 | 529,7–555,0 | 577,1 | ⚠️ **pilde hiçbir varyant hedefin altında değil**; en iyi plan bile 530 ms. Şarjda yeniden ölçülmeli |
+| Q04 ≤ 150 ms | 25,1 | 56,8 | 68,1 | ✅ pilde bile |
+
+**Ölçülmeyenler:** şarjda yeniden ölçüm (öneri onaylanırsa uygulama sonrası 06 protokolüyle yapılmalı), eşzamanlı yük, Query Store hint'in kendisi, HTTP katmanında sniffing.
+
+## 11. F6.2 — TD15 ve TD16 uygulaması, öncesi/sonrası doğrulama · 04.12.2026
+
+Ortam ve yöntem: [F62_environment.txt](perf/results/F62_environment.txt). **Şarjda** (BatteryStatus=2, ölçüm boyunca dört kez okundu), Balanced güç planı, sıcak önbellek. Kontrol: öncesi taze planla Q03 365 gün 226 ms (F4: 235), Q01 27,7 (F4: 34), Q04 22,2 (F4: 25) → F6.1'deki pil yavaşlığı yok; sayılar F3/F4 hedefleriyle karşılaştırılabilir.
+
+Ham ve özet: SQL [F62_sql_runs.csv](perf/results/F62_sql_runs.csv) (3.990 satır) · [F62_sql_summary.csv](perf/results/F62_sql_summary.csv) · derlenen planlar [F62_sql_plans.csv](perf/results/F62_sql_plans.csv) · Dapper/HTTP [F62_app_runs.csv](perf/results/F62_app_runs.csv) · [F62_app_summary.csv](perf/results/F62_app_summary.csv) · gerçek planlar `perf/plans/F62-{BEFORE,AFTER}-*.sqlplan` (24) · AUTO_CLOSE [F62_td16_autoclose.txt](perf/results/F62_td16_autoclose.txt) · uygulama doğrulaması [F62_td15_apply_verify.txt](perf/results/F62_td15_apply_verify.txt) · yedek [F62_pre_change_backup.txt](perf/results/F62_pre_change_backup.txt) · durum fotoğrafı [F62_db_snapshot.txt](perf/results/F62_db_snapshot.txt).
+
+### 11.1 Ne değişti
+
+| | Değişiklik | Kanıt |
+|---|---|---|
+| TD15 (D78) | `usp_GetDashboardKpis`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate` ana SELECT'ine `OPTION (OPTIMIZE FOR UNKNOWN)`; `usp_SearchOrders` aynı | Canlı tanım farkı her prosedürde yalnız bu satır; `usp_SearchOrders` SHA-256 öncesiyle aynı · parametreler, sonuç kolonları, `app_salespulse_reader` EXECUTE izinleri aynı · 13 doğrulama hatası denemesi 50701–50707 ile 13/13 |
+| TD16 (D79) | `ALTER DATABASE [ZoeNurAnalyticsDb] SET AUTO_CLOSE OFF` (ROLLBACK IMMEDIATE yok; açık oturum 0'dı; servis yeniden başlatılmadı) | `is_auto_close_on` 1 → 0; test DB'si 1 (dokunulmadı) |
+| Geri dönüş (D80) | `database/rollback/F62_rollback_procedures.sql` (canlıdan okunmuş 4 tanım + SHA-256) · `F62_rollback_auto_close.sql` | `VERIFY` iki kez: değişiklikten önce (4/4 aynı) ve sonra (3 farklı tanımı transaction içinde birebir geri yükledi, sonra geri aldı) |
+
+### 11.2 SQL — gerçek prosedür, en kötü derleme sırası (medyan ms, 1 ısınma + 7 ölçüm)
+
+Her hücre: 7 derleme aralığının (EMPTY, 1d … ALL) **en kötüsü** · parantezde taze plan (aynı aralıkla derlenmiş). Tam matrisler: özet CSV.
+
+| Çalıştırılan aralık | Q01 öncesi | Q01 sonrası | Q03 öncesi | Q03 sonrası | Q04 öncesi | Q04 sonrası |
+|---|---|---|---|---|---|---|
+| EMPTY | 1,0 (0,0) | 1,0 (1,0) | 2,0 (0,0) | 3,0 (2,0) | 1,0 (1,0) | 1,0 (1,0) |
+| 1d | 2,0 (2,0) | 3,0 (2,0) | 69,0 (45,1) | 60,6 (46,3) | 2,0 (2,0) | 3,0 (2,0) |
+| 7d | 5,5 (4,0) | 5,0 (5,0) | **542,9** (53,0) | 59,5 (53,5) | 5,0 (5,0) | 4,0 (4,0) |
+| 30d | **495,0** (8,0) | 9,0 (8,0) | **679,0** (67,8) | 75,5 (72,5) | 8,0 (6,1) | 7,0 (6,0) |
+| 90d | **511,8** (15,0) | 18,0 (17,1) | **1.153,5** (113,6) | 117,7 (117,7) | **508,1** (11,5) | 15,6 (14,0) |
+| **365d** | **528,2** (27,7) | **33,1** (30,0) | **7.546,8** (226,0) | **231,1** (224,1) | **513,6** (22,2) | **25,6** (24,0) |
+| ALL | **577,7** (78,0) | 90,1 (90,1) | **13.296,2** (576,0) | 633,1 (605,4) | **570,0** (52,5) | 56,0 (53,5) |
+
+- **Sonrası her sorgunun tek planı var:** 7 derleme aralığının hepsinde aynı plan hash'i (Q01 `0x5E7D…25B6`, Q03 `0x0175…2AB9`, Q04 `0xF9C5…69A2`); planın `ParameterCompiledValue`'su boş — plan hiçbir çağrının parametresiyle derlenmiyor. Öncesi: Q01/Q04 2, Q03 **6** farklı plan.
+- **En kötü / en iyi oranı (365 gün):** öncesi Q01 ×19 · Q03 **×35** · Q04 ×23 → sonrası ×1,1 · ×1,1 · ×1,1.
+- **Mantıksal okuma (365 gün, en kötü):** Q03 6.056.496 → **6.440** · Q01 4.890 → 4.310 · Q04 3.394 → 3.330. CPU (en kötü): Q03 2.471 → 231 ms · Q01 95 → 33 ms.
+- **Bedel:** tüm veri (ALL) aralığında, öncesinin en iyi planına göre Q01 77,0 → 85,5–90,1 (+%11–17), Q03 544,1 → 584,2–633,1 (+%7–16). 1d–365d aralığında fark ölçüm oynaklığı içinde.
+- **Q02 (değişmedi):** sayfa 1 her senaryoda 0–2 ms; sayfa 1000 en kötü 17 ms (dar planla), öncesi/sonrası aynı.
+- **Doğruluk:** 35 (sorgu, aralık) grubunun hepsinde iki fazın × 7 derlemenin × 8 koşunun sonuç özeti **tek**; 35/35 F6.1 özetleriyle (F3 referansıyla doğrulanmış) aynı.
+
+### 11.3 Gerçek plan karşılaştırması (365 gün çalıştırıldı)
+
+| Sorgu · derleme | Öncesi | Sonrası |
+|---|---|---|
+| Q01 · EMPTY/1d | tahmin 1–2.034 satır / gerçek 671.898 · tahsis 5,1–5,5 MB · **`SpillToTempDb`, `HashSpillDetails`** | tahmin 328.634 · tahsis 28,6 MB (8,8 MB kullanıldı) · uyarı yok |
+| Q03 · EMPTY | **3 Nested Loops**, 597.667 + 1.080.208 tek tek arama · tahsis 72 MB · **tempdb'ye taşma** | 1 Nested Loops (kategori), columnstore hash join · tahsis **400 MB sabit** (öncesi taze 365d: 651 MB) · uyarı yok |
+| Q04 · EMPTY/1d | tahmin 1–2.034 · tahsis 5,1–5,3 MB · **taşma** | tahmin 328.634 · tahsis 15,4 MB · uyarı yok |
+| Q02 s.1000 | `MemoryGrantWarning` (68 MB ayrılıp 1,5 MB kullanılıyor) | aynı — Q02 değişmedi (TD13) |
+
+Not: `dm_exec_query_stats.last_spills` batch-mode hash taşmasını göstermedi (0); taşma kanıtı gerçek plandaki uyarıdır. Taşan planlarda süre ≫ CPU (Q01 528 ms / 95 ms CPU) — bekleme tempdb'de.
+
+### 11.4 Dapper (repository çağrısı) — medyan ms, 365 gün
+
+| | Öncesi · taze | Öncesi · **önce boş aralık** | Sonrası · taze | Sonrası · önce boş aralık |
+|---|---|---|---|---|
+| Q01 | 37,2 | **530,9** | 31,1 | **30,8** |
+| Q02 s.1 | 2,2 | 1,0 | 1,0 | 1,1 |
+| Q02 s.1000 | 19,3 | 18,3 | 17,7 | 17,9 |
+| Q03 | 243,2 | **7.742,2** | 235,5 | **236,2** |
+| Q04 | 26,1 | **516,6** | 24,7 | **24,2** |
+
+### 11.5 HTTP (istek → gövdenin tamamı) — medyan ms, 365 gün
+
+| | Öncesi · taze | Öncesi · **önce boş aralık** | Sonrası · taze | Sonrası · önce boş aralık |
+|---|---|---|---|---|
+| Q01 | 42,5 | **532,5** | 32,7 | **34,1** |
+| Q02 s.1 | 3,3 | 2,7 | 2,3 | 2,7 |
+| Q02 s.1000 | 20,3 | 19,0 | 18,5 | 19,7 |
+| Q03 | 250,8 | **7.602,6** | 233,4 | **225,0** |
+| Q04 | 27,2 | **512,7** | 24,9 | **25,4** |
+
+Her ölçülen yanıt F3 referansıyla doğrulandı (HTTP 200, aynı gövde boyutu). SQL, Dapper ve HTTP süreleri **ayrı metriklerdir** (§8, §9); toplanmaz.
+
+### 11.6 TD16 — `AUTO_CLOSE` öncesi/sonrası (Q04 SP'si; ms)
+
+| Durum | Öncesi (ON) | Sonrası (OFF) |
+|---|---|---|
+| Bütün bağlantılar kapandıktan sonra (×5) | DB **kapandı** (sayfa 0, plan 0) · açılış **51–62** · ilk SP **52–72** · her seferinde +1 "Starting up database" | DB **açık** (1.282 sayfa, 4 plan) · açılış **2,8–3,5** · ilk SP 23–43 · günlük +0 |
+| DB açıkken (×5) | açılış 2,8–3,2 · SP 22–25 | açılış 2,7–3,4 · SP 24–25 |
+| Havuz, 60 sn boşta | açılış 0,1 · SP 24,7 | açılış 0,1 · SP 31,7 |
+| **Havuz, 9 dk boşta** | havuz bağlantıyı bırakmış, **DB kapanmış** · açılış **52,6** · SP **52,2** · +1 başlatma | DB açık, plan önbellekte · açılış **2,9** · SP **26,8** · +0 |
+| Hata günlüğü "Starting up database" | 46 → 53 (ölçüm boyunca **7** açılış) | 58 → 58 (**0**) |
+
+Sunucu yeniden başlarsa önbellek yine boşalır; TD15 sayesinde ilk çağrının aralığı artık planı bozmaz.
+
+### 11.7 Hedefler (F3/F4 referans SQL medyanı, 365 gün, şarjda)
+
+| Hedef | F4 | Sonrası · taze | Sonrası · **en kötü derleme sırası** | Öncesi · en kötü | Sonuç |
+|---|---|---|---|---|---|
+| Q01 ≤ 500 ms | 34,3 | 30,0 | **33,1** | 528,2 ❌ | ✅ |
+| Q02 s.1 ≤ 50 ms | 1,3 | 2,0 | **2,0** | 2,0 | ✅ |
+| Q02 s.1000 ≤ 100 ms | 18,3 | 4,0 | **17,0** | 16,0 | ✅ |
+| Q03 ≤ 500 ms | 235,4 | 224,1 | **231,1** | 7.546,8 ❌ | ✅ |
+| Q04 ≤ 150 ms | 25,1 | 24,0 | **25,6** | 513,6 ❌ | ✅ |
+
+**Beş hedefin beşi, derleme sırasından bağımsız olarak karşılandı** (öncesinde en kötü sırada üçü aşılıyordu). Diğer aralıklar §11.2'de; hedef dışı kalan tek bölge yok, ama "ALL" aralığı hedef kapsamında değil (Q03 ALL ~585–633 ms; TD17).
+
+**Ölçülmeyenler:** eşzamanlı yük · sunucu yeniden başlatma sonrası ilk istek (servis yeniden başlatılmadı) · Query Store hint'i (seçilmedi). Kalan borç: TD13 (Q02 bellek tahsisi), TD17.
+
+---
+
+## 12. F7 — Genel Bakış sayfası: yeni sorgular, katman süreleri, eşzamanlılık · 04.12.2026
+
+F7'de beş yeni stored procedure (Q05–Q09) ve sekiz paralel çağrıyla dolan Genel Bakış sayfası eklendi. **Yeni indeks yok, sunucu ayarı değişmedi** (D87). Ölçüm ortamı ve yöntem: [F7_environment.txt](perf/results/F7_environment.txt) · ham veri: [F7_sql_runs.csv](perf/results/F7_sql_runs.csv) (1.720 ölçüm), [F7_sql_summary.csv](perf/results/F7_sql_summary.csv), [F7_sql_plans.csv](perf/results/F7_sql_plans.csv), [F7_app_runs.csv](perf/results/F7_app_runs.csv), [F7_concurrency.csv](perf/results/F7_concurrency.csv) · doğruluk: [F7_verify.txt](perf/results/F7_verify.txt) (49/49) · veritabanı öncesi/sonrası: [F7_db_snapshot.txt](perf/results/F7_db_snapshot.txt). Hepsi **şarjda** (D82), sunucu önbelleği temizlenmeden.
+
+| Kod | Prosedür | Uç |
+|---|---|---|
+| Q05 | `usp_GetDataCoverage` | `GET /api/dashboard/data-coverage` |
+| Q06 | `usp_GetMonthlySalesTrend` | `GET /api/dashboard/sales-trend` |
+| Q07 | `usp_GetTopCities` | `GET /api/dashboard/top-cities` |
+| Q08 | `usp_GetOrderStatusDistribution` | `GET /api/dashboard/order-status-distribution` |
+| Q09 | `usp_GetTopProducts` | `GET /api/dashboard/top-products` |
+
+### 12.1 SQL — en kötü derleme sırası (medyan ms; her hücre 4 derleme × 5 ölçümün en kötü medyanı)
+
+Derleme sırası EMPTY → 1d → 365d → ALL; her derlemeden önce yalnız o prosedüre `sp_recompile`. Q01–Q04 F6.2 gövdeleriyle **yeniden** ölçüldü (regresyon kontrolü).
+
+| Sorgu | 1d | 7d | 30d | 90d | **365d** | ALL | EMPTY | Okuma (365d) | Bellek tahsisi (365d) |
+|---|---|---|---|---|---|---|---|---|---|
+| Q01 | 4,0 | 4,0 | 8,0 | 15,7 | **28,0** | 86,6 | 1,0 | 4.310 | 28,6 MB |
+| Q02 s.1 | 2,0 | 2,0 | 1,0 | 1,5 | **1,0** | 1,0 | 1,0 | 922 | 66,7 MB |
+| Q02 s.1000 | 1,0 | 2,0 | 6,0 | 16,7 | **16,7** | 21,5 | 0,5 | 1.034 | 66,7 MB |
+| Q03 | 45,6 | 51,5 | 73,5 | 111,6 | **227,6** | 606,6 | 3,0 | 6.440 | 400,1 MB |
+| Q04 | 3,0 | 3,5 | 8,0 | 12,0 | **23,1** | 51,6 | 1,0 | 3.330 | 15,4 MB |
+| Q05 | 11,0 | 12,0 | 10,7 | 9,1 | **9,0** | 9,5 | 9,0 | 2.670 | 4,5 MB |
+| Q06 | 3,0 | 4,0 | 10,0 | 31,0 | **84,0** | 234,3 | 1,0 | 3.691 | 69,5 MB |
+| Q07 | 97,3 | 97,1 | 118,3 | 132,3 | **225,2** | 449,8 | 1,0 | 8.174 | 104,2 MB |
+| Q08 | 2,5 | 3,0 | 3,0 | 4,0 | **5,0** | 7,5 | 2,0 | 2.690 | 70,5 MB |
+| Q09 | 43,6 | 49,6 | 53,2 | 75,0 | **102,1** | 212,5 | 1,0 | 6.389 | 288,1 MB |
+
+- **Parameter sniffing:** yeni beş prosedürün her biri `OPTION (OPTIMIZE FOR UNKNOWN)` taşıyor; dört derleme sırasının hepsinde **tek plan özeti** ([F7_sql_plans.csv](perf/results/F7_sql_plans.csv)), en iyi/en kötü sıra farkı gürültü düzeyinde. TD15'in kalıbı yeni sorgulara taşınmadı.
+- **Sonuç tutarlılığı:** 70 (sorgu, aralık) grubunun hepsinde **tek sonuç özeti**; hiçbir ölçümde **spill yok**.
+- Q05 parametresizdir (aralık sütunu yalnız tekrar). Q06 matriste aralıkla doğrudan çağrıldı; uygulama onu hep **12 aylık pencereyle** çağırır (D85), bu yüzden uygulamadaki süresi seçilen aralıktan bağımsız ~77 ms'dir (§12.3).
+- Q07 (`Orders.Subtotal`, `ShipCityId`'ye göre gruplama) 1 günde bile ~91–97 ms sürüyor: o koşuda 6.271 mantıksal okuma ve ~91 ms CPU ölçüldü (EMPTY'de 72 okuma). Dar aralıktaki bu sabit maliyetin kök nedeni **incelenmedi**; hedef karşılandığı için indeks önerisi **yapılmadı** (D87). F8'de plan incelemesi için aday.
+
+### 12.2 Hedefler
+
+| Hedef | Ölçülen (365d, en kötü sıra) | Sonuç |
+|---|---|---|
+| **F6.2 hedefleri (değişmedi)** | | |
+| Q01 ≤ 500 ms | 28,0 | ✅ |
+| Q02 s.1 ≤ 50 ms | 1,0 (aralıklar boyunca en kötü 2,0) | ✅ |
+| Q02 s.1000 ≤ 100 ms | 16,7 | ✅ |
+| Q03 ≤ 500 ms | 227,6 | ✅ |
+| Q04 ≤ 150 ms | 23,1 | ✅ |
+| **F7'de konan hedefler** | | |
+| Q06 · Q07 · Q09 ≤ 500 ms (SQL, 365d) | 84,0 · 225,2 · 102,1 | ✅ |
+| Q05 · Q08 ≤ 150 ms (SQL, 365d) | 9,0 · 5,0 | ✅ |
+| Sayfa (tek kullanıcı, 365d, HTML'nin tamamı) ≤ 1.000 ms | 331,0 | ✅ |
+
+F7 hedefleri F6.2'nin mantığıyla kondu: toplama yapan sorgu 500 ms, sabit boyutlu/küçük sorgu 150 ms; sayfa için bir saniye (kullanıcının "anlık" algısının üst sınırı). **ALL aralığı hedef kapsamında değil** (TD17); ölçüldü ve raporlandı: en ağır Q03 606,6 ms.
+
+### 12.3 Dapper (repository çağrısı) ve HTTP (istek → gövdenin tamamı) — medyan ms (1 ısınma + 7 ölçüm)
+
+| Uç | Dapper 1d | 30d | **365d** | ALL | EMPTY | HTTP 1d | 30d | **365d** | ALL | EMPTY | Gövde (365d) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| data-coverage | 9,4 | | | | | 10,8 | | | | | 82 B |
+| kpis | 2,7 | 7,8 | **31,6** | 82,5 | 0,8 | 3,1 | 9,1 | **30,3** | 81,8 | 1,1 | 116 B |
+| sales-trend | 76,7 | 77,2 | **77,1** | 80,3 | 71,3 | 77,7 | 78,8 | **76,8** | 95,3 | 73,1 | 1.757 B |
+| top-cities | 92,9 | 104,7 | **202,1** | 421,7 | 0,7 | 97,2 | 107,9 | **206,8** | 460,7 | 0,9 | 1.001 B |
+| order-status-distribution | 1,8 | 2,1 | **3,9** | 6,8 | 0,7 | 2,9 | 3,0 | **4,2** | 7,4 | 1,0 | 235 B |
+| top-products | 43,4 | 52,9 | **103,8** | 210,3 | 0,7 | 46,0 | 53,6 | **104,4** | 212,1 | 0,9 | 1.774 B |
+| top-categories (F5) | | | | | | 48,9 | 75,1 | **217,8** | 584,1 | 3,1 | 1.100 B |
+| repeat-customer-rate (F5) | | | | | | 2,8 | 7,3 | **24,5** | 50,4 | 0,8 | 75 B |
+
+- Dapper ile HTTP arasındaki fark (serileştirme + Kestrel + istemci) çoğu hücrede **0–5 ms**; istisnalar ALL'de il ucu (~39 ms) ve trend (~15 ms). Nedeni ayrıca ölçülmedi (iki ayrı ölçüm grubu, aynı anda koşmadılar).
+- `sales-trend` EMPTY'de bile ~71 ms: pencere (Oca–Ara 2026) Ocak–Kasım verisini içerir; boş olan yalnız seçilen ay.
+
+### 12.4 Sayfa — WebUI veri toplama ve tam sayfa (medyan ms)
+
+"Veri" = `DashboardPageService.BuildAsync` (8 paralel API çağrısı, kapsam 10 dk önbellekte), "Sayfa" = `GET /` → HTML'nin tamamı (Razor dahil).
+
+| Aralık | Veri | Sayfa | Sayfa − Veri (Razor) | HTML |
+|---|---|---|---|---|
+| Bugün (30.11.2026) | 124,9 | 130,8 | ~6 | 74,2 KB |
+| Son 30 gün | 144,5 | 155,2 | ~11 | 74,2 KB |
+| Yılbaşından bugüne (varsayılan) | 303,5 | 310,6 | ~7 | 74,3 KB |
+| **Son 365 gün** | **330,6** | **331,0** | ~0 | 74,3 KB |
+| Tüm veri | 766,5 | 782,1 | ~16 | 72,2 KB |
+| Özel: 2025 | 316,5 | 327,1 | ~11 | 74,3 KB |
+| Özel: Aralık 2026 (boş) | 80,5 | 76,7 | ~0 | 41,9 KB |
+
+- Sayfa süresi en yavaş paralel çağrıya eşit (365d'de `top-categories` 218 + `top-cities` 207 ms aynı anda) — çağrılar sıralı olsaydı ~670 ms olurdu.
+- Razor çizimi ölçüm gürültüsü düzeyinde (≤ ~16 ms). Tarayıcıdaki grafik çizimi (Chart.js) bu ölçüme dahil **değil**; ayrı ölçülmedi.
+- Gerçek uygulamada (ayrı süreçler, `dotnet run`) tek elle açılış: 0,33 sn — test içi ölçümle uyumlu.
+
+### 12.5 Eşzamanlılık ve SQL Express bellek sınırı (Son 365 gün, 3 tur)
+
+| Eşzamanlı sayfa | Sayfa medyanı | En kötü | Tepe tahsis (verilen) | Tepe istek | Bekleyen tahsis | `RESOURCE_SEMAPHORE` beklemesi |
+|---|---|---|---|---|---|---|
+| 1 | 306,7 | 319,6 | 934,5 MB | 934,5 MB | 0 | 0 |
+| 2 | 569,5 | 599,3 | 1.824,9 MB | 1.824,9 MB | 0 | 0 |
+| 4 | 811,4 | 952,8 | 3.548,6 MB | 3.548,6 MB | 0 | 0 |
+| 8 | 1.382,4 | 1.624,7 | 5.038,9 MB | **6.583,2 MB** | **8** | **35 / 5.496 ms** |
+
+**Değerlendirme**
+- Bir sayfa açılışı ~935 MB sorgu belleği **ister**; bunun büyük kısmı Q03 (400 MB), Q09 (288 MB), Q07 (104 MB). Gerçekte kullanılan çok daha az (365d: Q03 49 · Q09 22 · Q07 26 MB) — `OPTIMIZE FOR UNKNOWN` ortalama yoğunluğa göre tahmin yaptığı için tahsis **büyük ve sabit**. Bu, TD15'in bilinçli bedeli (F6.1 §10.5).
+- Sorgu belleği semaforu **5.220 MB**. Dört eşzamanlı sayfaya kadar bekleme yok; **sekizde** istek 6,6 GB'a çıkıyor, 8 tahsis kuyruğa giriyor ve sayfa süresi 1,4–1,6 sn'ye uzuyor. Yani bu makinede pratik tavan **~5 eşzamanlı Genel Bakış açılışı**; sonrasında süre CPU değil **bellek kuyruğu** yüzünden artıyor.
+- N=1→2'de bekleme yokken bile süre ~1,9 katına çıkıyor. SQL Express 8 zamanlayıcı görüyor ve her plan DOP 1; bir sayfa 8 çağrı açıyor. Bunun CPU kuyruğu olduğu **varsayımdır**, zamanlayıcı kuyruğu (`runnable_tasks_count`) ölçülmedi.
+- **TD18** olarak kaydedildi (öneriler, uygulanmadı): `MAX_GRANT_PERCENT` ipucu (prosedür gövdesi — sözleşme değişmez ama onay ister), sonuç önbelleği (veri statik; WebUI'da `IMemoryCache`), eşzamanlı çağrı sınırı. Hiçbiri F7'de yapılmadı.
+
+### 12.6 Ölçülmeyenler
+
+Tarayıcı tarafı çizim süresi (Chart.js) · soğuk sunucu (servis yeniden başlatılmadı, önbellek temizlenmedi) · ağ gecikmesi (hepsi yerel) · 8'den fazla eşzamanlı kullanıcı · Release derlemesi (ölçümler Debug).
+
+## 13. F7.1 — Ön yüz: hareket sistemi öncesi/sonrası (tarayıcı) · 04.12.2026
+
+**Yöntem.** Gerçek Chrome 158 (Playwright `channel=chrome`, başsız), 1440×900, sayfa başına 2 ısınma + **15 ölçüm**, her ölçüm **yeni
+tarayıcı bağlamı** (HTTP önbelleği soğuk, sunucu sıcak), Development derlemesi, gerçek API + veritabanı, **şarjda** (BatteryStatus 2).
+Betik: [`tools/browser-validation/f71_frontend_perf.py`](../tools/browser-validation/f71_frontend_perf.py) · ham: `perf/results/F71_frontend_*`.
+"Önce" = F7 kodu (hareket sistemi yok, `anim_done` yok); "sonra" = F7.1. Metrikler **ayrı ayrı**:
+
+| Metrik | Tanım |
+|---|---|
+| backend | `responseStart − requestStart`: sunucunun HTML'i üretip ilk baytı göndermesi (8 API çağrısı dahil). F7.1 bunu **değiştirmez** |
+| FCP | İlk içerik boyaması |
+| LCP | En büyük içerik boyaması (Chrome `opacity:0` öğeyi aday saymaz → giriş animasyonu LCP'yi geciktirir) |
+| kullanılabilir | `load` olayı sonu (bütün kaynaklar + betikler; etkileşime hazır) |
+| animasyon bitti | Açılıştaki bütün CSS/WAAPI animasyonları ve sayaçlar bitti (`ZN.motion.settled()`) — yalnız "sonra" |
+| CLS · uzun görev | Yerleşim kayması (2 sn) · 50 ms üstü ana iş parçacığı görevleri |
+
+### 13.1 Mutlak değerler (medyan ms; p95 parantezde)
+
+| Sayfa | Koşu | backend | FCP | LCP | kullanılabilir | animasyon bitti | CLS | uzun görev (adet · ms) |
+|---|---|---|---|---|---|---|---|---|
+| Genel Bakış YTD | **önce** | 312,8 (357,5) | 412 (456) | 412 (456) | 499,5 (556,7) | — | **0,340** | 0 |
+| | sonra · koşu 3 | 312,2 (389,1) | 416 (480) | 608 (672) | **453,1** (531,6) | 1.571,5 (1.635,5) | **0** | **0** |
+| | sonra · koşu 4 | 354,8 (567,0) | 524 (704) | 716 (904) | 620,0 (751,0) | 1.682,9 (1.859,2) | 0 | 1 · 58 (p95 2 · 127) |
+| Genel Bakış 30 gün | **önce** | 172,1 (227,1) | 272 (328) | 272 (328) | 348,3 (407,8) | — | **0,337** | 0 |
+| | sonra · koşu 3 | 155,8 (195,3) | 260 (304) | 424 (496) | 300,7 (338,9) | 1.415,6 (1.459,4) | 0 | 0 (p95 1 · 53) |
+| | sonra · koşu 4 | 199,3 (237,7) | 340 (396) | 488 (568) | 413,2 (486,8) | 1.500,9 (1.550,7) | 0 | 1 · 59 |
+| Sipariş Yönetimi | **önce** | 2,8 (3,7) | 76 (84) | 76 (84) | 143,7 (162,0) | — | 0,003 | 0 |
+| | sonra · koşu 3 | 3,6 (21,9) | 120 (180) | 120 (180) | 221,5 (339,0) | 595,2 (661,5) | 0 | 0 (p95 1 · 69) |
+| | sonra · koşu 4 | 3,8 (4,9) | 128 (156) | 128 (156) | 194,6 (280,3) | 600,1 (642,8) | 0 | 0 (p95 1 · 51) |
+| Satış Analitiği | **önce** | 2,9 (3,5) | 84 (88) | 84 (88) | 154,8 (157,3) | — | 0,029 | 0 |
+| | sonra · koşu 3 | 3,6 (5,6) | 116 (200) | 116 (200) | 203,1 (292,8) | 732,5 (816,0) | 0 | 0 |
+| | sonra · koşu 4 | 3,1 (3,5) | 88 (100) | 88 (100) | 133,6 (174,9) | 713,1 (717,3) | 0 | 0 |
+
+Koşu 3 ve 4 **aynı kodla**, art arda. Koşu 4'te F7.1'in dokunmadığı **backend süresi** de %13–16 arttı (YTD p95 357 → 567 ms):
+makine yükü (IDE, OneDrive eşitlemesi, Chrome) önceki ölçümle aynı değil. "Önce" kodu yeniden kurulamadı (F6.1–F7 commit'lenmemiş;
+Git yazma yasak), bu yüzden önce/sonra **aynı anda dönüşümlü** koşturulamadı. Farkı makine gürültüsünden ayırmak için ön yüz payı
+backend çıkarılarak da verilir:
+
+### 13.2 Ön yüz payı (her ölçümde metrik − backend; medyan ms)
+
+| Sayfa | FCP − backend (önce → koşu 3 / 4) | LCP − backend | kullanılabilir − backend | animasyon bitti − FCP |
+|---|---|---|---|---|
+| Genel Bakış YTD | 98 → 102 / 133 | 98 → **295 / 336** | 184 → 126 / 216 | 1.156 / 1.156 |
+| Genel Bakış 30 gün | 98 → 105 / 130 | 98 → **282 / 310** | 176 → 133 / 203 | 1.156 / 1.158 |
+| Sipariş Yönetimi | 73 → **116 / 124** | 73 → 116 / 124 | 141 → 218 / 190 | 483 / 480 |
+| Satış Analitiği | 81 → 112 / 85 | 81 → 112 / 85 | 152 → 199 / 131 | 614 / 623 |
+
+**Değerlendirme (dürüst):**
+- ✅ **CLS 0,34 → 0** (dört sayfada da 0). Neden: 4 MB'lık ikon fontu yüklenince ikon adları (ör. "dashboard") metin genişliğinden
+  1em kutuya küçülüyor, başlık 7 px kısalıyor, her şey yukarı kayıyordu (0,32) + tuval yeniden boyutlanması (0,019). Düzeltme: ikon
+  kutusu 1em × 1em sabit, tuval sabit kaplı. Bu, F7'den kalan gerçek bir kullanıcı sorunuydu.
+- ❌ **LCP Genel Bakış'ta ~+200 ms** (ön yüz payı 98 → 282–336). Bilinen ve kabul edilen bedel: bölümler `opacity:0`'dan girer, Chrome
+  saydam öğeyi LCP saymaz. Hile yapılmadı (ör. 0,01 opaklıktan başlatmak). Azaltmak isteyen: giriş süresi/ötelemesi token'dan kısaltılır.
+- ➖ **FCP Genel Bakış'ta** ön yüz payı +4 ms (koşu 3) / +35 ms (koşu 4, gürültülü). **Sipariş Yönetimi'nde iki koşuda da +43/+51 ms**;
+  nedeni **ayrıştırılamadı**. Font ön yüklemesi Genel Bakış'ta dönüşümlü A/B ile dışlandı (ön yükleme ile 107, olmadan 112 ms; yükleme
+  ön yüklemeyle 56 ms daha erken). Sipariş sayfası için aynı A/B ölçüm hatası verdi (yakalanan yanıtta FCP kaydı yok); açık iş.
+- ➖ **Kullanılabilir:** koşu 3'te Genel Bakış'ta −46/−48 ms daha iyi, koşu 4'te +32/+65 ms kötü → gürültü içinde; karar verilemez.
+- ✅ **Uzun görev:** F7.1'in ilk hâlinde Genel Bakış'ta **her açılışta 1 × ~70 ms** vardı; iki düzeltmeyle koşu 3'te **0**. Koşu 4'te
+  (yüklü makine) yeniden 1 × 58–59 ms — grafik çizimi yük altında 50 ms sınırını aşabiliyor.
+- **Animasyon bitişi:** Genel Bakış'ta FCP'den 1,16 sn sonra (sayaç 750 ms + sıralı giriş + sayaç gecikmesi), diğer sayfalarda 0,48–0,62 sn.
+  İçerik bu sürede **okunabilir**: sayaçlar ilk karede sayıyor, metinler giriş başında görünür.
+
+### 13.3 Ölçümün yakaladığı iki performans hatası (Long Animation Frames betik atfı)
+
+Araç: [`tools/browser-validation/f71_long_frames.py`](../tools/browser-validation/f71_long_frames.py) (`long-animation-frame` gözlemcisi).
+
+| Bulgu | Ölçülen | Düzeltme | Sonra |
+|---|---|---|---|
+| `app.js` → sayaç modülü, ilk boyamadan **önce** `getBoundingClientRect` ile ekran dışı kontrolü | 65 ms betik, **63 ms zorunlu stil+yerleşim** | Karar IntersectionObserver'ın **ilk bildiriminde** (yerleşimi tarayıcı zaten yaparken) | `app.js` uzun karede görünmüyor; uzun görev 70 → 59 ms |
+| `chart-setup.js renderAll` ilk boyamayla aynı görevde | 31–62 ms, 13–43 ms zorunlu yerleşim, engelleme ~21 ms | Çizim `requestAnimationFrame → setTimeout` ile ilk boyamadan sonraki göreve | Engelleme süresi **0**; koşu 3'te uzun görev 0 |
+
+Her iki kural .NET testleriyle korunuyor (`Counters_DoNotForceLayout_BeforeFirstPaint`, `PageScripts_RegisterAsModules…`).
+
+### 13.4 Kare süresi (FPS) — ölçüldü
+
+Gerçek Chrome **penceresi** (başlıklı), ekran **120 Hz**, rAF zaman damgaları, 3 koşu ([F71_frame_timing_headed.json](perf/results/F71_frame_timing_headed.json);
+araç [`f71_frame_timing.py`](../tools/browser-validation/f71_frame_timing.py)):
+
+| Etkileşim | Ortalama fps | Kare aralığı medyan / p95 / en kötü | 25 ms üstü kare |
+|---|---|---|---|
+| Açılış girişi (1,4 sn) — sıcak koşular | 116,9 · 120,6 | 8,3 / 8,5–8,6 / 9,2–50,1 ms | 0–1 |
+| Açılış girişi — ilk (soğuk) koşu | 58,3 | 8,3 / 67,4 / **283** ms | 6 (sayfa ayrıştırma + grafik çizimi aynı pencerede) |
+| Kenar çubuğu daralt (0,5 sn) | 85,0 · 91,1 · 100,7 | 8,4 / 16,8–25,1 / 24,8–58,3 ms | 0–3 |
+| Mobil çekmece (0,5 sn) | 119,4 · 121,2 · 121,6 | 8,3 / 8,6 / 8,9–16,8 ms | 0 |
+
+- Çekmece ve sıcak açılış ekranın yenileme hızında (yalnız `transform`/`opacity`).
+- Kenar çubuğu **genişlik** canlandırır → her karede yerleşim; 120 Hz'in %16–29 altında kare üretiyor (60 Hz bütçesi 16,7 ms'yi p95'te
+  çoğunlukla tutuyor). Bilinçli tercih: `transform` ile yapılsa içerik alanı animasyon boyunca yanlış genişlikte kalırdı. TD olarak kaydedildi.
+- "60 FPS" iddiası yalnız bu tabloya dayanır; daha zayıf donanımda ölçülmedi (hafif mod `≤ 2` çekirdekte otomatik).
+
+### 13.5 Ölçülmeyenler
+
+Release derlemesi · başka tarayıcı/donanım · gerçek ağ gecikmesi · Sipariş Yönetimi FCP artışının nedeni (açık) · INP (etkileşim gecikmesi; tıklama
+geri bildirimi tarayıcı testinde işlevsel olarak doğrulandı, süre olarak ölçülmedi).

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using ZoeNurAnalytics.WebUI.Models.Dashboard;
 using ZoeNurAnalytics.WebUI.Navigation;
 using ZoeNurAnalytics.WebUI.Services.Api;
 
@@ -50,13 +51,11 @@ public sealed class UserProfileHeaderViewComponent : ViewComponent
 }
 
 /// <summary>
-/// Global tarih filtresi (D-B başlık çubuğu: hızlı aralıklar + tarih seçici + dışa aktar + yenile).
-/// F6'da PASİF: düğmeler devre dışı ve "Yakında" işaretli; F7'de URL sorgu dizesine bağlanır.
+/// Global tarih filtresi (D-B başlık çubuğu: hızlı aralıklar + tarih seçici + dışa aktar + yenile). F7'de ÇALIŞIR:
+/// sekmeler ve özel aralık sayfayı GET sorgu dizesiyle yeniden ister (Models/Dashboard/DashboardDateFilter).
+/// "Raporu Dışa Aktar" = CSV (R10) → F8'de; o zamana dek pasif ve işaretli.
 /// </summary>
 public sealed class GlobalFilterBarViewComponent : ViewComponent
 {
-    public sealed record Model(IReadOnlyList<string> Presets, bool IsEnabled, string Phase);
-
-    public IViewComponentResult Invoke(string phase) =>
-        View(new Model(["Bugün", "Son 7 Gün", "Son 30 Gün", "Bu Yıl (YTD)", "Tüm Zamanlar"], IsEnabled: false, phase));
+    public IViewComponentResult Invoke(GlobalFilterModel filter) => View(filter);
 }

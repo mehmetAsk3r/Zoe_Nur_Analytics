@@ -5,9 +5,9 @@
     Nokta yanıp sönmez (canlı telemetri izlenimi vermemek için); renk durumu söyler, metin de yazar.
 *@
 <a asp-controller="Home" asp-action="Index" data-api-status="@Model.Status"
-   class="p-3.5 bg-slate-50 border border-slate-200/60 mx-3.5 mb-5 rounded-xl flex items-center justify-between hover:bg-slate-100 transition-colors"
-   title="Sistem Durumu sayfasını aç">
-    <span class="flex flex-col">
+   class="zn-api-card zn-card-interactive p-3.5 bg-slate-50 border border-slate-200/60 mx-3.5 mb-5 rounded-xl flex items-center justify-between hover:bg-slate-100"
+   title="Sistem Durumu sayfasını aç" data-zn-tooltip="@(Model.IsConnected ? $"API bağlı · {Model.ElapsedMilliseconds} ms" : "API bağlı değil")">
+    <span class="zn-api-text flex flex-col">
         <span class="text-xs text-on-surface font-semibold">API Bağlantısı</span>
         @if (Model.IsConnected)
         {

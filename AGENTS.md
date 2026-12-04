@@ -1,4 +1,4 @@
-# AGENTS.md — SalesPulse (ZoeNur Analytics)
+# AGENTS.md — Zonurix Analytics (case: SalesPulse Dapper · teknik ad: ZoeNur Analytics)
 
 Bu dosya, projede çalışan geliştirici ve yapay zekâ ajanları için **bağlayıcı** çalışma kılavuzudur.
 Ayrıntılar bağlantı verilen dokümanlardadır; burada yalnızca kurallar vardır.
@@ -11,7 +11,7 @@ Ayrıntılar bağlantı verilen dokümanlardadır; burada yalnızca kurallar var
 
 ## 2. Amaç ve MVP
 
-SalesPulse Dapper: 2M+ siparişlik **sentetik** e-ticaret verisi üzerinde **salt okunur** analitik uygulaması (Akademi 7. Proje — Dapper Case).
+**Zonurix Analytics** (*Intelligence Through Data*; case adı SalesPulse Dapper): 2M+ siparişlik **sentetik** e-ticaret verisi üzerinde **salt okunur** analitik uygulaması (Akademi 7. Proje — Dapper Case). Marka yalnız kullanıcıya görünen metinlerde (D83): görünen ad tek kaynaktan, `src/ZoeNurAnalytics.WebUI/Branding/ProductBrand.cs`; solution/proje/namespace/veritabanı/rol adları **değiştirilmez**, logo kararı verilmez (geçici marka işareti).
 
 - MVP ekranları: **Dashboard · Order Explorer · Sales Intelligence**.
 - Kabul kriteri: [docs/case-compliance.md](docs/case-compliance.md) (62 case maddesi + genişletilmiş gereksinimler).
@@ -39,7 +39,7 @@ Kural testle korunur: `tests/ZoeNurAnalytics.Tests/Architecture/LayerDependencyT
 
 - `net8.0` (Akademi gereği) · SDK `global.json` ile **9.0.313** · ortak ayarlar `Directory.Build.props` (Nullable uyarısı = hata).
 - Paket sürümleri sabittir; değiştirmek karar gerektirir → [docs/decisions.md](docs/decisions.md).
-- Ücretli/abonelikli teknoloji yok. **Frontend (F6):** Tailwind CSS v3.4 Standalone CLI (Node.js yok) + Chart.js 4.6.2 + Plus Jakarta Sans + Material Symbols — hepsi **yerel**, CDN yok; React/Angular/Vue yok. Tasarım token'ları tek merkez: `src/ZoeNurAnalytics.WebUI/tailwind.config.js` (Stitch D-B). Ayrıntı ve bileşen kuralları: [docs/frontend.md](docs/frontend.md).
+- Ücretli/abonelikli teknoloji yok. **Frontend (F6):** Tailwind CSS v3.4 Standalone CLI (Node.js yok) + Chart.js 4.6.2 + Plus Jakarta Sans + Material Symbols — hepsi **yerel**, CDN yok; React/Angular/Vue yok. Tasarım token'ları tek merkez: `src/ZoeNurAnalytics.WebUI/tailwind.config.js` (Stitch D-B). Ayrıntı ve bileşen kuralları: [docs/frontend.md](docs/frontend.md). **Hareket ve etkileşim (F7.1):** tek sistem, bağlayıcı kurallar §13.
 
 ## 5. İsimlendirme ve klasörler
 
@@ -71,6 +71,7 @@ dotnet test  ZoeNurAnalytics.sln
 dotnet run --project src/ZoeNurAnalytics.API   --launch-profile https
 dotnet run --project src/ZoeNurAnalytics.WebUI --launch-profile https
 ./tools/tailwind/tailwind.ps1            # Tailwind CSS derle (ilk kez: -Install · geliştirme: -Watch)
+python tools/browser-validation/f71_motion_validation.py live   # gerçek Chrome doğrulaması (uygulamalar çalışırken; proje bağımlılığı değil)
 ```
 
 | Uygulama | HTTPS | HTTP | Not |
@@ -114,6 +115,7 @@ Git'in kontrolü **tamamen kullanıcıdadır** (kalıcı kural, F6 talimatı). G
 | [docs/case-compliance.md](docs/case-compliance.md) | Her faz kapanışında; **yalnız kanıtla ✅** |
 | [docs/api.md](docs/api.md) | API sözleşmesi değişince (F5b'den) |
 | [docs/frontend.md](docs/frontend.md) | Tasarım token'ı, bileşen ya da ön yüz derlemesi değişince (F6'dan) |
+| [docs/design/](docs/design/) (`DESIGN_SYSTEM` · `MOTION_SYSTEM` · `COMPONENT_STANDARDS` · `ACCESSIBILITY_GUIDE`) | Görsel dil, hareket token'ı, bileşen davranışı ya da erişilebilirlik kuralı değişince (F7.1'den) |
 
 Obsidian öğrenme ve ilerleme kaydıdır; teknik doğruluğun kaynağı bu repodur.
 
@@ -123,3 +125,16 @@ Obsidian öğrenme ve ilerleme kaydıdır; teknik doğruluğun kaynağı bu repo
 - Büyük SQL çıktısını bağlama alma: `COUNT`, özet ve ilk N satır.
 - Stitch HTML'lerini yalnız ilgili ekranın fazında indir; tam metni değil, gerekli bölümü oku.
 - Uzun bash heredoc kullanma; dosyaları tek tek yaz.
+
+## 13. Hareket ve arayüz kuralları (F7.1 — bağlayıcı)
+
+Bütün mevcut ve **yeni** ekranlar (F8 Sipariş, F9 Satış Analitiği dahil) ortak hareket sistemini kullanır. Ayrıntı: [docs/design/MOTION_SYSTEM.md](docs/design/MOTION_SYSTEM.md) · [COMPONENT_STANDARDS.md](docs/design/COMPONENT_STANDARDS.md) · [ACCESSIBILITY_GUIDE.md](docs/design/ACCESSIBILITY_GUIDE.md).
+
+1. **Süre/eğri yalnız token'dan:** CSS `var(--zn-*)` · Tailwind varsayılan `transition` / `duration-zn-*` · JS `ZN.motion.ms()`. Sabit `300ms`, sayfaya özel `@keyframes` ya da `<style>` yok.
+2. **Davranış bildirimsel:** `zn-stagger`, `data-zn-reveal`, `data-zn-count*`, `data-zn-section`, `data-zn-rows`, `data-zn-bars`, `data-zn-drawer*`, `data-zn-dropdown`, `data-zn-accordion`, `zn-press`, `zn-card` / `zn-card-interactive`.
+3. **JS dinleyicisi yalnız motor üzerinden:** `M.register('ad', fn)` içinde `M.bind('ad:olay', …)`. Motor dışında `addEventListener` yok (testli). Yeni betik `_Layout`'taki sırayı bozmaz.
+4. **İçerik animasyona bağlı değil:** değer sunucuda biçimlenir; sayaç/grafik son karesi sunucu verisi. Ready dışı durumda sayaç yok; Boş hata değildir; hata türlerinde "Tekrar dene".
+5. **Erişilebilirlik:** hareketi azalt (sistem + düğme) her yeni bileşende çalışır; diyalog `_Drawer`/`_Modal`; klavye ve odak dönüşü; kontrast AA.
+6. **Tıklanabilirlik dürüst:** tıklanmayan öğe tıklanabilir görünmez; pasif öğe pasif görünür (§6.6).
+7. **Yeni npm/CDN/framework yok** (React/Angular/Vue, animasyon kütüphanesi dahil); SPA yok — sayfa geçişi View Transitions ile aşamalı iyileştirme.
+8. **Kanıt:** ekran işi bitince `tools/browser-validation/f71_motion_validation.py` (5 çözünürlük, etkileşimler, konsol/ağ, kontrast) koşar; performans iddiası ölçümle (`f71_frontend_perf.py`, `f71_frame_timing.py`) yapılır, ölçülmeyen "60 FPS" yazılmaz.

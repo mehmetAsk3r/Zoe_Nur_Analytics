@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <TailwindInput Include="Styles\app.css;tailwind.config.js;Views\**\*.cshtml;wwwroot\js\**\*.js;Models\**\*.cs;ViewComponents\**\*.cs;Navigation\**\*.cs" />
+    <TailwindInput Include="Styles\**\*.css;tailwind.config.js;Views\**\*.cshtml;wwwroot\js\**\*.js;Models\**\*.cs;ViewComponents\**\*.cs;Navigation\**\*.cs" />
   </ItemGroup>
 
   <Target Name="BuildTailwindCss" BeforeTargets="BeforeBuild"
