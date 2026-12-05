@@ -279,11 +279,23 @@ Telefon tutulmaz (D22).
 
 Tarih alan dördünde 50701–50703 doğrulaması ve `OPTION (OPTIMIZE FOR UNKNOWN)` vardır (D78 dersi). Doğruluk: bağımsız referans sorgularıyla 49/49 ([F7_verify.txt](perf/results/F7_verify.txt)), entegrasyon testlerinde SHA-256.
 
+**Sipariş Yönetimi nesneleri (F8, D105–D109, D112, D114, [10_order_explorer_procedures.sql](../database/10_order_explorer_procedures.sql)):** tablo, kolon ve indeks **değişmedi**, yeni indeks yok; önceki 9 prosedür değişmedi; `CREATE OR ALTER`, `SelfTest=1` (7/7). Dinamik SQL yok.
+
+| Nesne | Parametreler | Sonuç | Kural |
+|---|---|---|---|
+| `dbo.ufn_FilterOrders` (satır içi TVF) | tarih, sipariş no aralığı, il, durum, sipariş no / müşteri no öneki, kaçışlanmış ad kalıbı, tutar sınırları | `OrderId` + sıralama kolonları | **Tek filtre tanımı** (D105); SP'ler bunu kullanır, rol fonksiyonu doğrudan çağıramaz |
+| `dbo.usp_ExploreOrders` | `@StartDate, @EndDate` + `@CityId, @Status, @OrderNo varchar(15), @CustomerNo varchar(11), @CustomerName nvarchar(100), @MinAmount, @MaxAmount decimal(18,2)` (hepsi isteğe bağlı) + `@SortBy tinyint, @SortDesc bit, @PageNumber, @PageSize` | Sayfa satırları (sipariş, müşteri, il, tarih, tutar, ödeme yöntemi, durum) | OFFSET/FETCH; tarih sıralaması `OrderId` ile (D108); `OPTION (RECOMPILE)` |
+| `dbo.usp_ExploreOrdersSummary` | aynı filtreler | `TotalCount, TotalAmount, DeliveredCount, CancelledCount, ReturnedCount` | Ortalama ve R11 Business'ta hesaplanır |
+| `dbo.usp_ExportOrders` | aynı filtreler + `@SortBy, @SortDesc, @MaxRows int = 10000` | CSV satırları (ödeme durumu, ara toplam, indirim, kargo dahil) | En fazla 10.000; ekranla aynı sıra; `OPTION (RECOMPILE, LOOP JOIN)` (D114) |
+| `dbo.usp_GetOrderDetail` | `@OrderId int` | 2 sonuç kümesi: sipariş + müşteri + teslimat adresi + ödeme · kalemler | Yoksa boş küme (API 404) |
+
+Tarih penceresi NCCI üzerinden `OrderId` aralığına çevrilir (D107); tutar sınırları yerel değişkenden geçer (D112, SQL 2022 RTM 8114 hatası).
+Ölçüm: [performance.md](performance.md) §14. F8 ölçümleri sırasında SQL Server `AUTO_CREATE_STATISTICS` ile `Orders.TotalAmount` üzerinde otomatik istatistik `_WA_Sys_0000000B_4F7CD00D` oluşturdu (veritabanı ayarının doğal sonucu; elle oluşturulmadı, şema değişikliği değil).
 **Plan kararlılığı (F6.2, D78):** F4'ün tarih aralığı alan üç rapor prosedürünün (`usp_GetDashboardKpis`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate`) ana SELECT'inde `OPTION (OPTIMIZE FOR UNKNOWN)` vardır — plan ilk çağrının aralığına göre derlenmez (parameter sniffing, TD15). `usp_SearchOrders`'ta yoktur. F6.2 öncesi tanımların bağımsız yedeği: [F62_rollback_procedures.sql](../database/rollback/F62_rollback_procedures.sql).
 
-Doğrulama hataları (`THROW`): 50701 tarih zorunlu · 50702 tarih sırası · 50703 aralık > 1.100 gün · 50704 il/durum zorunlu · 50705 durum 1–5 · 50706 PageSize ∉ {25, 50, 100} · 50707 PageNumber 1–100.000.
+Doğrulama hataları (`THROW`): 50701 tarih zorunlu · 50702 tarih sırası · 50703 aralık > 1.100 gün · 50704 il/durum zorunlu · 50705 durum 1–5 · 50706 PageSize ∉ {25, 50, 100} · 50707 PageNumber 1–100.000 · **F8:** 50713 D108 değişmezi (tarih sıralaması OrderId sırasıyla aynı olmalı) · 50720 sıralama beyaz listesi · 50721 tutar · 50722 arama · 50723 sipariş id · 50724 CSV sınırı · 50725 il.
 
-**Erişim (F4, [08_app_login.sql](../database/08_app_login.sql); F7'de +5):** rol `app_salespulse_reader` = yalnız bu **9** prosedürde `EXECUTE` (F4'ün 4'ü + F7'nin 5'i; F7 izinleri yalnız bu role verildi, yeni login/kullanıcı yok); dbo şemasında `INSERT/UPDATE/DELETE/ALTER` **DENY**; tablolara doğrudan `SELECT` yok (prosedürler sahiplik zinciriyle okur). Login `salespulse_app` onay bekliyor (D52).
+**Erişim (F4, [08_app_login.sql](../database/08_app_login.sql); F7'de +5, F8'de +4):** rol `app_salespulse_reader` = yalnız bu **13** prosedürde `EXECUTE` (F4'ün 4'ü + F7'nin 5'i + F8'in 4'ü; fonksiyonda izin yok; F7/F8 izinleri yalnız bu role verildi, yeni login/kullanıcı yok); dbo şemasında `INSERT/UPDATE/DELETE/ALTER` **DENY**; tablolara doğrudan `SELECT` yok (prosedürler sahiplik zinciriyle okur). Login `salespulse_app` onay bekliyor (D52).
 
 ## 7. Çalıştırma
 

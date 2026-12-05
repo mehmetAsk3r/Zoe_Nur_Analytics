@@ -687,3 +687,98 @@ araç [`f71_frame_timing.py`](../tools/browser-validation/f71_frame_timing.py)):
 
 Release derlemesi · başka tarayıcı/donanım · gerçek ağ gecikmesi · Sipariş Yönetimi FCP artışının nedeni (açık) · INP (etkileşim gecikmesi; tıklama
 geri bildirimi tarayıcı testinde işlevsel olarak doğrulandı, süre olarak ölçülmedi).
+
+## 14. F8 — Sipariş Yönetimi (Order Explorer): yeni prosedürler, CSV, tarayıcı · 04.12.2026
+
+**Ortam:** `MEHMET\SQLEXPRESS` (2022 RTM, TD10), `ZoeNurAnalyticsDb` 2.000.000 sipariş, **şarjda** (BatteryStatus 2, her koşuda denetlendi).
+Sunucu önbelleği temizlenmedi (`FREEPROCCACHE`/`DROPCLEANBUFFERS` yok; sıcak önbellek). Prosedürler `OPTION (RECOMPILE)` kullandığı için
+**derleme süresi her ölçümün içinde** (gerçek kullanıcı maliyeti). Yeni indeks ve şema değişikliği **yok**.
+
+### 14.1 Yöntem
+
+- 41 senaryo (sayfa 26 · özet 7 · CSV 4 · detay 2 + boş aralık/boş filtre) × **1 ısınma + 7 ölçüm**; süre `SYSDATETIME` farkı, CPU ve
+  mantıksal okuma oturumun kendi isteğinden (`sys.dm_exec_requests` farkı). Betik (salt okunur): scratchpad `20_f8_matrix.sql`; ham
+  koşular [F8_sql_runs.csv](perf/results/F8_sql_runs.csv), özet [F8_sql_summary.csv](perf/results/F8_sql_summary.csv), planlar
+  [F8_sql_plans.csv](perf/results/F8_sql_plans.csv) + `perf/plans/F8-*.sqlplan`.
+- **Doğruluk:** her senaryonun sonuç özeti (sayfa: OrderId listesinin SHA-256'sı; özet: sayılar; CSV: satır + toplam) 7 koşuda **tek**,
+  V1 (ilk sürüm) ve D114 öncesiyle **birebir**. Sıra denetimi: 4 kolon × 2 yön × 2 sayfa × (aramasız/isim araması) = 32 senaryoda bağımsız
+  `ROW_NUMBER` referansıyla **0 uyuşmazlık** ([F8_order_check.txt](perf/results/F8_order_check.txt)); aynı karşılaştırma entegrasyon
+  testinde de var (§14.5).
+
+### 14.2 Sonuçlar (medyan ms · mantıksal okuma · V1 → son)
+
+| Senaryo | Son (medyan / en kötü) | Okuma | V1 medyan | V1 okuma |
+|---|---|---|---|---|
+| İlk sayfa, 365 gün (Q02 P1 hedefi ≤ 50) | **10,1** / 12,1 | 3.683 | 193,0 | 31.903 |
+| İlk sayfa, bu yıl (açılış ekranı) | 9,0 / 10,0 | 2.295 | 196,9 | 31.427 |
+| İlk sayfa, tüm veri | 17,5 / 19,0 | 3.700 | 1.390,1 | 3.664 |
+| Sayfa 1000, 365 gün (Q02 P1000 hedefi ≤ 100) | **15,5** / 17,0 | 4.744 | 361,0 | 31.903 |
+| Son sayfa (13.438), 365 gün | 77,9 / 80,3 | 6.287 | 552,8 | 31.823 |
+| Sayfa 19.999 × 100, tüm veri | 201,1 / 279,0 | 7.321 | 1.453,7 | 4.496 |
+| İl / durum / il+durum+tutar | 11,5 / 11,5 / 12,0 | ~3.700 | 121,1 / 99,1 / 94,3 | ~30–38 bin |
+| Müşteri adı "ayşe" (D109) | 92,6 / 169,0 | 9.687 | 163,8 | 35.261 |
+| Eşleşmeyen isim | 81,9 / 137,9 | 4.756 | 149,7 | 30.390 |
+| Müşteri no / sipariş no / no öneki | 17,5 / 17,0 / 12,5 | 7.152 / 2.764 / 3.994 | 93,2 / 17,5 / 91,1 | — |
+| Tutar sıralaması (artan / azalan / sayfa 1000) | 101,7 / 104,4 / 212,3 | ~17.980 | 172,0 / 177,0 / 262,1 | ~43.560 |
+| Müşteri adı sıralaması | 80,4 | 9.033 | 152,0 | 34.607 |
+| **Sipariş no sıralaması (artan)** | **261,4** / 317,6 | 9.106 | 289,0 | 34.684 |
+| Boş aralık (veri dışı) | 3,0 | 51 | 218,0 | 85.091 |
+| Özet: 365 gün / tüm veri / il / isim | 99,5 / 308,8 / 79,5 / 167,6 | 16.979 / 45.216 / 17.001 / 19.033 | 151,6 / 237,8 / 130,6 / 211,4 | ~42–44 bin |
+| CSV 10.000 satır (365 gün) | 196,4 / 275,9 | 186.757 | 590,6 | 93.385 |
+| CSV il+durum (tutar sıralı) / isim araması | 313,9 / 341,1 | ~192–201 bin | 427,6 / — | 105.507 / — |
+| CSV 195 satır (1 gün, il) | 15,0 / 15,8 | 5.541 | 131,5 | 45.357 |
+| Detay (başlık + 3 kalem) / olmayan sipariş | < 1 / < 1 | 29 / 6 | < 1 | 29 |
+
+**F6.2 hedefleri:** Order Explorer'ın hedeflenen iki ölçüsü (ilk sayfa ≤ 50, sayfa 1000 ≤ 100 ms) **tarih sıralamasında** karşılandı
+(10,1 · 15,5 ms). Tarih dışı sıralamalar hedef tanımında yok; ölçüldü ve **açıkça yazıldı**: sipariş no sıralaması ilk sayfada 261 ms,
+tutar sıralamasında sayfa 1000 212 ms (TD20). Özet prosedürü ilk sayfayla **paralel** çağrılır (D106); sayfa süresini özet belirler.
+
+**F6.2 sorguları (Q01–Q04) etkilenmedi:** F8 eski prosedürleri değiştirmedi; 7 derleme sırası × 7 aralıkta regresyon koşusu
+[F8_regression_F62_summary.csv](perf/results/F8_regression_F62_summary.csv) (365 gün en kötü sıra: Q01 28,0 · Q02 P1 2,0 · Q02 P1000 16,0 ·
+Q03 207,1 · Q04 24,5 ms; her vakada tek sonuç). D112 ve D114 yalnız F8 prosedürlerine dokundu.
+
+**Makine durumu notu:** D112 sonrası tam koşuda bütün sayfa/özet senaryoları **aynı okuma sayısıyla** ×1,1–1,4 yavaş çıktı (D112 yalnız
+tutar sınırlarını etkiler; tutar filtresi olmayan senaryolar da aynı oranda yavaşladı) → plan değil makine durumu (CPU saat hızı). Tablo
+son koşudur; V1 karşılaştırması aynı yönde ama mutlak değerler ±%30 oynayabilir.
+
+### 14.3 Ölçümün yakaladığı plan sorunu: CSV (D114)
+
+D112 için prosedürler yeniden kurulunca CSV'nin son birleşmesi (`@Page` tablo değişkeni ⋈ Orders/Customers/Cities/Payments) **RECOMPILE'sız**
+olduğu için plan önbelleğe ilk çağrının satır sayısıyla girdi: önbellekteki plan **3.000 satır tahminli Sort + Hash Match** (entegrasyon
+testinin 10.000 satırlık çağrısı), 195 satırlık CSV'yi 8 → **173 ms** yaptı. `OPTION (RECOMPILE)` doğru sayıyı verdi (195 satır 18 ms) ama
+optimizer 10.000 satırda yine hash seçip büyük tabloları taradı (368 ms). Üst sınır 10.000 ve her birleşme birincil anahtar araması olduğu
+için **`LOOP JOIN`** eklendi. Aynı oturumda, 7 koşu medyanı:
+
+| CSV | Önbellekteki hash planı | RECOMPILE | RECOMPILE + LOOP JOIN |
+|---|---|---|---|
+| 10.000 satır | 323,2 | 368,0 | **161,1** |
+| il + durum, tutar sıralı | 433,0 | 463,7 | **305,1** |
+| isim araması | 421,8 | 471,1 | **259,1** |
+| 195 satır | 172,7 | 18,1 | **15,5** |
+
+Sonuç kümeleri dört varyantta birebir. Yetki öz-testi (`SelfTest=1`, geçici `WITHOUT LOGIN` kullanıcı, sonunda silindi) 7/7 OK.
+
+### 14.4 HTTP ve tarayıcı (gerçek Chrome 158, Development, 1440 × 900)
+
+| Ölçü | Değer |
+|---|---|
+| `/Orders` sunucu yanıtı (TTFB, 5 ölçüm medyanı) — WebUI → API (sayfa ∥ özet) → SQL | **111 ms** (107–136) |
+| DOMContentLoaded / load (medyan) | 183 / 218 ms |
+| CLS (en kötü) | **0** |
+| Detay çekmecesi: tıklama → içerik hazır (5 farklı sipariş, ağ dahil) | medyan **110 ms** (96–133) |
+| Durum seçimi → yeni liste çizildi (300 ms gecikme + gezinme + giriş animasyonu) | 1.519 ms |
+| CSV: tıklama → indirme başladı (30 gün, 10.000 satır) | 147 ms |
+
+Önceki ölçümler (curl, uygulamalar Development): liste 0,30 sn · detay parçası 0,077 sn · CSV 10.000 satır (1,54 MB) 0,19 sn.
+
+### 14.5 Test kapsamı (performansla ilgili)
+
+Entegrasyon testleri ([OrderExplorerIntegrationTests](../tests/ZoeNurAnalytics.Tests/Integration/OrderExplorerIntegrationTests.cs)):
+4 kolon × 2 yön × 2 sayfa bağımsız `ROW_NUMBER` referansıyla birebir; tutar sınırlı filtre (D112 gerilemesi); isim araması + joker kaçışı;
+özet = bağımsız toplamlar; son sayfa kalanı; veri dışı aralık boş; **D108 değişmezi** (2 M satırda 0 ters sıra); detay kalem toplamı =
+ara toplam, toplam = ara toplam − indirim + kargo (R1); CSV'nin ilk 100 satırı = ekrandaki ilk sayfa ve 10.000 sınırı; il listesi = `dbo.Cities`.
+
+### 14.6 Ölçülmeyenler
+
+Eşzamanlı CSV yükü (hız sınırı istemci başına 10/dk; bellek tahsisi yok — LOOP planında grant 0) · Release derlemesi · soğuk önbellek ·
+Sipariş sayfasının F7.1'deki FCP sorusu (TD19 b) için dönüşümlü A/B tekrarlanmadı; bu fazda TTFB/DCL/load ve CLS ölçüldü.

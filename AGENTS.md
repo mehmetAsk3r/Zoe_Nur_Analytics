@@ -58,6 +58,8 @@ Kural testle korunur: `tests/ZoeNurAnalytics.Tests/Architecture/LayerDependencyT
 5. Bağlantı: `ISqlConnectionFactory.CreateConnection()` → `using`. Açık bağlantı saklanmaz.
 6. Statik JSON / sahte veri ekrana gelmez. Çalışmayan UI öğesi açıkça **pasif** işaretlenir.
 7. KPI tanımları (Ciro, Ortalama Sepet, Başarılı Tamamlanma Oranı): [docs/decisions.md](docs/decisions.md) R1 ve R11.
+8. Uygulamanın çağırdığı prosedürlerde **dinamik SQL yok** (kurulum, ölçüm ve test betikleri hariç). İsteğe bağlı filtreler tek bir satır içi fonksiyonda toplanır (F8: `dbo.ufn_FilterOrders`, D105); liste, özet ve CSV aynı tanımı kullanır, ikinci bir filtre kopyası yazılmaz. Sıralama SP'ye **sayı kodu** olarak gider, kolon adı olarak değil.
+9. Yeni SQL betiği yalnız `app_salespulse_reader` rolüne `EXECUTE` verir ve `-v SelfTest=0|1` ile çalışır; yeni indeks ya da şema değişikliği ölçüm kanıtıyla kullanıcı onayına sunulur.
 
 ## 7. Güvenlik
 
@@ -128,7 +130,7 @@ Obsidian öğrenme ve ilerleme kaydıdır; teknik doğruluğun kaynağı bu repo
 
 ## 13. Hareket ve arayüz kuralları (F7.1 — bağlayıcı)
 
-Bütün mevcut ve **yeni** ekranlar (F8 Sipariş, F9 Satış Analitiği dahil) ortak hareket sistemini kullanır. Ayrıntı: [docs/design/MOTION_SYSTEM.md](docs/design/MOTION_SYSTEM.md) · [COMPONENT_STANDARDS.md](docs/design/COMPONENT_STANDARDS.md) · [ACCESSIBILITY_GUIDE.md](docs/design/ACCESSIBILITY_GUIDE.md).
+Bütün mevcut ve **yeni** ekranlar (F8 Sipariş Yönetimi uyguladı; F9 Satış Analitiği dahil) ortak hareket sistemini kullanır. Ayrıntı: [docs/design/MOTION_SYSTEM.md](docs/design/MOTION_SYSTEM.md) · [COMPONENT_STANDARDS.md](docs/design/COMPONENT_STANDARDS.md) · [ACCESSIBILITY_GUIDE.md](docs/design/ACCESSIBILITY_GUIDE.md).
 
 1. **Süre/eğri yalnız token'dan:** CSS `var(--zn-*)` · Tailwind varsayılan `transition` / `duration-zn-*` · JS `ZN.motion.ms()`. Sabit `300ms`, sayfaya özel `@keyframes` ya da `<style>` yok.
 2. **Davranış bildirimsel:** `zn-stagger`, `data-zn-reveal`, `data-zn-count*`, `data-zn-section`, `data-zn-rows`, `data-zn-bars`, `data-zn-drawer*`, `data-zn-dropdown`, `data-zn-accordion`, `zn-press`, `zn-card` / `zn-card-interactive`.

@@ -62,6 +62,18 @@ Gezinme ───────────────── tam sayfa (SPA yok) 
 
 Ayrıntı: [design/MOTION_SYSTEM.md](design/MOTION_SYSTEM.md). Katman kuralı korunur: WebUI derlemesi Business/DataAccess/Dapper'a bağlı değil (testli).
 
+### 2.3 Sipariş Yönetimi (F8, D105–D116)
+
+```
+Tarayıcı GET /Orders?… ─→ OrdersController.Index → OrdersQuery.Parse (bozuk → API çağrılmaz)
+   → OrdersPageService → OrdersApiClient GET /api/orders/explore
+       → OrderService.ExploreAsync: OrderExploreValidator → OrderExploreCriteria
+           → paralel: usp_ExploreOrders (sayfa) ∥ usp_ExploreOrdersSummary (toplam + durum sayıları)  → ortalama + R11
+Satır → GET /Orders/Detail/{id} (X-ZN-Fragment: 1 → parça, yoksa tam sayfa) → /api/orders/{id} → usp_GetOrderDetail
+CSV  → GET /Orders/Export?… → /api/orders/export (hız sınırı) → usp_ExportOrders → OrderCsvExport akışı → WebUI akıtarak iletir
+```
+
+Tarayıcı API'ye doğrudan gitmez (CORS yok); bütün filtre, sıralama, sayfalama ve toplama SQL'dedir.
 ## 3. Klasör haritası
 
 Mevcut (F0) ve planlanan (→ faz) öğeler:
@@ -74,6 +86,7 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 ├─ database/
 │  ├─ 01_schema.sql … 08_app_login.sql  F1–F4 ✅ (şema, veri, ölçüm, indeks, SP, rol)
 │  ├─ 09_dashboard_procedures.sql       F7 ✅ (5 SP, izin yalnız app_salespulse_reader, SelfTest)
+│  ├─ 10_order_explorer_procedures.sql  F8 ✅ (ufn_FilterOrders + 4 SP, yeni indeks yok, SelfTest 7/7)
 │  ├─ rollback/                         F6.2 geri dönüş betikleri
 │  └─ queries/ · tests/
 ├─ src/
@@ -82,31 +95,40 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 │  │  ├─ Dashboard/ DashboardKpiDto                                          F5
 │  │  │             DataCoverageDto · MonthlySalesDto · MonthlySalesPointDto · MonthlySalesTrendDto · TopCityDto · OrderStatusShareDto · TopProductDto   F7
 │  │  ├─ Orders/ OrderSearchRequest · OrderListItemDto · OrderStatus · PaymentMethod   F5
+│  │  │          OrderExploreRequest · OrderExploreFilter · OrderExplorePage · OrderExploreItemDto · OrderExploreSummaryDto
+│  │  │          OrderDetailDto · OrderExportRowDto · OrderSortField · SortDirection · PaymentStatus · CustomerSegment   F8
 │  │  ├─ SalesIntelligence/ TopCategoryDto · RepeatCustomerRateDto           F5
 │  │  └─ Diagnostics/SystemPingResponse.cs
 │  ├─ ZoeNurAnalytics.DataAccess/
 │  │  ├─ Connection/ISqlConnectionFactory.cs · SqlConnectionFactory.cs
 │  │  ├─ Repositories/ I+Dashboard · I+Order · I+SalesIntelligence Repository   F5 (Dapper, SP)
 │  │  │                StoredProcedureRunner (bağlantı + CommandDefinition + hata çevirisi) · RowValue
-│  │  ├─ Errors/ StoredProcedureValidationException (50701–50707) · DataSourceUnavailable · DataSourceTimeout   F5–F5b
+│  │  │                OrderExploreCriteria (arama türü → SP parametresi)   F8
+│  │  ├─ Errors/ StoredProcedureValidationException (50701–50707, F8: 50713, 50720–50725) · DataSourceUnavailable · DataSourceTimeout   F5–F5b
 │  │  ├─ Options/DataAccessOptions.cs (CommandTimeoutSeconds)               F5
 │  │  └─ Extensions/ServiceRegistrations.cs              AddDataAccessServices()
 │  ├─ ZoeNurAnalytics.Business/
 │  │  ├─ Services/ I+Dashboard · I+Order · I+SalesIntelligence Service      F5 (Dashboard F7'de +5 metot)
 │  │  │            SalesTrendWindow (12 aylık pencere + ay işaretleri, D85)   F7
+│  │  ├─ Export/ OrderCsvExport (akış) · OrderCsvFormat (kaçış, biçim) · OrderLabels (Türkçe adlar)   F8
 │  │  ├─ Errors/ AnalyticsUnavailableException (→503) · AnalyticsTimeoutException (→504)   F5b
 │  │  ├─ Validation/ AnalyticsRequestValidator · ValidationLimits · ValidationErrorCodes
 │  │  │              ValidationFailure · RequestValidationException · StoredProcedureErrorTranslator   F5
+│  │  │              OrderExploreValidator   F8
 │  │  └─ Extensions/ServiceRegistrations.cs              AddBusinessServices()
 │  ├─ ZoeNurAnalytics.API/
 │  │  ├─ Controllers/ System (ping) · Dashboard · Orders · SalesIntelligence     F5b — yalnız GET, yalnız Business arayüzleri
 │  │  ├─ Errors/ApiExceptionFilter.cs (bilinen hata → 400/503/504, InvalidFormat)   F5b
+│  │  ├─ RateLimiting/CsvExportRateLimit (IP başına sabit pencere, 429) · Results/CsvExportResult (akış)   F8
 │  │  └─ Extensions/ ServiceRegistrations → AddApiServices() · PipelineExtensions → UseApiPipeline()
 │  └─ ZoeNurAnalytics.WebUI/
-│     ├─ Controllers/ Dashboard (F7 canlı veri) · Orders · SalesIntelligence (F6 iskelet) · Home (Sistem Durumu, hata) · Components (yalnız Dev)
+│     ├─ Controllers/ Dashboard (F7 canlı veri) · Orders (F8 canlı: liste, detay, CSV vekili) · SalesIntelligence (F6 iskelet) · Home (Sistem Durumu, hata) · Components (yalnız Dev)
 │     ├─ Branding/ProductBrand.cs         görünen marka — tek merkez (D83)                    F7
 │     ├─ Models/Dashboard/ DashboardDateFilter · DashboardViewModels · DashboardViewModelFactory · TrFormat   F7
 │     ├─ Services/Dashboard/DashboardPageService.cs   kapsam önbelleği + paralel çağrılar     F7
+│     ├─ Models/Orders/ OrdersQuery · OrdersViewModels · OrdersViewModelFactory · OrderText · TurkishCities   F8
+│     ├─ Services/Orders/OrdersPageService.cs · Services/Api/OrdersApiClient · ApiCall   F8
+│     ├─ Views/Orders/ Index · _OrdersFilter · _OrdersTable · _OrderDetail · _OrderDetailSkeleton · Detail   F8
 │     ├─ ViewComponents/ SidebarNavigation · ApiStatus · UserProfileHeader · GlobalFilterBar   F6
 │     ├─ Navigation/AppNavigation.cs      tek menü tanımı + aktif sayfa                         F6
 │     │            ShellPreferences.cs   çerez → <html> sınıfı (kompakt kenar çubuğu, hareketi azalt)   F7.1
@@ -118,12 +140,12 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 │     ├─ Styles/app.css · tailwind.config.js (token'lar) → wwwroot/css/app.css (derlenmiş)       F6
 │     │  Styles/motion/ motion-tokens · motion-utilities · motion-components · motion-accessibility   F7.1
 │     ├─ wwwroot/js/motion/ motion-engine (ZN.motion) · navigation · counters · loading · interactions   F7.1
-│     │  wwwroot/js/app.js (başlatıcı) · js/charts/chart-setup.js · lib/ (Chart.js, fontlar, THIRD-PARTY.md)
+│     │  wwwroot/js/orders/orders-explorer.js (F8) · wwwroot/js/app.js (başlatıcı) · js/charts/chart-setup.js · lib/ (Chart.js, fontlar, THIRD-PARTY.md)
 │     ├─ Services/Api/ ISystemApiClient · SystemApiClient · ApiOptions · ApiPingResult · ApiConnectionStatus
 │     │               IDashboardApiClient · DashboardApiClient · ApiResult<T>                   F7
 │     ├─ Extensions/ServiceRegistrations.cs              RegisterServices()
 ├─ tests/ZoeNurAnalytics.Tests/         Api/ · DataAccess/ · Business/ · WebUI/ · Architecture/ · Integration/ (gerçek DB)
-├─ tools/browser-validation/            F7.1 gerçek Chrome doğrulaması + ön yüz ölçüm betikleri (proje bağımlılığı değil)
+├─ tools/browser-validation/            F7.1 + F8 gerçek Chrome doğrulaması + ön yüz ölçüm betikleri (proje bağımlılığı değil)
 ├─ docs/design/                        DESIGN_SYSTEM · MOTION_SYSTEM · COMPONENT_STANDARDS · ACCESSIBILITY_GUIDE   F7.1
 ├─ Zoe_Nur_Tech/ · Zoe_Nur_Analytics.sln   ESKİ şablon — git dışı, silinmedi (TD6)
 ```
@@ -136,7 +158,7 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 | ViewModel | WebUI `Models/` | Sayfaya özel; DTO'yu sarar |
 | Tablo entity'si | — | **Yok**: sistem salt okunur, sorgular projeksiyon döndürür |
 
-Ortak modeller (F5): `DateRangeRequest` (`StartDate?`, `EndDate?`), `OrderSearchRequest : DateRangeRequest` (`CityId?`, `Status?`, `PageNumber`, `PageSize`), `PagedResult<T>` (toplam sayı F8'de). Kategori filtresi gibi ek alanlar ihtiyaç duyan ekranın fazında eklenir (D62).
+Ortak modeller (F5): `DateRangeRequest` (`StartDate?`, `EndDate?`), `OrderSearchRequest : DateRangeRequest` (`CityId?`, `Status?`, `PageNumber`, `PageSize`), `PagedResult<T>` (toplam sayı yok; F8 sayfası `OrderExplorePage` toplam, sayfa sayısı ve özet taşır). Kategori filtresi gibi ek alanlar ihtiyaç duyan ekranın fazında eklenir (D62).
 İstek alanları nullable'dır ("gönderilmedi" ile geçerli değer ayrılır); doğrulama Business'tadır (D57). Tarihler `DateOnly`, iki uç dahil: SQL'de `OrderDate >= @StartDate AND OrderDate < @EndDate + 1 gün`.
 
 ### Veri erişim akışı (F5)

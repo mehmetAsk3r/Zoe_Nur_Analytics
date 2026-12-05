@@ -1,0 +1,37 @@
+﻿t|Sc|Mismatch|N
+-|--|--------|-
+CHK|sort1A p1 -|0|100
+CHK|sort2A p1 -|0|100
+CHK|sort3A p1 -|0|100
+CHK|sort4A p1 -|0|100
+CHK|sort1D p1 -|0|100
+CHK|sort2D p1 -|0|100
+CHK|sort3D p1 -|0|100
+CHK|sort4D p1 -|0|100
+CHK|sort1A p1 ayşe|0|100
+CHK|sort2A p1 ayşe|0|100
+CHK|sort3A p1 ayşe|0|100
+CHK|sort4A p1 ayşe|0|100
+CHK|sort1D p1 ayşe|0|100
+CHK|sort2D p1 ayşe|0|100
+CHK|sort3D p1 ayşe|0|100
+CHK|sort4D p1 ayşe|0|100
+CHK|sort1A p37 -|0|100
+CHK|sort2A p37 -|0|100
+CHK|sort3A p37 -|0|100
+CHK|sort4A p37 -|0|100
+CHK|sort1D p37 -|0|100
+CHK|sort2D p37 -|0|100
+CHK|sort3D p37 -|0|100
+CHK|sort4D p37 -|0|100
+CHK|sort1A p37 ayşe|0|100
+CHK|sort2A p37 ayşe|0|100
+CHK|sort3A p37 ayşe|0|100
+CHK|sort4A p37 ayşe|0|100
+CHK|sort1D p37 ayşe|0|100
+CHK|sort2D p37 ayşe|0|100
+CHK|sort3D p37 ayşe|0|100
+CHK|sort4D p37 ayşe|0|100
+t| 
+-|-
+TOTAL_MISMATCH|0

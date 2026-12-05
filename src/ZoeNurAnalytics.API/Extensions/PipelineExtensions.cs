@@ -21,6 +21,9 @@ public static class PipelineExtensions
         }
 
         app.UseHttpsRedirection();
+
+        // Uç bazlı ([EnableRateLimiting]) sınırlar; yalnız CSV dışa aktarma ucunda politika var.
+        app.UseRateLimiter();
         app.MapControllers();
 
         return app;

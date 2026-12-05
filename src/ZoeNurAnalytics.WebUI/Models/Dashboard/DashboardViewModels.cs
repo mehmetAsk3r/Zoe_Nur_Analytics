@@ -6,8 +6,11 @@ namespace ZoeNurAnalytics.WebUI.Models.Dashboard;
 public sealed record FilterPresetLinkModel(string Key, string Label, bool IsActive);
 
 /// <summary>
-/// D-B başlık eylem çubuğu: hazır aralık sekmeleri · özel tarih aralığı · dışa aktar (F8, pasif) · verileri yenile.
+/// D-B başlık eylem çubuğu: hazır aralık sekmeleri · özel tarih aralığı · dışa aktar · verileri yenile.
 /// Çalışır: sekmeler ve özel aralık sayfayı aynı sözleşmeyle yeniden ister (GET, sorgu dizesi).
+/// F8: hangi sayfanın filtresi olduğu (<see cref="Controller"/>) ve tarih değişirken KORUNACAK diğer sorgu değerleri
+/// (<see cref="Keep"/>: Sipariş Yönetimi'nde il, durum, arama, tutar, sıralama, sayfa boyutu) parametre oldu.
+/// Dışa aktar: <see cref="ExportUrl"/> doluysa çalışan indirme bağlantısı; değilse pasif ve <see cref="ExportBadge"/> ile gerekçeli.
 /// </summary>
 public sealed record GlobalFilterModel(
     IReadOnlyList<FilterPresetLinkModel> Presets,
@@ -15,8 +18,23 @@ public sealed record GlobalFilterModel(
     string? CustomStart,      // yyyy-MM-dd (input type=date değeri)
     string? CustomEnd,
     string RangeLabel,        // "01.01.2026 – 30.11.2026" ya da "Tarih aralığı"
-    string ActiveKey,         // yenile bağlantısı için
-    string? ExportPhase);     // "Raporu Dışa Aktar" = CSV (R10) → F8
+    string ActiveKey)         // yenile bağlantısı için
+{
+    public string Controller { get; init; } = "Dashboard";
+    public IReadOnlyDictionary<string, string> Keep { get; init; } = new Dictionary<string, string>();
+    public string? ExportUrl { get; init; }
+    public string? ExportTitle { get; init; }
+    public BadgeModel? ExportBadge { get; init; }
+
+    /// <summary>Bağlantının bütün sorgu değerleri: korunanlar + tarih.</summary>
+    public IDictionary<string, string> RouteFor(string range, string? start = null, string? end = null)
+    {
+        var values = new Dictionary<string, string>(Keep) { ["range"] = range };
+        if (start is not null) { values["start"] = start; }
+        if (end is not null) { values["end"] = end; }
+        return values;
+    }
+}
 
 /// <summary>Veri kapsamı şeridi: sentetik veri setinin son tarihi, seçili aralık ve açıklamalar.</summary>
 public sealed record DataNoticeModel(

@@ -1,5 +1,6 @@
 using Microsoft.OpenApi;
 using ZoeNurAnalytics.API.Errors;
+using ZoeNurAnalytics.API.RateLimiting;
 using ZoeNurAnalytics.Business.Extensions;
 using ZoeNurAnalytics.DataAccess.Extensions;
 
@@ -53,6 +54,9 @@ public static class ServiceRegistrations
                 }
             }
         });
+
+        // S10 · D113: CSV ucunun hız sınırı (yerleşik RateLimiter, paket yok).
+        services.AddCsvExportRateLimiting(configuration);
 
         services.AddSingleton(TimeProvider.System);
 

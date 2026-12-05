@@ -1,0 +1,141 @@
+{
+  "mode": "apidown",
+  "started": "2026-12-04 19:52:55",
+  "chrome": "158.0.8127.107",
+  "checks": [
+    {
+      "name": "A1 API kapalı: sayfa açılır (HTTP 200)",
+      "passed": true,
+      "measured": 200
+    },
+    {
+      "name": "A2 API kapalı: tablo ve KPI'lar \"Bağlantı yok\", satır yok, sayı uydurulmaz",
+      "passed": true,
+      "measured": [
+        "Unavailable",
+        "Unavailable",
+        "Unavailable",
+        "Unavailable",
+        "Unavailable"
+      ]
+    },
+    {
+      "name": "A3 API kapalı: CSV bağlantısı yok (pasif düğme)",
+      "passed": true,
+      "measured": null
+    },
+    {
+      "name": "A4 API kapalı: Tekrar dene var",
+      "passed": true,
+      "measured": 1
+    },
+    {
+      "name": "A5 API kapalı: kontrast ihlali yok",
+      "passed": true,
+      "measured": []
+    },
+    {
+      "name": "A6 API kapalı: detay sayfası 503 + \"Bağlantı yok\" (uydurma alan yok)",
+      "passed": true,
+      "measured": 503
+    },
+    {
+      "name": "Konsol hatası yok",
+      "passed": true,
+      "measured": []
+    },
+    {
+      "name": "Sayfa (JS) hatası yok",
+      "passed": true,
+      "measured": []
+    },
+    {
+      "name": "Dış kaynak isteği yok (CDN yok)",
+      "passed": true,
+      "measured": []
+    }
+  ],
+  "viewports": {
+    "1440x900": {
+      "list": {
+        "url": "/Orders",
+        "overflowX": 0,
+        "tableScrolls": false,
+        "sections": [
+          "Unavailable",
+          "Unavailable",
+          "Unavailable",
+          "Unavailable",
+          "Unavailable"
+        ],
+        "rows": 0,
+        "firstRow": null,
+        "orderNos": [],
+        "amounts": [],
+        "statuses": [],
+        "ariaSort": [
+          [
+            "Sipariş No unf",
+            "none"
+          ],
+          [
+            "Müşteri unfold",
+            "none"
+          ],
+          [
+            "Tarih arrow_do",
+            "descending"
+          ],
+          [
+            "Tutar unfold_m",
+            "none"
+          ]
+        ],
+        "pageInfo": null,
+        "chips": [],
+        "errors": [
+          "error Veri setinin kapsamı alınamadığı için hazır tarih aralığı hesaplanamadı."
+        ],
+        "exportLink": false,
+        "drawerState": "closed",
+        "drawerTitle": "Sipariş Detayı",
+        "detailState": "Loading",
+        "panelRect": [
+          0,
+          0,
+          0
+        ],
+        "focusInDrawer": false,
+        "cls": 0,
+        "longTasks": [
+          102
+        ],
+        "boundKeys": [
+          "orders:detail",
+          "orders:retry",
+          "orders:autosubmit",
+          "orders:submit",
+          "orders:pageshow",
+          "orders:export"
+        ],
+        "contrast": []
+      }
+    }
+  },
+  "timings": {},
+  "console_errors": [],
+  "page_errors": [],
+  "external_requests": [],
+  "api_requests_from_browser": [],
+  "detail_requests": [
+    "/Orders/Detail/745241"
+  ],
+  "recordings": [
+    "docs/ui/f8/recordings/02-api-kapali.webm"
+  ],
+  "finished": "2026-12-04 19:53:17",
+  "summary": {
+    "total": 9,
+    "passed": 9
+  }
+}

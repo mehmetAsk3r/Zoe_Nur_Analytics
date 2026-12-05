@@ -127,8 +127,7 @@ public class WebUiPageTests
     // ---------- Sahte veri yok · CDN yok · şablon kalıntısı yok ----------
 
     [Theory]
-    // F7: Genel Bakış artık canlı veri gösterir → DashboardPageTests. Kalan iskelet sayfalar:
-    [InlineData("/Orders", "F8")]
+    // F7: Genel Bakış (DashboardPageTests), F8: Sipariş Yönetimi (OrdersPageTests) canlı veri gösterir. Kalan iskelet sayfa:
     [InlineData("/SalesIntelligence", "F9")]
     public async Task Pages_ShowNoAnalyticValues_OnlyPendingStates(string url, string phase)
     {

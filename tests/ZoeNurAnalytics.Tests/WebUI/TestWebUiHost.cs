@@ -51,7 +51,8 @@ internal sealed class TestWebUiHost : IAsyncDisposable
         string apiBaseUrl = UnreachableApi,
         bool withComponentTestController = false,
         IDashboardApiClient? dashboardApiClient = null,
-        int apiTimeoutSeconds = 5)
+        int apiTimeoutSeconds = 5,
+        IOrdersApiClient? ordersApiClient = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -79,6 +80,10 @@ internal sealed class TestWebUiHost : IAsyncDisposable
         {
             // Verilmezse gerçek Typed HttpClient kullanılır (apiBaseUrl; varsayılan ulaşılamayan adres → "Bağlantı yok" durumları).
             builder.Services.AddSingleton(dashboardApiClient);
+        }
+        if (ordersApiClient is not null)
+        {
+            builder.Services.AddSingleton(ordersApiClient); // F8: Sipariş Yönetimi API çifti
         }
         if (withComponentTestController)
         {

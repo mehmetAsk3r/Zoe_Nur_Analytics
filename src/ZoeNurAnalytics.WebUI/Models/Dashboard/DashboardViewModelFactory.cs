@@ -35,7 +35,11 @@ public sealed record DashboardData(
 public static class DashboardViewModelFactory
 {
     public const string PageTitle = "Genel Bakış";
-    public const string ExportPhase = "F8";
+    /// <summary>
+    /// F8: CSV dışa aktarma (R10) yalnız sipariş listesi içindir (Sipariş Yönetimi). Genel Bakış'ın özetleri dışa aktarılmaz;
+    /// düğme "Yakında" değil, gerekçesiyle PASİF (AGENTS §6.6).
+    /// </summary>
+    public const string ExportPassiveReason = "Genel Bakış özetleri dışa aktarılmaz. Sipariş listesi CSV olarak Sipariş Yönetimi ekranından indirilir.";
 
     private static readonly JsonSerializerOptions ChartJson = new() { PropertyNamingPolicy = null };
 
@@ -75,8 +79,10 @@ public static class DashboardViewModelFactory
             CustomStart: range.Start?.ToString("yyyy-MM-dd", TrFormat.Culture),
             CustomEnd: range.End?.ToString("yyyy-MM-dd", TrFormat.Culture),
             RangeLabel: range.IsValid ? TrFormat.Range(range.Start!.Value, range.End!.Value) : "Tarih aralığı",
-            ActiveKey: activeKey,
-            ExportPhase: ExportPhase);
+            ActiveKey: activeKey)
+        {
+            ExportBadge = ComponentStyles.Passive(ExportPassiveReason),
+        };
     }
 
     private static DataNoticeModel BuildNotice(DashboardData data, DataCoverageDto? coverage)

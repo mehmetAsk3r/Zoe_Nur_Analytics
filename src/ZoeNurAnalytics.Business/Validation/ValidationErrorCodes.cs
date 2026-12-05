@@ -12,5 +12,10 @@ public static class ValidationErrorCodes
     public const string InvalidStatus = "InvalidStatus";        // SQL 50705
     public const string InvalidPageSize = "InvalidPageSize";    // SQL 50706
     public const string InvalidPageNumber = "InvalidPageNumber";// SQL 50707
-    public const string InvalidCity = "InvalidCity";            // yalnız uygulamada (SP bilinmeyen ilde boş sonuç döner)
+    public const string InvalidCity = "InvalidCity";            // F4: yalnız uygulamada · F8 Order Explorer: SQL 50725
+    public const string InvalidSort = "InvalidSort";            // SQL 50720 — beyaz liste dışı sıralama kolonu/yönü
+    public const string InvalidAmount = "InvalidAmount";        // SQL 50721 — negatif, sınır dışı, 2'den fazla ondalık ya da min > max
+    public const string InvalidSearch = "InvalidSearch";        // SQL 50722 — uzunluk ya da izin verilmeyen karakter
+    public const string InvalidOrderId = "InvalidOrderId";      // SQL 50723
+    public const string InvalidExportLimit = "InvalidExportLimit"; // SQL 50724 — yalnız sözleşme kayması (uygulama sabit 10.000 gönderir)
 }

@@ -1,15 +1,21 @@
 @model PaginationModel
 @*
-    Sayfalama — Stitch S-B "Table Pagination & Footer Insights" (bilgi metni + kare sayfa düğmeleri).
-    Toplam kayıt API'de yok (TD12): "toplam X kayıt" yalnız TotalCount doluysa yazılır; uydurulmaz.
-    Sayfa bağlantıları F8'de sorgu dizesine bağlanır; şimdilik önceki/sonraki düğmeleri model durumuna göre etkin/pasif.
+    Sayfalama — Stitch S-B "Table Pagination & Footer Insights" (bilgi metni + kare sayfa düğmeleri) ve Sipariş Yönetimi tasarımı
+    ("Toplam X kayıttan a – b arası gösteriliyor · Sayfa Başına · Önceki 1 2 3 … N Sonraki").
+    "toplam X kayıt" yalnız TotalCount doluysa yazılır; uydurulmaz.
+    F8: Model.Links doluysa sayfa geçişleri GERÇEK bağlantılardır (GET sorgu dizesi, data-zn-filter-link → bölümler "yükleniyor"a
+    geçer, motion-loading.js). Links yoksa F6 düğme biçimi (bileşen kataloğu).
 *@
 @{
     var btn = "zn-press w-8 h-8 rounded-lg flex items-center justify-center text-xs";
     var idle = "bg-surface-container-low text-on-surface-variant hover:bg-surface-container disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-surface-container-low";
+    var linkBtn = "zn-press min-w-8 h-8 px-2 rounded-lg flex items-center justify-center text-xs font-semibold";
+    var linkIdle = "bg-surface-container-low text-on-surface-variant hover:bg-surface-container";
+    var linkOff = "bg-surface-container-low text-on-surface-variant opacity-40 cursor-not-allowed";
+    var links = Model.Links;
 }
 <nav class="flex items-center justify-between flex-wrap gap-3 pt-3" aria-label="Sayfalama" data-pagination-enabled="@Model.IsEnabled.ToString().ToLowerInvariant()">
-    <div class="text-on-surface-variant text-xs">
+    <div class="text-on-surface-variant text-xs" data-zn-page-info>
         @if (!Model.IsEnabled)
         {
             <span>Sayfalama henüz kullanılamıyor.</span>
@@ -20,22 +26,104 @@
         }
         else if (Model.TotalCount is long total)
         {
-            <span>Toplam <strong>@total.ToString("N0")</strong> kayıt arasından <strong>@Model.FirstItem.ToString("N0") - @Model.LastItem.ToString("N0")</strong> arası gösteriliyor</span>
+            <span>Toplam <strong>@total.ToString("N0")</strong> kayıttan <strong>@Model.FirstItem.ToString("N0") - @Model.LastItem.ToString("N0")</strong> arası gösteriliyor</span>
         }
         else
         {
             <span><strong>@Model.FirstItem.ToString("N0") - @Model.LastItem.ToString("N0")</strong> arası gösteriliyor</span>
         }
     </div>
-    <div class="flex items-center gap-1">
-        <button type="button" class="@btn @idle" disabled="@(!Model.HasPrevious)" aria-label="Önceki sayfa">
-            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chevron_left</span>
-        </button>
-        <span class="@btn zn-page-current bg-primary text-on-primary font-bold" aria-current="page">
-            <span class="sr-only">Sayfa </span>@Model.PageNumber.ToString("N0")
-        </span>
-        <button type="button" class="@btn @idle" disabled="@(!Model.HasNext)" aria-label="Sonraki sayfa">
-            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chevron_right</span>
-        </button>
-    </div>
+    @if (links is null)
+    {
+        <div class="flex items-center gap-1">
+            <button type="button" class="@btn @idle" disabled="@(!Model.HasPrevious)" aria-label="Önceki sayfa">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chevron_left</span>
+            </button>
+            <span class="@btn zn-page-current bg-primary text-on-primary font-bold" aria-current="page">
+                <span class="sr-only">Sayfa </span>@Model.PageNumber.ToString("N0")
+            </span>
+            <button type="button" class="@btn @idle" disabled="@(!Model.HasNext)" aria-label="Sonraki sayfa">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chevron_right</span>
+            </button>
+        </div>
+    }
+    else
+    {
+        @if (links.Sizes.Count > 0)
+        {
+            <div class="flex items-center gap-1.5 text-xs text-on-surface-variant" role="group" aria-label="Sayfa başına kayıt">
+                <span>Sayfa başına:</span>
+                @foreach (var size in links.Sizes)
+                {
+                    if (size.IsCurrent)
+                    {
+                        <span class="@linkBtn bg-blue-50 text-primary border border-blue-200" aria-current="true">@size.Size</span>
+                    }
+                    else
+                    {
+                        <a href="@size.Url" data-zn-filter-link class="@linkBtn @linkIdle" aria-label="Sayfa başına @size.Size kayıt">@size.Size</a>
+                    }
+                }
+            </div>
+        }
+        <div class="flex items-center gap-1 flex-wrap" data-zn-pages>
+            @if (links.FirstUrl is not null)
+            {
+                <a href="@links.FirstUrl" data-zn-filter-link class="@linkBtn @linkIdle" aria-label="İlk sayfa" title="İlk sayfa">
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">first_page</span>
+                </a>
+            }
+            else
+            {
+                <span class="@linkBtn @linkOff" aria-hidden="true"><span class="material-symbols-outlined text-[17px]">first_page</span></span>
+            }
+            @if (links.PreviousUrl is not null)
+            {
+                <a href="@links.PreviousUrl" data-zn-filter-link rel="prev" class="@linkBtn @linkIdle gap-1 px-2.5" aria-label="Önceki sayfa">
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chevron_left</span>
+                    <span class="hidden sm:inline">Önceki</span>
+                </a>
+            }
+            else
+            {
+                <span class="@linkBtn @linkOff gap-1 px-2.5" aria-hidden="true"><span class="material-symbols-outlined text-[17px]">chevron_left</span><span class="hidden sm:inline">Önceki</span></span>
+            }
+            @foreach (var link in links.Pages)
+            {
+                if (link.Number is null)
+                {
+                    <span class="px-1 text-xs text-on-surface-variant" aria-hidden="true">…</span>
+                }
+                else if (link.IsCurrent)
+                {
+                    <span class="@linkBtn zn-page-current bg-primary text-on-primary font-bold" aria-current="page"><span class="sr-only">Sayfa </span>@link.Number.Value.ToString("N0")</span>
+                }
+                else
+                {
+                    <a href="@link.Url" data-zn-filter-link class="@linkBtn @linkIdle" aria-label="Sayfa @link.Number.Value.ToString("N0")">@link.Number.Value.ToString("N0")</a>
+                }
+            }
+            @if (links.NextUrl is not null)
+            {
+                <a href="@links.NextUrl" data-zn-filter-link rel="next" class="@linkBtn @linkIdle gap-1 px-2.5" aria-label="Sonraki sayfa">
+                    <span class="hidden sm:inline">Sonraki</span>
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">chevron_right</span>
+                </a>
+            }
+            else
+            {
+                <span class="@linkBtn @linkOff gap-1 px-2.5" aria-hidden="true"><span class="hidden sm:inline">Sonraki</span><span class="material-symbols-outlined text-[17px]">chevron_right</span></span>
+            }
+            @if (links.LastUrl is not null)
+            {
+                <a href="@links.LastUrl" data-zn-filter-link class="@linkBtn @linkIdle" aria-label="Son sayfa" title="Son sayfa">
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">last_page</span>
+                </a>
+            }
+            else
+            {
+                <span class="@linkBtn @linkOff" aria-hidden="true"><span class="material-symbols-outlined text-[17px]">last_page</span></span>
+            }
+        </div>
+    }
 </nav>

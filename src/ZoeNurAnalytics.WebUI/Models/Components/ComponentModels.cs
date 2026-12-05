@@ -104,8 +104,9 @@ public sealed record FilterBarModel(string Title, IReadOnlyList<FilterFieldModel
 }
 
 /// <summary>
-/// Sayfalama. Toplam kayıt sayısı API'de yok (TD12, F8) → "sonraki sayfa var mı" bilgisi sayfadaki
-/// satır sayısından çıkarılır: tam dolu sayfa = sonraki olabilir.
+/// Sayfalama. F6/F7'de toplam kayıt API'de yoktu (TD12) → "sonraki sayfa var mı" sayfadaki satır sayısından çıkarılıyordu.
+/// F8: Order Explorer toplamı bilir (<see cref="TotalCount"/> + <see cref="TotalPages"/>) ve sayfa geçişi GERÇEK bağlantılardır
+/// (<see cref="Links"/>: GET sorgu dizesi; JavaScript gerekmez). Links yoksa eski düğme biçimi çizilir (bileşen kataloğu).
 /// </summary>
 public sealed record PaginationModel(int PageNumber, int PageSize, int ItemCount)
 {
@@ -113,12 +114,27 @@ public sealed record PaginationModel(int PageNumber, int PageSize, int ItemCount
 
     public bool IsEnabled { get; init; } = true;
     public long? TotalCount { get; init; }
+    public int? TotalPages { get; init; }
+    public PageLinksModel? Links { get; init; }
 
     public bool HasPrevious => IsEnabled && PageNumber > 1;
-    public bool HasNext => IsEnabled && ItemCount >= PageSize;
+    public bool HasNext => IsEnabled && (TotalPages is { } pages ? PageNumber < pages : ItemCount >= PageSize);
     public int FirstItem => ItemCount == 0 ? 0 : (PageNumber - 1) * PageSize + 1;
     public int LastItem => ItemCount == 0 ? 0 : FirstItem + ItemCount - 1;
 }
+
+/// <summary>Sayfa bağlantıları (F8). <see cref="PageLinkModel.Number"/> null = "…" (atlanan sayfalar).</summary>
+public sealed record PageLinksModel(
+    string? FirstUrl,
+    string? PreviousUrl,
+    string? NextUrl,
+    string? LastUrl,
+    IReadOnlyList<PageLinkModel> Pages,
+    IReadOnlyList<PageSizeLinkModel> Sizes);
+
+public sealed record PageLinkModel(int? Number, string? Url, bool IsCurrent);
+
+public sealed record PageSizeLinkModel(int Size, string Url, bool IsCurrent);
 
 /// <summary>Grafik kutusu (D-B kart başlığı + lejant). Tuval yalnız <see cref="ComponentState.Ready"/>'de çizilir.</summary>
 public sealed record ChartContainerModel(string Id, string Title, string Subtitle)

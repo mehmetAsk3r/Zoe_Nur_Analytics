@@ -1,0 +1,36 @@
+Scenario,Stmt,Kind,GrantKB,UsedKB,CompileMs,Spill,Ops
+Q10_P01_first_365d,1,window,4288,688,2,False,Hash Match > Index Scan
+Q10_P01_first_365d,2,page,0,0,3,False,Clustered Index Insert > Compute Scalar > Top > Compute Scalar > Compute Scalar > Clustered Index Seek
+Q10_P01_first_365d,3,main,0,0,5,False,Nested Loops > Nested Loops > Compute Scalar > Nested Loops > Nested Loops > Nested Loops > Clustered Index Scan > Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek
+Q10_P01_first_ALL,1,window,4288,688,2,False,Hash Match > Index Scan
+Q10_P01_first_ALL,2,page,0,0,3,False,Clustered Index Insert > Compute Scalar > Top > Compute Scalar > Compute Scalar > Clustered Index Scan
+Q10_P01_first_ALL,3,main,0,0,5,False,Nested Loops > Nested Loops > Compute Scalar > Nested Loops > Nested Loops > Nested Loops > Clustered Index Scan > Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek
+Q10_P02_deep_p1000,1,window,4288,688,2,False,Hash Match > Index Scan
+Q10_P02_deep_p1000,2,page,0,0,3,False,Clustered Index Insert > Compute Scalar > Top > Compute Scalar > Compute Scalar > Clustered Index Seek
+Q10_P02_deep_p1000,3,main,0,0,5,False,Nested Loops > Nested Loops > Compute Scalar > Nested Loops > Nested Loops > Nested Loops > Clustered Index Scan > Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek
+Q10_P05_combined,1,window,4288,688,2,False,Hash Match > Index Scan
+Q10_P05_combined,2,page,0,0,4,False,Clustered Index Insert > Compute Scalar > Top > Compute Scalar > Compute Scalar > Clustered Index Seek
+Q10_P05_combined,3,main,0,0,5,False,Nested Loops > Nested Loops > Compute Scalar > Nested Loops > Nested Loops > Nested Loops > Clustered Index Scan > Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek
+Q10_P06_custname,1,window,4288,688,2,False,Hash Match > Index Scan
+Q10_P06_custname,2,page,75640,1864,6,False,Clustered Index Insert > Compute Scalar > Compute Scalar > Sort > Hash Match > Clustered Index Scan > Compute Scalar > Index Scan
+Q10_P06_custname,3,main,0,0,5,False,Nested Loops > Nested Loops > Compute Scalar > Nested Loops > Nested Loops > Nested Loops > Clustered Index Scan > Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek
+Q10_P08_orderno,1,window,4288,688,2,False,Hash Match > Index Scan
+Q10_P08_orderno,2,page,66760,1328,3,False,Clustered Index Insert > Compute Scalar > Compute Scalar > Sort > Compute Scalar > Nested Loops > Index Seek > Clustered Index Seek
+Q10_P08_orderno,3,main,0,0,5,False,Nested Loops > Nested Loops > Compute Scalar > Nested Loops > Nested Loops > Nested Loops > Clustered Index Scan > Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek
+Q10_P10_sort_amount,1,window,4288,688,2,False,Hash Match > Index Scan
+Q10_P10_sort_amount,2,page,66216,1328,3,False,Clustered Index Insert > Compute Scalar > Compute Scalar > Sort > Compute Scalar > Clustered Index Seek
+Q10_P10_sort_amount,3,main,0,0,5,False,Nested Loops > Nested Loops > Compute Scalar > Nested Loops > Nested Loops > Nested Loops > Clustered Index Scan > Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek
+Q10_P11_empty_filter,1,window,4288,688,2,False,Hash Match > Index Scan
+Q10_P11_empty_filter,2,page,75640,1064,6,False,Clustered Index Insert > Compute Scalar > Compute Scalar > Sort > Hash Match > Clustered Index Scan > Compute Scalar > Index Scan
+Q10_P11_empty_filter,3,main,0,0,5,False,Nested Loops > Nested Loops > Compute Scalar > Nested Loops > Nested Loops > Nested Loops > Clustered Index Scan > Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek
+Q11_S01_count_365d,1,window,4288,688,1,False,Hash Match > Index Scan
+Q11_S01_count_365d,2,main,3104,688,3,False,Compute Scalar > Compute Scalar > Hash Match > Compute Scalar > Clustered Index Seek
+Q11_S01_count_ALL,1,window,4288,688,1,False,Hash Match > Index Scan
+Q11_S01_count_ALL,2,main,3104,688,3,False,Compute Scalar > Compute Scalar > Hash Match > Compute Scalar > Clustered Index Scan
+Q11_S06_custname,1,window,4288,688,1,False,Hash Match > Index Scan
+Q11_S06_custname,2,main,11360,872,5,False,Compute Scalar > Compute Scalar > Hash Match > Hash Match > Clustered Index Scan > Compute Scalar > Filter > Clustered Index Seek
+Q12_E01_export10k,1,window,1088,272,1,False,Stream Aggregate > Index Scan
+Q12_E01_export10k,2,page,0,0,2,False,Clustered Index Insert > Compute Scalar > Top > Compute Scalar > Compute Scalar > Clustered Index Seek
+Q12_E01_export10k,3,main,0,0,11,False,Nested Loops > Nested Loops > Compute Scalar > Nested Loops > Nested Loops > Nested Loops > Clustered Index Scan > Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek
+Q13_D01_detail,1,main,0,0,4,False,Nested Loops > Nested Loops > Nested Loops > Compute Scalar > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek > Nested Loops > Index Seek > Clustered Index Seek
+Q13_D01_detail,2,main,0,0,2,False,Nested Loops > Nested Loops > Compute Scalar > Clustered Index Seek > Clustered Index Seek > Clustered Index Seek

@@ -14,7 +14,7 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 
 ## Mevcut durum
 
-> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2), SQL performans çalışması (F3–F4), Dapper veri erişim + iş katmanı (F5), REST API (F5b), ön yüz temeli (F6), plan kararlılığı (F6.2) ve **Genel Bakış ekranı canlı veriyle (F7)** tamamlandı. Order Explorer (F8) ve Sales Intelligence (F9) ekranları henüz veri göstermiyor; hangi fazda bağlanacaklarını yazıyorlar.
+> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2), SQL performans çalışması (F3–F4), Dapper veri erişim + iş katmanı (F5), REST API (F5b), ön yüz temeli (F6), plan kararlılığı (F6.2) **Genel Bakış ekranı canlı veriyle (F7)**, hareket sistemi (F7.1) ve **Sipariş Yönetimi / Order Explorer (F8)** tamamlandı. Sales Intelligence (F9) ekranı henüz veri göstermiyor; hangi fazda bağlanacağını yazıyor.
 
 | Hazır | Henüz yok |
 |---|---|
@@ -22,14 +22,15 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 | Veritabanı şeması: 8 tablo, kısıtlar, 57 kısıt testi | Uygulama login'i `salespulse_app` (onay bekliyor) |
 | **2.000.000 sipariş** · 3.614.558 kalem · 100.000 müşteri (sentetik) | — |
 | Tablolar arası 19 tutarlılık kuralı + 22 dağılım testi | — |
-| **9 stored procedure** (F7'de +5) · 3 performans indeksi (F7'de yeni indeks yok) · en düşük yetkili rol · **plan kararlılığı** (F6.2: `OPTIMIZE FOR UNKNOWN`, `AUTO_CLOSE OFF`) | — |
-| **Dapper repository'leri (3) + iş servisleri (3)** (F7'de dashboard repository/servisine 5 metot): doğrulama, SP hata çevirisi, iptal; sonuçlar F3 referansıyla birebir | — |
+| **13 stored procedure** + 1 satır içi filtre fonksiyonu (F7'de +5, F8'de +4) · 3 performans indeksi (F7 ve F8'de yeni indeks yok) · en düşük yetkili rol · **plan kararlılığı** (F6.2: `OPTIMIZE FOR UNKNOWN`, `AUTO_CLOSE OFF`) | — |
+| **Dapper repository'leri (3) + iş servisleri (3)** (F7'de dashboard repository/servisine 5 metot; F8'de sipariş listesi, özet, detay, CSV): doğrulama, SP hata çevirisi, iptal; sonuçlar F3 referansıyla birebir | — |
 | Ölçülmüş optimizasyon: A → nihai, ×9–×111 (5/5 hedef) | — |
 | Bağlantı fabrikası ve DI altyapısı | — |
-| **REST API:** 9 salt okunur GET ucu + ping (F7'de +5), ProblemDetails hata zinciri (400/503/504), Swagger (Development) — [docs/api.md](docs/api.md) | Order Explorer, Sales Intelligence ekranları (F8–F9) |
+| **REST API:** 12 salt okunur GET ucu + ping (F7'de +5, F8'de +3), ProblemDetails hata zinciri (400/404/429/503/504), CSV ucunda hız sınırı, Swagger (Development) — [docs/api.md](docs/api.md) | Sales Intelligence ekranı (F9) |
 | **Ön yüz (F6):** Stitch D-B tasarım sistemi (Tailwind v3.4, yerel font ve ikonlar, CDN yok) · kenar çubuğu + üst bar + mobil çekmece · bileşenler · Chart.js — [docs/frontend.md](docs/frontend.md) | — |
-| **Genel Bakış (F7):** 4 KPI (önceki döneme göre değişim yalnız gerçek önceki dönem varsa) · 12 aylık trend · ilk 10 kategori · ilk 10 il · durum dağılımı · ilk 10 ürün · verinin son gününe sabitlenmiş tarih filtresi · bölüm durumları (yükleniyor/hazır/boş/hata/erişilemiyor/zaman aşımı) | Dışa aktarma, harita detayı (F8+) |
-| **412 otomatik test** (368 birim/mimari/HTTP/WebUI/DB betiği + 41 gerçek DB + 3 ölçüm) + gerçek tarayıcı doğrulaması (5 ekran boyutu) | — |
+| **Genel Bakış (F7):** 4 KPI (önceki döneme göre değişim yalnız gerçek önceki dönem varsa) · 12 aylık trend · ilk 10 kategori · ilk 10 il · durum dağılımı · ilk 10 ürün · verinin son gününe sabitlenmiş tarih filtresi · bölüm durumları (yükleniyor/hazır/boş/hata/erişilemiyor/zaman aşımı) | Harita detayı (pasif) · Genel Bakış'ta dışa aktarma yok (D116) |
+| **Sipariş Yönetimi (F8):** tarih, il, durum, tutar filtreleri + çipler · sipariş no / müşteri no / müşteri adı araması · 4 kolonda iki yönlü sıralama · sunucu taraflı sayfalama (25/50/100) · özet kartları ve Başarılı Tamamlanma Oranı · tembel yüklenen detay çekmecesi · en fazla 10.000 satırlık güvenli CSV — [docs/frontend.md](docs/frontend.md) §10 · görüntüler [docs/ui/f8/](docs/ui/f8/) | PDF / Excel (kapsam dışı) |
+| **650 otomatik test** (582 birim/mimari/HTTP/WebUI/DB betiği + 65 gerçek DB + 3 ölçüm) + gerçek tarayıcı doğrulaması (5 ekran boyutu; F8: 52/52 + API kapalı 9/9) | — |
 
 Ayrıntı: [docs/roadmap.md](docs/roadmap.md) · Case uyumu: [docs/case-compliance.md](docs/case-compliance.md)
 
@@ -101,6 +102,8 @@ C# veri erişim katmanı (Dapper) ve HTTP katmanı bu sürelere kayda değer bir
 
 **Genel Bakış (F7):** beş yeni sorgunun her biri 365 günde ≤ 225 ms (SQL, en kötü derleme sırası); sayfa 8 paralel API çağrısıyla dolar, tek kullanıcıda 365 gün **0,33 sn**, tüm veri 0,78 sn. Sınır: SQL Express'in sorgu belleği (5,2 GB) nedeniyle **8 eşzamanlı** açılışta istekler kuyruğa giriyor (sayfa ~1,4 sn) — TD18, öneri aşamasında.
 
+**Sipariş Yönetimi (F8):** yeni indeks olmadan, tek filtre fonksiyonu + `OPTION (RECOMPILE)` ile: ilk sayfa (365 gün) **10 ms**, sayfa 1000 **16 ms** (hedef ≤ 50 / ≤ 100); 10.000 satırlık CSV ~0,2 sn. Tarih dışı sıralamalar daha yavaş ve açıkça yazılı: sipariş no sıralaması ilk sayfada ~0,26 sn (TD20).
+
 Ayrıntı: [docs/performance.md](docs/performance.md)
 
 ## Yerel kurulum
@@ -130,6 +133,8 @@ $env:SALESPULSE_APP_PASSWORD = 'unused'   # CreateLogin=0 iken kullanılmaz
 sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\08_app_login.sql -v CreateLogin=0 SelfTest=1
 # 5) F7 Genel Bakış prosedürleri (rolden sonra; izin yalnız app_salespulse_reader'a)
 sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -v SelfTest=1 -i database\09_dashboard_procedures.sql
+# 6) F8 Sipariş Yönetimi prosedürleri (rolden sonra; SelfTest=0 yalnız kurar)
+sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -v SelfTest=1 -i database\10_order_explorer_procedures.sql
 ```
 
 Login oluşturma (`CreateLogin=1`) güçlü bir şifreyi yalnız `SALESPULSE_APP_PASSWORD` ortam değişkeninden okur; şifre hiçbir dosyaya yazılmaz.
@@ -197,7 +202,7 @@ python tools/browser-validation/f71_motion_validation.py apidown   # yalnız Web
 
 ## Yol haritası
 
-F0 Altyapı → F1 Şema → F2 Veri üretimi → F3 İlk ölçüm → F4 İndeks + SP → F5 DataAccess/Business → F5b API → F6 UI kabuğu → F7 Dashboard ✅ → F7.1 Hareket sistemi ✅ → F8 Order Explorer → F9 Sales Intelligence → F10 Teslim.
+F0 Altyapı → F1 Şema → F2 Veri üretimi → F3 İlk ölçüm → F4 İndeks + SP → F5 DataAccess/Business → F5b API → F6 UI kabuğu → F7 Dashboard ✅ → F7.1 Hareket sistemi ✅ → F8 Order Explorer ✅ → F9 Sales Intelligence → F10 Teslim.
 Ayrıntı ve durum: [docs/roadmap.md](docs/roadmap.md)
 
 ## Teknik sınırlamalar
@@ -209,4 +214,4 @@ Ayrıntı ve durum: [docs/roadmap.md](docs/roadmap.md)
 
 ## Bu README'de sonradan doldurulacak bölümler
 
-Case §08 gereği: ekran görüntüleri (F10). F7 Genel Bakış ekran görüntüleri (5 ekran boyutu): [docs/ui/f7/](docs/ui/f7/). F7.1 hareket sistemi görüntü ve ekran kayıtları: [docs/ui/f7.1/](docs/ui/f7.1/). (Tablo ilişkileri F1'de, veri üretim yöntemi F2'de, performans bulguları F4'te eklendi.)
+Case §08 gereği: ekran görüntüleri (F10). F7 Genel Bakış ekran görüntüleri (5 ekran boyutu): [docs/ui/f7/](docs/ui/f7/). F7.1 hareket sistemi görüntü ve ekran kayıtları: [docs/ui/f7.1/](docs/ui/f7.1/). F8 Sipariş Yönetimi görüntü ve kayıtları: [docs/ui/f8/](docs/ui/f8/). (Tablo ilişkileri F1'de, veri üretim yöntemi F2'de, performans bulguları F4'te eklendi.)

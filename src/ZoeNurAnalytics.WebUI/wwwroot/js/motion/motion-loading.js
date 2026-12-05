@@ -55,8 +55,9 @@
   }
 
   // Aynı sitede yeni sayfa açan sıradan bağlantı mı? (yeni sekme, indirme, çapa ve çekmece açıcıları hariç)
+  // F8: [data-zn-export] (CSV) sayfa açmaz, dosya indirir — gösterge başlarsa pageshow gelmez ve takılı kalırdı.
   function isNavigatingLink(a) {
-    if (!a || !a.href || a.hasAttribute('download') || a.hasAttribute('data-zn-drawer-open')) { return false; }
+    if (!a || !a.href || a.hasAttribute('download') || a.hasAttribute('data-zn-drawer-open') || a.hasAttribute('data-zn-export')) { return false; }
     if (a.target && a.target !== '_self') { return false; }
     var url = new URL(a.href, location.href);
     if (url.origin !== location.origin) { return false; }

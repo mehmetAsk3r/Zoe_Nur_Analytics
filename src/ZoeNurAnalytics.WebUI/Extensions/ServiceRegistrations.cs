@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using Microsoft.Extensions.Options;
 using ZoeNurAnalytics.WebUI.Services.Api;
 using ZoeNurAnalytics.WebUI.Services.Dashboard;
+using ZoeNurAnalytics.WebUI.Services.Orders;
 
 namespace ZoeNurAnalytics.WebUI.Extensions;
 
@@ -44,6 +45,10 @@ public static class ServiceRegistrations
         services.AddMemoryCache();
         services.AddHttpClient<IDashboardApiClient, DashboardApiClient>(ConfigureApiClient);
         services.AddScoped<IDashboardPageService, DashboardPageService>();
+
+        // F8: Sipariş Yönetimi — aynı API adresi ve zaman aşımı; kapsam önbelleği Genel Bakış ile ortak (D84).
+        services.AddHttpClient<IOrdersApiClient, OrdersApiClient>(ConfigureApiClient);
+        services.AddScoped<IOrdersPageService, OrdersPageService>();
 
         return services;
     }

@@ -53,7 +53,7 @@ public sealed class UserProfileHeaderViewComponent : ViewComponent
 /// <summary>
 /// Global tarih filtresi (D-B başlık çubuğu: hızlı aralıklar + tarih seçici + dışa aktar + yenile). F7'de ÇALIŞIR:
 /// sekmeler ve özel aralık sayfayı GET sorgu dizesiyle yeniden ister (Models/Dashboard/DashboardDateFilter).
-/// "Raporu Dışa Aktar" = CSV (R10) → F8'de; o zamana dek pasif ve işaretli.
+/// F8: sayfa (Controller) ve korunacak sorgu değerleri parametredir; "Raporu Dışa Aktar" Sipariş Yönetimi'nde CSV indirir.
 /// </summary>
 public sealed class GlobalFilterBarViewComponent : ViewComponent
 {

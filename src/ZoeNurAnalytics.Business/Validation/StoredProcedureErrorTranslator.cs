@@ -5,7 +5,7 @@ using ZoeNurAnalytics.DataAccess.Errors;
 namespace ZoeNurAnalytics.Business.Validation;
 
 /// <summary>
-/// SQL 50701–50707 → uygulama doğrulama hatası (D57).
+/// SQL 50701–50707 ve 50720–50725 (F8) → uygulama doğrulama hatası (D57).
 /// Business önce doğruladığı için buraya düşmek "C# ve SP sınırları ayrıştı" demektir:
 /// kullanıcıya aynı 400 cevabı döner, ayrıca UYARI loglanır ki sözleşme kayması fark edilsin.
 /// </summary>
@@ -27,6 +27,18 @@ internal static class StoredProcedureErrorTranslator
             new("PageSize", ValidationErrorCodes.InvalidPageSize, "Sayfa boyutu yalnız 25, 50 veya 100 olabilir."),
         StoredProcedureValidationException.InvalidPageNumber =>
             new("PageNumber", ValidationErrorCodes.InvalidPageNumber, "Sayfa numarası geçersiz."),
+        StoredProcedureValidationException.InvalidSort =>
+            new("SortBy", ValidationErrorCodes.InvalidSort, "Sıralama kolonu veya yönü geçersiz."),
+        StoredProcedureValidationException.InvalidAmountRange =>
+            new("Amount", ValidationErrorCodes.InvalidAmount, "Tutar aralığı geçersiz."),
+        StoredProcedureValidationException.InvalidSearch =>
+            new("Search", ValidationErrorCodes.InvalidSearch, "Arama metni geçersiz."),
+        StoredProcedureValidationException.InvalidOrderId =>
+            new("OrderId", ValidationErrorCodes.InvalidOrderId, "Sipariş kimliği geçersiz."),
+        StoredProcedureValidationException.InvalidExportLimit =>
+            new("MaxRows", ValidationErrorCodes.InvalidExportLimit, "Dışa aktarma satır sınırı geçersiz."),
+        StoredProcedureValidationException.InvalidCity =>
+            new("CityId", ValidationErrorCodes.InvalidCity, "İl kodu geçersiz."),
         _ => throw new ArgumentOutOfRangeException(nameof(sqlErrorNumber), sqlErrorNumber, "Bilinmeyen SP doğrulama kodu."),
     };
 

@@ -1,0 +1,23 @@
+@model OrderDetailResultModel
+@*
+    Sipariş detayı — TAM SAYFA (JavaScript kapalıyken ya da bağlantı yeni sekmede açılınca). Çekmeceyle aynı gövde (_OrderDetail).
+*@
+@{
+    ViewData["Title"] = Model.Detail?.OrderNo ?? "Sipariş Detayı";
+}
+<section class="bg-surface-container-lowest p-5 sm:p-6 rounded-2xl border border-outline-variant/60 shadow-sm max-w-3xl w-full">
+    <div class="flex items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+        <div class="min-w-0">
+            <h1 class="text-xl font-bold text-on-surface tracking-tight">Sipariş Detayı</h1>
+            @if (Model.Detail is not null)
+            {
+                <p class="text-xs text-on-surface-variant mt-0.5">@Model.Detail.Subtitle</p>
+            }
+        </div>
+        <a href="@OrdersViewModelFactory.Path" class="zn-press inline-flex items-center gap-1 h-9 px-3 rounded-lg bg-surface-container text-on-surface text-xs font-semibold hover:bg-surface-variant">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">arrow_back</span>
+            Sipariş listesi
+        </a>
+    </div>
+    <partial name="_OrderDetail" model="Model" />
+</section>

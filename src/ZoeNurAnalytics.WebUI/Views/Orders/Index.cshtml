@@ -1,10 +1,33 @@
-@model OrderExplorerPageViewModel
+@model OrdersPageViewModel
 @*
-    Sipariş Yönetimi / Order Explorer — F6 İSKELETİ. Nihai ekran (gelişmiş filtreler, sıralama, toplam sayı,
-    sipariş detay çekmecesi, CSV) F8'de; veri /api/orders'tan. Hiçbir kayıt gösterilmez.
+    Sipariş Yönetimi / Order Explorer — F8 (Stitch "Sipariş Yönetimi" + sipariş çekmecesi, canlı veri). Bölümler tasarımdaki sırayla:
+    başlık + global tarih filtresi (+ CSV) · veri kapsamı şeridi · 4 özet kartı · gelişmiş filtreler · sipariş listesi · detay çekmecesi.
+    Veri: OrdersPageService → API /api/orders/explore (bkz. docs/api.md). Razor'da iş kuralı yok; metin, sınıf ve bağlantılar view model'den.
+    Filtre, sıralama ve sayfalama GET bağlantısıdır (JavaScript gerekmez). orders-explorer.js yalnız: çekmeceyi tembel yükler,
+    seçim kutusu değişince formu gönderir (kısa gecikmeli, mükerrer gönderim yok) ve CSV düğmesini çift tıklamaya karşı korur.
 *@
 <partial name="_PageHeader" model="Model.Header" />
 
-<partial name="_FilterBar" model="Model.Filter" />
+<partial name="_DataNotice" model="Model.Notice" />
 
-<partial name="_TableContainer" model="Model.Orders" />
+<section class="zn-stagger-inner grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-label="Filtre özeti">
+    @foreach (var kpi in Model.Kpis)
+    {
+        <partial name="_KpiCard" model="kpi" />
+    }
+</section>
+
+<partial name="_OrdersFilter" model="Model.Filter" />
+
+<partial name="_OrdersTable" model="Model.Table" />
+
+<partial name="_Drawer" model="Model.Drawer" />
+
+@* Çekmecenin istemci durumları (yanıt HİÇ gelmezse): metinler sunucuda, JS yalnız kopyalar (Html.Raw yok). *@
+<template data-zn-detail-template="loading"><partial name="_OrderDetailSkeleton" model="Model.DrawerStates.Loading" /></template>
+<template data-zn-detail-template="unavailable"><partial name="_ComponentState" model="(ComponentState.Unavailable, (StateMessageModel?)Model.DrawerStates.Unavailable)" /></template>
+<template data-zn-detail-template="timeout"><partial name="_ComponentState" model="(ComponentState.Timeout, (StateMessageModel?)Model.DrawerStates.Timeout)" /></template>
+
+@section Scripts {
+    <script src="~/js/orders/orders-explorer.js" asp-append-version="true" data-zn-detail-timeout="@Model.DrawerStates.TimeoutMs"></script>
+}

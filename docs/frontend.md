@@ -64,7 +64,7 @@ _Layout.cshtml
 | Sayfa | Rota | İçerik (F6) | Veri |
 |---|---|---|---|
 | Genel Bakış | `/` (`Dashboard/Index`) | Başlık + tarih filtresi · veri notu · 4 KPI · 12 aylık trend · ilk 10 kategori · ilk 10 il · durum halkası · ilk 10 ürün (§8) | **Canlı (F7)** |
-| Sipariş Yönetimi | `/Orders` | Başlık · filtre çubuğu (pasif) · tablo + sayfalama (pasif) | F8 |
+| Sipariş Yönetimi | `/Orders` | Başlık · filtre çubuğu + çipler · 4 özet kartı · sıralanabilir tablo + sayfalama · detay çekmecesi · CSV (§10) | **Canlı (F8)** |
 | Satış Analitiği | `/SalesIntelligence` | Başlık · S-B filtre çubuğu (pasif) · 4 KPI · dönem grafiği · ilk 10 kategori | F9 |
 | Sistem Durumu | `/Home` | API bağlantı kontrolü (F0.3) | Canlı (ping) |
 | Bileşen Kataloğu | `/Components` | Bileşen durumları + çekmece — **yalnız Development** (Prod 404) | — |
@@ -82,7 +82,7 @@ _Layout.cshtml
 | Loading / Empty / Error State | Partial `_LoadingState` · `_EmptyState` · `_ErrorState` (+ `_StateMessage`) | `StateMessageModel` | **D-B token'larıyla** (Stitch'te yok) |
 | Chart Container | Partial `_ChartContainer` | `ChartContainerModel` (ConfigJson) | D-B |
 | Table Container | Partial `_TableContainer` | `TableContainerModel` (RowsPartial) | D-B |
-| Drawer | Partial `_Drawer` | `DrawerModel` (BodyPartial) | **D-B token'larıyla** (sipariş detay ekranı onaylı değil → F8) |
+| Drawer | Partial `_Drawer` | `DrawerModel` (BodyPartial) | **D-B token'larıyla** · **F8:** sipariş detay çekmecesi bu partial'ı kullanır (§10.4) |
 | Sidebar navigation · API status · User profile header | ViewComponent | — | D-B |
 | Data Notice (F7) | Partial `_DataNotice` | `DataNoticeModel` (kapsam, aralık, uyarılar, filtre hatası) | **D-B token'larıyla** (Stitch'te yok, D84) |
 | Section Loading (F7) | Partial `_SectionLoading` | — (bölümün `aria-busy`'si) | **D-B token'larıyla** |
@@ -108,7 +108,7 @@ _Layout.cshtml
 |---|---|---|
 | "Hakan Yılmaz" fotoğraflı profil + açılır menü | "Yerel kullanıcı · Salt okunur erişim" (baş harf) | Kimlik doğrulama yok; kişi uydurulmaz; dış görsel yüklenmez |
 | Kırmızı noktalı bildirim zili | Zil, pasif, nokta yok | Bildirim özelliği yok |
-| Arama kutusu + ⌘K | Pasif, "Yakında" | Genel arama yok (Order Explorer araması F8) |
+| Arama kutusu + ⌘K | Pasif, "Yakında" | Genel arama yok; sipariş araması Sipariş Yönetimi ekranında (F8, §10.2) |
 | "CANLI VERİ AKIŞI", "Son güncelleme: 5 dk önce", "2.450.000+" | Yok; faz rozeti ("Yakında") | Veri canlı değil, değerler uydurulmaz |
 | "Big Data Engine v2.4 Telemetri" + yanıp sönen nokta | **Gerçek API bağlantı durumu** (Sistem Durumu'na bağlantı) | Sahte telemetri yerine çalışan bilgi |
 | "Menü" etiketi `text-outline` (#94a3b8, 2,6:1) | `text-on-surface-variant` (#64748b, 4,8:1) | WCAG AA kontrast (D72) |
@@ -121,7 +121,7 @@ _Layout.cshtml
 ### 8.1 Yerleşim (D-B sırası)
 
 ```
-_PageHeader + <vc:global-filter-bar>   hazır aralıklar · Özel Aralık (iki tarih) · Raporu Dışa Aktar [pasif → F8]
+_PageHeader + <vc:global-filter-bar>   hazır aralıklar · Özel Aralık (iki tarih) · Raporu Dışa Aktar [pasif, D116]
 _DataNotice                            "Sentetik veri seti: 30.11.2026 tarihine kadar." · "Bugün" açıklaması · seçili aralık · uyarılar
 KPI ×4  (sm: 2 sütun · xl: 4 sütun)    Toplam Sipariş · Toplam Ciro · Toplam Müşteri · Ortalama Sepet Tutarı (AOV)
 _ChartContainer                        12 aylık trend: ciro çubuk (sol eksen) + sipariş çizgi (sağ eksen)
@@ -169,7 +169,7 @@ Her bölüm (`data-zn-section data-state="…"`) kendi durumunu taşır; biri d�
 | Ürün tablosunda "Durum / Stokta" | "Ciro Payı" | Şemada stok yok; uydurulmaz (D89) |
 | "Tüm Listeyi Gör" bağlantıları | Yok | Hedef ekran yok; ölü bağlantı konmaz |
 | "Harita Detayı" düğmesi | Pasif + "Pasif" rozeti | Harita yok (D92) |
-| "Raporu Dışa Aktar" | Pasif + "Yakında" rozeti (F8) | CSV F8 (R10) |
+| "Raporu Dışa Aktar" | **Pasif** (D116) | CSV yalnız Sipariş Yönetimi'nde, filtrelenmiş sipariş listesi için (F8); Genel Bakış'ın toplu raporu için dışa aktarma yok |
 | Veri notu şeridi, bölüm yükleniyor örtüsü | Eklendi | Tarih bağlamı (D84) ve durum (D91) Stitch'te yok |
 | Durum halkası SVG | Chart.js halkası | Case gereği Chart.js |
 | KPI altlıkları ("+12% geçen aya göre" vb.) | Gerçek önceki dönem ve gerçek oranlar | Sahte veri yok (D71, D86) |
@@ -193,9 +193,61 @@ Kaynak dokümanlar: [design/DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md) · [desig
 | Genel Bakış | KPI sayaçları (önceki gerçek değerden) · değişim rozeti sayaç sonunda · grafik büyüme/yükselme/halka · lejant düğmeleri · sıralama çubukları soldan büyür · **390 px eksen başlığı çakışması giderildi** (< 520 px tuvalde başlık gizli) |
 | Filtre | Tıklamada hap "seçiliyor", ilerleme çizgisi, bütün bölümler meşgul (örtü 120 ms gecikmeli); klavyeyle ← → Home End; tarih açılır menüsü animasyonlu, Esc ile kapanır |
 | Durumlar | Durum ikonu girişi, hata türlerinde tek seferlik dürtme + **"Tekrar dene"**; Boş durumda yok |
-| Kartlar / tablo | Statik kart yükselmez; tıklanabilir kart (API durumu) yükselir · tablo satırları (ilk 12) sıralı · seçili satır ve sıralama ikonu stilleri hazır (F8) |
+| Kartlar / tablo | Statik kart yükselmez; tıklanabilir kart (API durumu) yükselir · tablo satırları (ilk 12) sıralı · seçili satır ve sıralama ikonu stilleri **F8'de Sipariş Yönetimi tablosunda kullanılıyor** |
 | Katalog (`/Components`, Dev) | Modal ve akordeon örnekleri eklendi; çekmece animasyonlu |
 
 ### 9.3 Doğrulama
 
 Gerçek Chrome: [ui/f7.1/visual-validation-report.md](ui/f7.1/visual-validation-report.md) (75/75 + API kapalı 9/9, 5 ekran kaydı) · ölçüm: [performance.md](performance.md) §13 · .NET: `WebUI/MotionSystemTests.cs` (51).
+
+## 10. Sipariş Yönetimi (F8 · 04.12.2026)
+
+Kararlar: [decisions.md](decisions.md) D105–D116 · uçlar: [api.md](api.md) §2.12–2.14 · ölçüm: [performance.md](performance.md) §14 · kanıt: [ui/f8/](ui/f8/).
+
+### 10.1 Dosyalar
+
+| Dosya | Görev |
+|---|---|
+| `Controllers/AnalyticsPagesControllers.cs` → `OrdersController` | `Index` (liste) · `Detail/{id}` (çekmece parçası ya da tam sayfa) · `Export` (CSV vekili) |
+| `Models/Orders/OrdersQuery.cs` | URL ↔ filtre sözleşmesi: ayrıştırma, doğrulama, rota değerleri, API sorgusu (kültürden bağımsız) |
+| `Models/Orders/OrdersViewModelFactory.cs` · `OrdersViewModels.cs` | Durumlar (hazır · boş · geçersiz · reddedildi · erişilemiyor · zaman aşımı), çipler, sayfalama penceresi |
+| `Models/Orders/OrderText.cs` | Durum, ödeme, segment adları — **CSV ile aynı kelimeler** (test) |
+| `Models/Orders/TurkishCities.cs` | 81 il, sabit liste (D110); `dbo.Cities` ile eşitliği entegrasyon testinde |
+| `Views/Orders/` (6 dosya) | `Index` · `_OrdersFilter` · `_OrdersTable` · `_OrderDetail` · `_OrderDetailSkeleton` · `Detail` (JS'siz tam sayfa) |
+| `wwwroot/js/orders/orders-explorer.js` | Otomatik gönderme, çekmece yükleme, önbellek ve yarış koruması; yalnız `M.register` / `M.bind` |
+
+### 10.2 URL sözleşmesi (D115)
+
+`/Orders?range|start&end&city&status&q&min&max&sort&dir&page&size`. Varsayılan değerler URL'ye yazılmaz (`sort=date`, `dir=desc`, `size=50`, `page=1`).
+Sayfa durumu yalnız URL'dedir: geri/ileri, yer imi ve yenileme aynı ekranı verir. Bozuk değer → filtre çubuğunda hata, **API çağrılmaz**.
+Filtre değişince sayfa 1'e döner; sıralama ve sayfa boyutu bağlantıları mevcut filtreleri korur.
+
+### 10.3 Etkileşim (D111)
+
+| Öğe | Davranış |
+|---|---|
+| Tarih, il, durum seçimleri | 300 ms gecikmeyle form gönderilir |
+| Arama, tutar kutuları | Yazarken **gönderilmez**; Enter ya da "Filtrele" |
+| Çipler | Her biri yalnız kendi filtresini kaldıran bağlantı; "Filtreleri Temizle" (filtre yokken pasif) |
+| Kolon başlıkları | Bağlantı + `aria-sort`; ilk tıklamada tarih ve tutar azalan, sipariş no ve müşteri artan; ikinci tıklama yönü çevirir |
+| Sayfalama | `1 … 3 4 5 … 20` penceresi; boyut 25/50/100 |
+| Özet kartları | Toplam sipariş · "Filtrelenen Hacim" (bütün durumlar, **ciro değil**) · ortalama · Başarılı Tamamlanma Oranı (R11) |
+
+### 10.4 Detay çekmecesi
+
+Satır tıklanınca (ya da Enter) `Detail/{id}` `X-ZN-Fragment: 1` başlığıyla istenir, gelen HTML `DOMParser` ile ayrıştırılıp yerleştirilir (`innerHTML` ile betik çalıştırılmaz).
+Durumlar: yükleniyor (iskelet) · hazır · bulunamadı (404) · erişilemiyor · zaman aşımı (10 sn) — hata durumlarında "Tekrar dene".
+Yüklenen detaylar sayfa boyunca önbellekte; hızlı ardışık tıklamada yalnız son isteğin yanıtı yazılır. Odak tuzağı, Esc ve kapanınca odağın satıra dönmesi F7.1 çekmece modülünden.
+JavaScript kapalıyken satır bağlantısı tam sayfa `Detail` görünümünü açar.
+
+### 10.5 CSV
+
+"Raporu Dışa Aktar (CSV)" bağlantısı (üst filtre çubuğunda) mevcut filtre ve sıralamayla `Orders/Export`'a gider (sayfa parametresi yok); WebUI API yanıtını akıtarak iletir. Toplam 10.000'i aşıyorsa bağlantının açıklaması geçerli sıralamaya göre ilk 10.000 satırın indirileceğini söyler.
+Hata → liste sayfasına `exportError=limit|invalid|unavailable|timeout|error` ile döner; bilinmeyen kod yok sayılır.
+
+### 10.6 Tasarımdan bilinçli farklar (F8)
+
+| Tasarımda | Uygulamada | Neden |
+|---|---|---|
+| Durum geçmişi zaman çizelgesi (kargo firması, takip no) | Yalnız sipariş, kargo ve teslim zaman damgaları | Şemada yok; uydurulmaz |
+| "Fatura / Rapor İndir (PDF)" | Yok | Kapsam dışı; yalnız CSV (Excel de yok) |

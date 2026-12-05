@@ -72,7 +72,7 @@ internal static class AnalyticsRequestValidator
             request.PageNumber, request.PageSize);
     }
 
-    private static ValidDateRange? CheckDateRange(DateRangeRequest request, List<ValidationFailure> failures)
+    internal static ValidDateRange? CheckDateRange(DateRangeRequest request, List<ValidationFailure> failures)
     {
         if (request.StartDate is null)
         {

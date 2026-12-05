@@ -81,18 +81,15 @@ public class WebUiComponentTests
     [Fact]
     public void PageSkeletons_ContainNoReadyStateAndNoValues()
     {
-        // F7: Genel Bakış artık iskelet değil (canlı veri, DashboardViewModelFactory). Kalan iskeletler F8/F9 sayfaları.
-        var orders = PageSkeletons.Orders();
+        // F7: Genel Bakış, F8: Sipariş Yönetimi artık iskelet değil (canlı veri; OrdersPageTests). Kalan iskelet F9 sayfası.
         var sales = PageSkeletons.SalesIntelligence();
         var kpis = sales.Kpis.ToList();
 
         Assert.Equal(4, kpis.Count);
         Assert.All(kpis, k => { Assert.Equal(ComponentState.Pending, k.State); Assert.Null(k.Value); Assert.Null(k.Change); });
         Assert.All(new[] { sales.PeriodComparison }, c => { Assert.NotEqual(ComponentState.Ready, c.State); Assert.Null(c.ConfigJson); });
-        Assert.All(new[] { orders.Orders, sales.TopCategories }, t => Assert.NotEqual(ComponentState.Ready, t.State));
-        Assert.False(orders.Filter.IsEnabled);
+        Assert.NotEqual(ComponentState.Ready, sales.TopCategories.State);
         Assert.False(sales.Filter.IsEnabled);
-        Assert.False(orders.Orders.Pagination!.IsEnabled);
     }
 
     // ---------- Gerçek Razor çıktısı ----------

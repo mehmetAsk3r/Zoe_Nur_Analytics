@@ -1,7 +1,7 @@
 # API Sözleşmesi
 
-**Zonurix Analytics** REST API'sinin **tek** sözleşme dokümanı (F5b, 03.12.2026; F7 uçları 04.12.2026). Teknik adlar (`ZoeNurAnalytics.*`, veritabanı) değişmedi (D83). Swagger (yalnız Development) aynı bilgiyi koddan üretir: `https://localhost:7110/swagger`.
-Kararlar: [decisions.md](decisions.md) D63–D69, F7: D84–D87 · Hata kodlarının SQL karşılıkları: [database-schema.md](database-schema.md) §6 · Ölçüm: [performance.md](performance.md) §9, §11, §12.
+**Zonurix Analytics** REST API'sinin **tek** sözleşme dokümanı (F5b, 03.12.2026; F7 ve F8 uçları 04.12.2026). Teknik adlar (`ZoeNurAnalytics.*`, veritabanı) değişmedi (D83). Swagger (yalnız Development) aynı bilgiyi koddan üretir: `https://localhost:7110/swagger`.
+Kararlar: [decisions.md](decisions.md) D63–D69, F7: D84–D87, F8: D105–D116 · Hata kodlarının SQL karşılıkları: [database-schema.md](database-schema.md) §6 · Ölçüm: [performance.md](performance.md) §9, §11, §12, §14.
 
 ## 1. Genel kurallar
 
@@ -11,7 +11,7 @@ Kararlar: [decisions.md](decisions.md) D63–D69, F7: D84–D87 · Hata kodları
 | Yöntem | **Yalnız GET.** Veri yazma, güncelleme, silme ucu yoktur (başka yöntem → 405) |
 | Kimlik doğrulama | Yok (yalnız yerel; [security.md](security.md) kabul edilen riskler) |
 | Parametreler | Sorgu dizesi, camelCase. Tarihler `yyyy-MM-dd`, **iki uç dahil** (bitiş gününün tamamı) |
-| Yanıt | `application/json`, camelCase, sarmalayıcı yok (D63). Tutarlar JSON sayısı, ondalık ölçeği korunur (`1234.50`). Tarih-saat `yyyy-MM-ddTHH:mm:ss` (saat dilimi yok). Kod alanları (`status`, `paymentMethod`) sayı |
+| Yanıt | `application/json` (CSV ucu `text/csv`), camelCase, sarmalayıcı yok (D63). Tutarlar JSON sayısı, ondalık ölçeği korunur (`1234.50`). Tarih-saat `yyyy-MM-ddTHH:mm:ss` (saat dilimi yok). Kod alanları (`status`, `paymentMethod`) sayı |
 | Boş sonuç | **200**: boş liste / `items: []`; toplamlarda 0, tanımsız oranlarda `null` |
 | Hata | RFC 9457 ProblemDetails, `application/problem+json` (§4) |
 | İptal | İstemci bağlantıyı keserse `CancellationToken` SQL sorgusuna kadar iner, sorgu durur |
@@ -22,7 +22,10 @@ Kararlar: [decisions.md](decisions.md) D63–D69, F7: D84–D87 · Hata kodları
 |---|---|---|---|
 | GET | `/api/system/ping` | API ayakta mı (DB'ye gitmez) | — |
 | GET | `/api/dashboard/kpis` | Dashboard KPI'ları | `usp_GetDashboardKpis` |
-| GET | `/api/orders` | Order Explorer: filtre + sayfa | `usp_SearchOrders` |
+| GET | `/api/orders` | Sipariş arama (F5 sözleşmesi, il + durum zorunlu) — **değişmedi** | `usp_SearchOrders` |
+| GET | `/api/orders/explore` | **Order Explorer (F8):** isteğe bağlı filtre, arama, sıralama, sayfa + toplam + özet | `usp_ExploreOrders` ∥ `usp_ExploreOrdersSummary` |
+| GET | `/api/orders/{orderId}` | Sipariş ayrıntısı (F8) | `usp_GetOrderDetail` |
+| GET | `/api/orders/export` | Filtrelenmiş siparişler CSV (F8, ≤ 10.000 satır, hız sınırlı) | `usp_ExportOrders` |
 | GET | `/api/sales-intelligence/top-categories` | Ciroya göre ilk 10 kategori | `usp_GetTopCategories` |
 | GET | `/api/sales-intelligence/repeat-customer-rate` | Tekrar alışveriş oranı | `usp_GetRepeatCustomerRate` |
 | GET | `/api/dashboard/data-coverage` | Verinin ilk/son tarihi ve sipariş sayısı (F7) | `usp_GetDataCoverage` |
@@ -65,7 +68,7 @@ GET /api/dashboard/kpis?startDate=2025-01-01&endDate=2025-12-31
 | `pageNumber` | int | — | 1–100.000, varsayılan 1 |
 | `pageSize` | int | — | **yalnız** 25, 50, 100; varsayılan 50 |
 
-Sıralama sabit: `orderDate` azalan, sonra `orderId` azalan. **Toplam kayıt sayısı, isteğe bağlı filtreler ve kolon sıralaması yok** — F8 (TD12).
+Sıralama sabit: `orderDate` azalan, sonra `orderId` azalan. Toplam kayıt sayısı, isteğe bağlı filtreler ve kolon sıralaması bu uçta **yok**; Sipariş Yönetimi ekranı `/api/orders/explore`'u kullanır (F8, TD12 çözüldü). Bu ucun sözleşmesi F8'de değişmedi (test).
 
 ```
 GET /api/orders?startDate=2025-01-01&endDate=2025-12-31&cityId=34&status=3&pageNumber=1&pageSize=50
@@ -167,6 +170,63 @@ En fazla 10 satır, ciro azalan, eşitlikte `productId`. `revenueSharePct` payda
 | Veritabanına ulaşılamıyor | **503** · zaman aşımı **504** (ayrıntısız) |
 | GET dışı yöntem | **405** |
 
+### 2.12 `GET /api/orders/explore` (F8)
+
+| Parametre | Tip | Zorunlu | Kural |
+|---|---|---|---|
+| `startDate`, `endDate` | §2.1 | ✓ | |
+| `cityId` | 1–81 | — | Teslimat ili (plaka kodu); boş = bütün iller |
+| `status` | 1–5 | — | Boş = bütün durumlar |
+| `search` | metin | — | 2–100 karakter, kontrol karakteri yok. **Türü metinden:** `ZN-…` → sipariş no öneki, `CUST-…` → müşteri no öneki (≥ 3, yalnız `A–Z 0–9 -`, büyük harfe çevrilir), diğer → müşteri adında "içerir" (`% _ [ \` harf olarak aranır) |
+| `minAmount`, `maxAmount` | decimal | — | `TotalAmount` (R1, müşterinin ödediği), iki uç dahil; 0–1.000.000.000, en fazla 2 ondalık, min ≤ max |
+| `sortBy` | `date` · `amount` · `orderNo` · `customer` | — | Varsayılan `date` (beyaz liste) |
+| `sortDir` | `asc` · `desc` | — | Varsayılan `desc`. Eşitlikte ikinci anahtar `orderId` (aynı yön) |
+| `pageNumber` | int | — | 1–100.000, varsayılan 1 |
+| `pageSize` | int | — | **yalnız** 25, 50, 100; varsayılan 50 |
+
+```
+GET /api/orders/explore?startDate=2025-01-01&endDate=2025-12-31&cityId=34&status=3&sortBy=amount&sortDir=desc&pageSize=25
+200 {"items":[{"orderId":…,"orderNo":"ZN-2025-…","customerId":…,"customerNo":"CUST-…","customerName":"…","customerEmail":"…@example.com",
+               "customerSegment":1,"cityId":34,"cityName":"İstanbul","orderDate":"2025-…","totalAmount":…,"paymentMethod":1,"status":3}, …],
+     "pageNumber":1,"pageSize":25,"totalCount":…,"totalPages":…,
+     "summary":{"totalCount":…,"totalAmount":…,"averageAmount":…,"deliveredCount":…,"cancelledCount":0,"returnedCount":0,"completionRate":100.0}}
+```
+
+| Özet alanı | Anlam |
+|---|---|
+| `totalCount` | Filtreyle eşleşen sipariş (her durum) |
+| `totalAmount` | Σ `TotalAmount`, **bütün durumlar** — ciro değildir (ciro R1: Σ LineTotal, iptal/iade hariç) |
+| `averageAmount` | `totalAmount / totalCount`, 2 hane; küme boşsa `null` |
+| `deliveredCount` · `cancelledCount` · `returnedCount` | Durum 3 · 4 · 5 |
+| `completionRate` | **R11:** Teslim ÷ (Teslim + İade + İptal) × 100, 1 hane; payda 0 → `null` |
+
+Son sayfadan sonrası **200** + boş `items`. Sayfa ve özet aynı filtre tanımından (D105) ve **paralel** gelir (D106).
+
+### 2.13 `GET /api/orders/{orderId}` (F8)
+
+`orderId` int (rota kısıtı; `abc` → 404). < 1 → **400** `InvalidOrderId`; yoksa **404** ProblemDetails.
+
+Alanlar: sipariş (`orderNo`, `orderDate`, `status`, `shippedAt`, `deliveredAt`, `subtotal`, `discountAmount`, `shippingFee`, `totalAmount` =
+ara toplam − indirim + kargo), sipariş anındaki teslimat adresi (`shipAddressLine`, `shipCityId`, `shipCityName`, `shipRegion`), müşteri
+(`customerNo`, `customerName`, `customerEmail`, `customerSegment` 1 Bireysel · 2 Kurumsal), `payment` (`method`, `status` 1 Beklemede ·
+2 Tahsil Edildi · 3 İade Edildi · 4 İptal, `amount`, `paidAt`, `refundedAt`; yoksa `null`) ve `lines` (`lineNumber`, `sku`, `productName`,
+`categoryName`, `quantity`, `unitPrice`, `lineTotal`; Σ `lineTotal` = `subtotal`). **Durum geçmişi yalnız bu zaman damgalarıdır**; iptal/iade
+anı, kargo firması ve takip numarası şemada yoktur, uydurulmaz.
+
+### 2.14 `GET /api/orders/export` (F8)
+
+Parametreler §2.12 ile aynı, **sayfa parametreleri yok**. Sıralama ekranla aynı: dosyanın ilk satırları listenin ilk sayfasıdır (test).
+
+| Konu | Kural |
+|---|---|
+| Biçim | `text/csv; charset=utf-8`, **UTF-8 BOM**, ayırıcı `;`, satır sonu CRLF, ondalık virgül (binlik yok: `12345,60`), tarih `yyyy-MM-dd HH:mm:ss` |
+| Kolonlar | Sipariş No · Sipariş Tarihi · Müşteri No · Müşteri · Segment · İl Kodu · İl · Sipariş Durumu · Ödeme Yöntemi · Ödeme Durumu · Ara Toplam · İndirim · Kargo · Toplam Tutar (kodlar Türkçe adıyla, ekrandakiyle aynı kelime — test) |
+| Güvenlik (S5) | `= + - @` TAB CR ile başlayan hücreye `'` öneki; `; " CR LF` içeren hücre tırnaklanır |
+| Sınır | **En fazla 10.000 satır**; `X-Export-Row-Limit: 10000` başlığı. Satırlar belleğe toplanmaz |
+| Dosya adı | `Content-Disposition: attachment; filename=zonurix-siparisler_yyyyMMdd-yyyyMMdd.csv` (ASCII) |
+| Önbellek | `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` |
+| Hız sınırı (S10, D113) | İstemci IP'si başına **60 sn'de 10** (sabit pencere, kuyruk yok; `RateLimiting:CsvExport` ile ayarlanır). Aşımda **429** + `Retry-After` (sn) + ProblemDetails. Liste/detay uçları sınırsız |
+| Hata | Doğrulama, bağlantı ve zaman aşımı hataları **akış başlamadan** 400/503/504 olarak döner (SQL çalışmış, ilk satır okunmuş). Akış sırasında hata olursa bağlantı kesilir (eksik dosya) |
 ## 3. Doğrulama
 
 İki aşama, **aynı yanıt biçimi** (D64):
@@ -184,7 +244,12 @@ En fazla 10 satır, ciro azalan, eşitlikte `productId`. `revenueSharePct` payda
 | `InvalidStatus` | `status` | 1–5 dışı (Business düzeyi; HTTP'de çoğunlukla `InvalidFormat` olarak yakalanır) | 50705 |
 | `InvalidPageSize` | `pageSize` | 25/50/100 dışı | 50706 |
 | `InvalidPageNumber` | `pageNumber` | 1–100.000 dışı | 50707 |
-| `InvalidCity` | `cityId` | 1–81 dışı (yalnız uygulama kuralı) | — |
+| `InvalidCity` | `cityId` | 1–81 dışı (`/api/orders`'ta yalnız uygulama kuralı; `explore`/`export`'ta SP de denetler) | — · 50725 |
+| `InvalidSort` | `sortBy` / `sortDir` | Beyaz liste dışı (F8) | 50720 |
+| `InvalidAmount` | `minAmount` / `maxAmount` | Negatif, > 1.000.000.000, > 2 ondalık ya da min > max (F8) | 50721 |
+| `InvalidSearch` | `search` | Uzunluk, kontrol karakteri, numara öneki biçimi (F8) | 50722 |
+| `InvalidOrderId` | `orderId` | < 1 (F8) | 50723 |
+| `InvalidExportLimit` | — | Yalnız sözleşme kayması (uygulama hep 10.000 gönderir) | 50724 |
 
 SP'nin kendi reddi (Business'ı geçen bir girdinin SP'de reddedilmesi = sözleşme kayması) aynı koda çevrilir ve sunucuda uyarı loglanır.
 
@@ -193,7 +258,8 @@ SP'nin kendi reddi (Business'ı geçen bir girdinin SP'de reddedilmesi = sözle�
 | Durum | Ne zaman | Gövde |
 |---|---|---|
 | **400** | §3 | `errors` (alan → mesajlar) + `errorCodes` (alan + kod) |
-| **404** | Bilinmeyen yol | ProblemDetails |
+| **404** | Bilinmeyen yol · olmayan sipariş (`/api/orders/{orderId}`) | ProblemDetails |
+| **429** | CSV hız sınırı (`/api/orders/export`) | ProblemDetails + `Retry-After` |
 | **405** | GET dışı yöntem | — |
 | **500** | Beklenmeyen hata (ör. veride beklenmeyen NULL) | Genel başlık, **ayrıntı yok** |
 | **503** | Veritabanına **bağlanılamadı** (bağlantı açılırken hata: sunucu kapalı, ağ, oturum açma, havuz dolu) | "Analitik verisine şu an ulaşılamıyor…" |
@@ -220,4 +286,5 @@ SP'nin kendi reddi (Business'ı geçen bir girdinin SP'de reddedilmesi = sözle�
 - ~~`AUTO_CLOSE` (TD16)~~ — **çözüldü (F6.2, D79)**; uygulama veritabanı boşta da açık kalır.
 - **Eşzamanlılık (TD18):** SQL Express sorgu belleği sınırı nedeniyle ~5'ten fazla eşzamanlı Genel Bakış açılışında istekler bellek kuyruğunda bekler (8 eşzamanlıda sayfa ~1,4 sn).
 - **"Tüm veri" aralığı** hedef dışıdır: en yavaş uç `top-categories` ~584 ms, `top-cities` ~461 ms (HTTP medyanı).
-- Toplam kayıt sayısı, isteğe bağlı filtreler, kolon sıralaması, CSV ve hız sınırı: F8.
+- ~~Toplam kayıt sayısı, isteğe bağlı filtreler, kolon sıralaması, CSV ve hız sınırı~~ — **F8'de eklendi** (§2.12–2.14).
+- **Tarih dışı sıralamalar (TD20):** sipariş no sıralaması ilk sayfada ~261 ms, tutar sıralamasında sayfa 1000 ~212 ms (SQL medyanı; hedef yalnız tarih sıralaması için tanımlı).

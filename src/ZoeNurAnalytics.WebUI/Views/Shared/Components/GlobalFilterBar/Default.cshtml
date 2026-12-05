@@ -2,12 +2,15 @@
 @*
     Global tarih filtresi — Stitch D-B "Title & Executive Action Bar" sağ grubu: dönem sekmeleri · tarih aralığı düğmesi ·
     Raporu Dışa Aktar · Verileri Yenile. F7: sekmeler ve özel aralık ÇALIŞIR (GET, sorgu dizesi; JavaScript gerekmez).
-    Hazır aralıklar veri setinin son gününe göre hesaplanır (D81). "Raporu Dışa Aktar" = CSV (R10) → F8, pasif ve işaretli.
+    Hazır aralıklar veri setinin son gününe göre hesaplanır (D81).
+    F8: filtre hangi sayfanınsa (Model.Controller) oraya gider ve o sayfanın diğer sorgu değerlerini korur (Model.Keep: Sipariş
+    Yönetimi'nde il/durum/arama/tutar/sıralama; sayfa numarası bilerek düşer → 1. sayfa). "Raporu Dışa Aktar": ExportUrl doluysa
+    CSV indirme bağlantısı (Sipariş Yönetimi, R10); değilse gerekçeli PASİF (Genel Bakış).
     F7.1: sekmeler hap navigasyonu (data-zn-pill-nav · ← → Home End), aktif hap sayfa geçişinde yeni yerine kayar,
     tıklanan hap istek sürerken hemen "seçiliyor" görünür (motion-loading.js); tarih seçici animasyonlu açılır menü.
 *@
 @{
-    var exportBadge = Model.ExportPhase is null ? null : ComponentStyles.Pending(Model.ExportPhase);
+    var exportBadge = Model.ExportBadge;
     var customSummary = Model.CustomActive
         ? "border-primary/50 text-primary ring-2 ring-primary/10"
         : "border-slate-200 text-on-surface";
@@ -19,12 +22,12 @@
         {
             if (preset.IsActive)
             {
-                <a asp-controller="Dashboard" asp-action="Index" asp-route-range="@preset.Key" data-zn-filter-link aria-current="true"
+                <a asp-controller="@Model.Controller" asp-action="Index" asp-all-route-data="@Model.RouteFor(preset.Key)" data-zn-filter-link aria-current="true"
                    class="zn-pill px-2.5 py-1 text-xs bg-white text-primary font-bold rounded shadow-sm border border-slate-200/60 whitespace-nowrap">@preset.Label</a>
             }
             else
             {
-                <a asp-controller="Dashboard" asp-action="Index" asp-route-range="@preset.Key" data-zn-filter-link
+                <a asp-controller="@Model.Controller" asp-action="Index" asp-all-route-data="@Model.RouteFor(preset.Key)" data-zn-filter-link
                    class="zn-pill px-2.5 py-1 text-xs text-slate-600 hover:text-on-surface hover:bg-white/60 rounded font-medium whitespace-nowrap border border-transparent">@preset.Label</a>
             }
         }
@@ -39,8 +42,12 @@
             <span class="zn-dropdown-chevron material-symbols-outlined text-[16px] text-slate-400" aria-hidden="true">expand_more</span>
         </summary>
         <div class="zn-dropdown-panel absolute left-0 2xl:left-auto 2xl:right-0 mt-2 z-30 w-72 max-w-[calc(100vw-2.5rem)] bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg p-4">
-            <form method="get" asp-controller="Dashboard" asp-action="Index" data-zn-filter-form class="flex flex-col gap-3">
+            <form method="get" asp-controller="@Model.Controller" asp-action="Index" data-zn-filter-form class="flex flex-col gap-3">
                 <input type="hidden" name="range" value="custom" />
+                @foreach (var (key, value) in Model.Keep)
+                {
+                    <input type="hidden" name="@key" value="@value" />
+                }
                 <p class="text-xs font-bold text-on-surface">Özel tarih aralığı</p>
                 <label class="flex flex-col gap-1 text-xs font-medium text-on-surface-variant">
                     Başlangıç
@@ -61,21 +68,32 @@
         </div>
     </details>
 
-    @* Raporu Dışa Aktar — CSV (R10) F8'de; şimdi pasif ve işaretli *@
-    <button type="button" disabled aria-disabled="true" title="@exportBadge?.Title"
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-on-surface-variant text-xs font-semibold cursor-not-allowed">
-        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">download</span>
-        <span>Raporu Dışa Aktar</span>
-        @if (exportBadge is not null)
-        {
-            <partial name="_Badge" model="exportBadge" />
-        }
-    </button>
+    @* Raporu Dışa Aktar — Sipariş Yönetimi'nde CSV indirme (R10, F8); Genel Bakış'ta gerekçeli pasif *@
+    @if (Model.ExportUrl is not null)
+    {
+        <a href="@Model.ExportUrl" data-zn-export title="@Model.ExportTitle"
+           class="zn-press flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-on-surface text-xs font-semibold shadow-sm hover:bg-slate-50">
+            <span class="material-symbols-outlined text-[17px] text-primary" aria-hidden="true">download</span>
+            <span>Raporu Dışa Aktar (CSV)</span>
+        </a>
+    }
+    else
+    {
+        <button type="button" disabled aria-disabled="true" title="@exportBadge?.Title"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-on-surface-variant text-xs font-semibold cursor-not-allowed">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">download</span>
+            <span>Raporu Dışa Aktar</span>
+            @if (exportBadge is not null)
+            {
+                <partial name="_Badge" model="exportBadge" />
+            }
+        </button>
+    }
 
     @* Verileri Yenile — aynı filtreyle yeniden ister *@
     @if (Model.CustomActive)
     {
-        <a asp-controller="Dashboard" asp-action="Index" asp-route-range="custom" asp-route-start="@Model.CustomStart" asp-route-end="@Model.CustomEnd" data-zn-filter-link
+        <a asp-controller="@Model.Controller" asp-action="Index" asp-all-route-data="@Model.RouteFor("custom", Model.CustomStart, Model.CustomEnd)" data-zn-filter-link
            class="zn-press flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-primary/20">
             <span class="material-symbols-outlined text-[17px]" aria-hidden="true">sync</span>
             <span>Verileri Yenile</span>
@@ -83,7 +101,7 @@
     }
     else
     {
-        <a asp-controller="Dashboard" asp-action="Index" asp-route-range="@Model.ActiveKey" data-zn-filter-link
+        <a asp-controller="@Model.Controller" asp-action="Index" asp-all-route-data="@Model.RouteFor(Model.ActiveKey)" data-zn-filter-link
            class="zn-press flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-primary/20">
             <span class="material-symbols-outlined text-[17px]" aria-hidden="true">sync</span>
             <span>Verileri Yenile</span>

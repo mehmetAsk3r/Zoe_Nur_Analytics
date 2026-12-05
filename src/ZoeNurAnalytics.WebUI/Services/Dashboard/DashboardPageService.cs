@@ -75,18 +75,25 @@ public sealed class DashboardPageService : IDashboardPageService
             await categories, await cities, await status, await products));
     }
 
-    private async Task<ApiResult<DataCoverageDto>> GetCoverageAsync(CancellationToken cancellationToken)
+    private Task<ApiResult<DataCoverageDto>> GetCoverageAsync(CancellationToken cancellationToken) =>
+        GetCoverageAsync(_api, _cache, cancellationToken);
+
+    /// <summary>
+    /// Veri kapsamı — önbellekli. Genel Bakış ve Sipariş Yönetimi (F8) AYNI önbellek anahtarını kullanır: hazır aralıklar iki
+    /// sayfada aynı son güne göre hesaplanır (D84) ve sayfa geçişinde kapsam tekrar istenmez.
+    /// </summary>
+    public static async Task<ApiResult<DataCoverageDto>> GetCoverageAsync(IDashboardApiClient api, IMemoryCache cache, CancellationToken cancellationToken)
     {
-        if (_cache.TryGetValue(CoverageCacheKey, out DataCoverageDto? cached) && cached is not null)
+        if (cache.TryGetValue(CoverageCacheKey, out DataCoverageDto? cached) && cached is not null)
         {
             return ApiResult<DataCoverageDto>.Ok(cached);
         }
 
-        var result = await _api.GetDataCoverageAsync(cancellationToken);
+        var result = await api.GetDataCoverageAsync(cancellationToken);
         if (result.IsSuccess)
         {
             // Yalnız başarı önbelleğe girer: API kapalıyken alınan hata bir sonraki istekte yeniden denenir.
-            _cache.Set(CoverageCacheKey, result.Value!, CoverageCacheDuration);
+            cache.Set(CoverageCacheKey, result.Value!, CoverageCacheDuration);
         }
         return result;
     }

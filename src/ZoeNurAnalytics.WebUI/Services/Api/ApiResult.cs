@@ -13,6 +13,10 @@ public enum ApiResultStatus
     Timeout,
     /// <summary>500, beklenmeyen kod ya da okunamayan gövde.</summary>
     Error,
+    /// <summary>404: istenen kayıt yok (F8 sipariş detayı).</summary>
+    NotFound,
+    /// <summary>429: istek sınırı aşıldı (F8 CSV dışa aktarma, S10).</summary>
+    TooManyRequests,
 }
 
 /// <summary>Durum + değer (yalnız <see cref="ApiResultStatus.Success"/>'te) + kullanıcıya gösterilebilecek kısa mesaj.</summary>

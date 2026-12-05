@@ -1,0 +1,104 @@
+@model OrdersFilterModel
+@*
+    "Gelişmiş Operasyonel Filtreler" (Stitch Sipariş Yönetimi). GET formu → /Orders: arama · il (81) · durum · tutar aralığı.
+    Tarih aralığı başlıktaki global filtrededir; burada gizli alanla korunur (sıralama ve sayfa boyutu da). Sayfa numarası
+    gönderilmez: filtre değişince 1. sayfaya dönülür. Etkin filtreler çip olarak listelenir; çipteki × yalnız o filtreyi kaldırır.
+    Arama türü metinden anlaşılır (ZN- sipariş no öneki · CUST- müşteri no öneki · diğer: müşteri adında "içerir"); doğrulama Business'ta.
+*@
+@{
+    var field = "h-9 w-full px-3 rounded-lg border border-slate-200 bg-white text-xs text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20";
+    var label = "text-[11px] font-semibold text-on-surface-variant flex items-center gap-1";
+}
+<section class="zn-card bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/60 p-5 flex flex-col gap-4" aria-label="Sipariş filtreleri">
+    <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary text-[20px]" aria-hidden="true">tune</span>
+        <h2 class="text-base font-bold text-on-surface">Gelişmiş Operasyonel Filtreler</h2>
+    </div>
+
+    <form method="get" action="@Model.Action" data-zn-filter-form data-zn-orders-filter data-zn-debounce="300" class="flex flex-col gap-4" role="search">
+        @foreach (var (key, value) in Model.Hidden)
+        {
+            <input type="hidden" name="@key" value="@value" />
+        }
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3.5">
+            <div class="flex flex-col gap-1.5 min-w-0 xl:col-span-4">
+                <label for="zn-orders-q" class="@label">
+                    <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">search</span>
+                    Sipariş No, Müşteri No veya Müşteri Adı
+                </label>
+                <input id="zn-orders-q" name="q" type="search" value="@Model.Search" maxlength="100" autocomplete="off" spellcheck="false"
+                       placeholder="Örn: ZN-2025-07452, CUST-00012 veya Selin Kaya" aria-describedby="zn-orders-q-help" class="@field" />
+                <span id="zn-orders-q-help" class="text-[10.5px] text-on-surface-variant">ZN- ile başlayan: sipariş no · CUST- ile başlayan: müşteri no · diğer: müşteri adı (en az 2 karakter)</span>
+            </div>
+            <div class="flex flex-col gap-1.5 min-w-0 xl:col-span-2">
+                <label for="zn-orders-city" class="@label">
+                    <span class="material-symbols-outlined text-[15px] text-secondary" aria-hidden="true">location_on</span>
+                    Teslimat İli
+                </label>
+                <select id="zn-orders-city" name="city" class="@field" data-zn-autosubmit>
+                    @foreach (var option in Model.Cities)
+                    {
+                        <option value="@option.Value" selected="@option.IsSelected">@option.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="flex flex-col gap-1.5 min-w-0 xl:col-span-2">
+                <label for="zn-orders-status" class="@label">
+                    <span class="material-symbols-outlined text-[15px] text-tertiary" aria-hidden="true">local_shipping</span>
+                    Sipariş Durumu
+                </label>
+                <select id="zn-orders-status" name="status" class="@field" data-zn-autosubmit>
+                    @foreach (var option in Model.Statuses)
+                    {
+                        <option value="@option.Value" selected="@option.IsSelected">@option.Label</option>
+                    }
+                </select>
+            </div>
+            <fieldset class="flex flex-col gap-1.5 min-w-0 md:col-span-2 xl:col-span-4">
+                <legend class="@label mb-1.5">
+                    <span class="material-symbols-outlined text-[15px] text-on-surface-variant" aria-hidden="true">payments</span>
+                    Sipariş Tutarı (₺)
+                </legend>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="sr-only" for="zn-orders-min">En düşük tutar</label>
+                    <input id="zn-orders-min" name="min" type="number" inputmode="decimal" min="0" step="0.01" value="@Model.MinAmount" placeholder="En az" class="@field" />
+                    <label class="sr-only" for="zn-orders-max">En yüksek tutar</label>
+                    <input id="zn-orders-max" name="max" type="number" inputmode="decimal" min="0" step="0.01" value="@Model.MaxAmount" placeholder="En çok" class="@field" />
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center flex-wrap gap-2 min-w-0" aria-label="Etkin filtreler" data-zn-filter-chips>
+                <span class="text-[11px] font-semibold text-on-surface-variant">Etkin:</span>
+                @if (Model.Chips.Count == 0)
+                {
+                    <span class="text-[11px] text-on-surface-variant">Ek filtre yok — yalnız tarih aralığı</span>
+                }
+                @foreach (var chip in Model.Chips)
+                {
+                    <a href="@chip.RemoveUrl" data-zn-filter-link aria-label="@chip.RemoveLabel" title="@chip.RemoveLabel"
+                       class="zn-press inline-flex items-center gap-1 max-w-full px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-semibold text-primary hover:bg-blue-100">
+                        <span class="truncate">@chip.Label</span>
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                    </a>
+                }
+            </div>
+            <div class="flex items-center gap-2">
+                @if (Model.HasFilters)
+                {
+                    <a href="@Model.ResetUrl" data-zn-filter-link data-zn-filter-reset
+                       class="zn-press inline-flex items-center h-9 px-4 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-variant text-xs font-semibold">Filtreleri Temizle</a>
+                }
+                else
+                {
+                    <span class="inline-flex items-center h-9 px-4 rounded-lg bg-surface-container text-on-surface-variant/60 text-xs font-semibold cursor-not-allowed" aria-disabled="true" title="Temizlenecek filtre yok">Filtreleri Temizle</span>
+                }
+                <button type="submit" data-zn-filter-submit class="zn-press flex items-center gap-1.5 h-9 px-5 rounded-lg bg-primary hover:bg-blue-700 text-white text-xs font-semibold shadow-sm">
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">filter_alt</span>
+                    <span>Filtrele</span>
+                </button>
+            </div>
+        </div>
+    </form>
+</section>

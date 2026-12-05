@@ -1,0 +1,116 @@
+@model OrdersTableModel
+@*
+    Sipariş Listesi — Stitch Sipariş Yönetimi tablosu (sipariş no · müşteri + segment · il plakası · tarih/saat · tutar · ödeme · durum).
+    Kart, başlık satırı ve satır hareketi _TableContainer ile aynı (zn-card · data-zn-rows → F7.1 tablo hareketi). Fark: kolon
+    başlıkları sıralama BAĞLANTISIDIR (aria-sort; aynı kolon yönü çevirir) ve satırdaki "Detay" çekmeceyi açar (tembel yükleme).
+    Değer yalnız Ready'de; diğer durumlar tek durum bloğu (_ComponentState). Dar ekranda tablo yatay kayar; sayfa taşmaz.
+*@
+<section class="zn-card group relative bg-surface-container-lowest p-5 sm:p-6 rounded-2xl border border-outline-variant/60 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col overflow-hidden"
+         data-zn-section data-state="@Model.State" aria-busy="false" aria-labelledby="zn-orders-title">
+    <partial name="_SectionLoading" />
+    <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
+        <div>
+            <h2 id="zn-orders-title" class="text-base font-bold text-on-surface">@Model.Title</h2>
+            <p class="text-xs text-on-surface-variant" data-zn-sort-text>@Model.Subtitle</p>
+        </div>
+    </div>
+    @if (Model.Alert is not null)
+    {
+        <p class="mt-3 flex items-start gap-1.5 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800" role="alert" data-zn-export-alert>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
+            <span>@Model.Alert</span>
+        </p>
+    }
+    <div class="overflow-x-auto mt-3" data-zn-table-scroll>
+        <table class="w-full min-w-[60rem] text-left border-collapse">
+            <caption class="sr-only">@Model.Title — @Model.Subtitle</caption>
+            <thead>
+                <tr class="bg-slate-50 h-10 text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200/60">
+                    @for (var i = 0; i < Model.Columns.Count; i++)
+                    {
+                        var column = Model.Columns[i];
+                        var corner = i == 0 ? "rounded-l-lg" : i == Model.Columns.Count - 1 ? "rounded-r-lg" : "";
+                        if (column.SortUrl is not null)
+                        {
+                            <th scope="col" aria-sort="@column.AriaSort" class="px-3 whitespace-nowrap @column.AlignClass @corner">
+                                <a href="@column.SortUrl" data-zn-filter-link data-zn-sort aria-label="@column.SortLabel" title="@column.SortLabel"
+                                   class="zn-sort inline-flex items-center gap-1 hover:text-on-surface @(column.AriaSort == "none" ? "" : "text-primary")">
+                                    <span>@column.Title</span>
+                                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">@column.Icon</span>
+                                </a>
+                            </th>
+                        }
+                        else if (column.Title == "İşlem")
+                        {
+                            <th scope="col" class="px-3 whitespace-nowrap @column.AlignClass @corner"><span class="sr-only">@column.Title</span></th>
+                        }
+                        else
+                        {
+                            <th scope="col" class="px-3 whitespace-nowrap @column.AlignClass @corner">@column.Title</th>
+                        }
+                    }
+                </tr>
+            </thead>
+            @if (Model.State == ComponentState.Ready)
+            {
+                <tbody class="divide-y divide-slate-100 text-xs" data-zn-rows>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr class="hover:bg-slate-50/80 transition-colors h-14" data-zn-order-row="@row.OrderId">
+                            <td class="px-3 whitespace-nowrap">
+                                <a href="@row.DetailUrl" data-zn-drawer-open="@OrdersViewModelFactory.DrawerId" data-zn-order-detail="@row.OrderId"
+                                   class="font-mono font-bold text-primary hover:underline" aria-label="@row.OrderNo siparişinin detayı">@row.OrderNo</a>
+                            </td>
+                            <td class="px-3">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-8 h-8 shrink-0 rounded-full bg-blue-50 text-primary text-[11px] font-bold flex items-center justify-center border border-blue-100" aria-hidden="true">@row.Initials</span>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="font-semibold text-slate-800">@row.CustomerName</span>
+                                            <partial name="_Badge" model="row.Segment" />
+                                        </div>
+                                        <div class="text-[11px] text-slate-500 truncate" title="@row.CustomerNo">@row.CustomerContact</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-3 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-mono font-bold text-slate-600" aria-hidden="true">@row.CityPlate</span>
+                                    <span class="text-slate-700">@row.CityName</span>
+                                </span>
+                            </td>
+                            <td class="px-3 whitespace-nowrap">
+                                <div class="text-slate-800">@row.DateText</div>
+                                <div class="text-[11px] font-mono text-slate-500">@row.TimeText</div>
+                            </td>
+                            <td class="px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap">@row.AmountText</td>
+                            <td class="px-3 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 text-slate-700">
+                                    <span class="material-symbols-outlined text-[17px] text-slate-500" aria-hidden="true">@row.PaymentIcon</span>
+                                    @row.PaymentText
+                                </span>
+                            </td>
+                            <td class="px-3 text-center whitespace-nowrap"><partial name="_Badge" model="row.Status" /></td>
+                            <td class="px-3 text-right whitespace-nowrap">
+                                <a href="@row.DetailUrl" data-zn-drawer-open="@OrdersViewModelFactory.DrawerId" data-zn-order-detail="@row.OrderId"
+                                   class="zn-press inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-on-surface hover:bg-slate-50"
+                                   aria-label="@row.OrderNo siparişinin detayını aç">
+                                    <span>Detay</span>
+                                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">chevron_right</span>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            }
+        </table>
+    </div>
+    @if (Model.State != ComponentState.Ready)
+    {
+        <partial name="_ComponentState" model="(Model.State, Model.StateMessage)" />
+    }
+    @if (Model.Pagination is not null)
+    {
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</section>

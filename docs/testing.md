@@ -3,15 +3,15 @@
 ## Çalıştırma
 
 ```powershell
-dotnet test ZoeNurAnalytics.sln                                                        # hepsi (412) — veritabanı gerekir
-dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # birim + mimari + HTTP + WebUI + DB betikleri (368), DB gerekmez
-dotnet test ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, yalnız okuma (41)
+dotnet test ZoeNurAnalytics.sln                                                        # hepsi (650) — veritabanı gerekir
+dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # birim + mimari + HTTP + WebUI + DB betikleri (582), DB gerekmez
+dotnet test ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, yalnız okuma (65)
 dotnet test ZoeNurAnalytics.sln --filter "Category=Performance"                         # Dapper + HTTP + F7 sayfa/eşzamanlılık süresi (3) — TEK BAŞINA çalıştırın
 dotnet test ZoeNurAnalytics.sln --filter "FullyQualifiedName~SystemApiClientTests"     # tek sınıf
 ```
 
 - Birim ve mimari testleri veritabanına ve ağa çıkmaz. `HttpClient` testleri `HttpMessageHandler` stub'ı, servis testleri elle yazılmış sahte repository'ler kullanır (mock kütüphanesi yok).
-- **Veritabanı testleri** (D60): bağlantı API User Secrets'taki `ConnectionStrings:ZoeNurAnalyticsDb`'den (ya da `ConnectionStrings__ZoeNurAnalyticsDb` ortam değişkeninden) okunur; yalnız `ZoeNurAnalyticsDb` kabul edilir. Bağlantı yoksa ya da başka veritabanını gösteriyorsa testler **kırmızı** olur — atlanmış ya da başarılı görünmez. Yalnız okuma yapılır (9 SP + katalog sorguları: kolon sözleşmesi, izinler, bellek tahsisi DMV'leri).
+- **Veritabanı testleri** (D60): bağlantı API User Secrets'taki `ConnectionStrings:ZoeNurAnalyticsDb`'den (ya da `ConnectionStrings__ZoeNurAnalyticsDb` ortam değişkeninden) okunur; yalnız `ZoeNurAnalyticsDb` kabul edilir. Bağlantı yoksa ya da başka veritabanını gösteriyorsa testler **kırmızı** olur — atlanmış ya da başarılı görünmez. Yalnız okuma yapılır (13 SP + katalog sorguları: kolon sözleşmesi, izinler, bellek tahsisi DMV'leri).
 - Ölçüm testi sayı raporlanacaksa yine **tek başına** çalıştırılır (makine yükü). F6.2'den önce tam pakette boş/ters aralıklı bir test önce koşunca plan bozuluyordu (TD15; paket 3 dk 40 sn sürüyordu); `OPTIMIZE FOR UNKNOWN` sonrası paket **~10 sn** ([performance.md](performance.md) §11). F7'de ölçüm testleri dahil tam paket **1 dk 38 sn** (F7 ölçümü ~1 dk 21 sn; `ZOENUR_F7_PERF_OUTPUT` ortam değişkeni verilirse ham CSV'leri yazar).
 - **HTTP testleri** (F5b, D67): API test içinde gerçek Kestrel ile `127.0.0.1:0`'da, uygulamanın kendi `AddApiServices` + `UseApiPipeline` koduyla başlar (`Api/TestApiHost.cs`); yeni NuGet paketi yok. Veritabanı gerektirmeyen HTTP testlerinde Business servisleri gerçek, repository'ler test çiftidir. SQL Server servisi hiçbir testte durdurulmaz.
 
@@ -220,3 +220,37 @@ Betik **repoda**: [`tools/browser-validation/f71_motion_validation.py`](../tools
 
 Rapor ve ilk koşularda yakalanıp düzeltilen 3 hata: [ui/f7.1/visual-validation-report.md](ui/f7.1/visual-validation-report.md) · ham: [ui/f7.1/browser-validation.json](ui/f7.1/browser-validation.json).
 Performans/kare süresi betikleri: `f71_frontend_perf.py` · `f71_long_frames.py` · `f71_frame_timing.py` ([performance.md](performance.md) §13).
+
+## F8 eklemeleri (04.12.2026 · 650 / 650 geçti, şarjda · build 0 uyarı / 0 hata)
+
+Önceki 463 testten **1 InlineData kaldırıldı, 1 test uyarlandı**, hiçbiri gevşetilmedi: Sipariş Yönetimi artık iskelet değil, canlı veri gösteriyor.
+
+| Önceki test | Önce | Şimdi | Neden |
+|---|---|---|---|
+| `WebUiPageTests` iskelet sayfa teorisi | `/Orders` + `/SalesIntelligence` | Yalnız `/SalesIntelligence` (−1 vaka) | `/Orders` canlı; ayrıntılı kapsam `OrdersPageTests`'te |
+| `WebUiComponentTests.PageSkeletons_ContainNoReadyStateAndNoValues` | Sipariş + Satış iskeletleri | Yalnız Satış iskeleti | `PageSkeletons.Orders()` kaldırıldı |
+
+463 − 1 + 188 = **650**. DB gerektirmeyen: 582 · entegrasyon 65 · ölçüm 3.
+
+| Dosya | Test | Doğruladığı |
+|---|---|---|
+| `Business/OrderExploreServiceTests.cs` | 74 | Arama türü önekten (`ZN-` / `CUST-` / ad), tek harf ve 100+ karakter reddi, `ZN` tiresiz = ad · tutar sınırları (negatif, > 1 milyar, 3 ondalık, min > max; eşit uçlar aynen) · il 1–81, tanımsız sıralama/yön/durum · sayfa boyutu yalnız 25/50/100 · **sayfa ve özet birer kez** çağrılır, özet ve R11 hesabı (payda 0 → null, yarım yukarı 1 hane) · SP sayfa boyutundan fazla satır dönerse hata · yeni SP hata kodları 50720–50725 → doğrulama kodu · paralel iki çağrıdan biri erişilemez/zaman aşımı · detay: id ≤ 0 DB'ye gitmeden red, yoksa null · **CSV:** formül nötrleme ve tırnaklama, ondalık virgül, ASCII dosya adı, BOM + başlık + CRLF, boş sonuç yalnız başlık, açılış hatası çevrilir ve okuyucu kapatılır, filtre okuyucudan önce doğrulanır, iptalde durur |
+| `Api/OrderExplorerApiTests.cs` | 15 | Gerçek HTTP, DB gerekmez: explore 200 (satırlar + toplam + özet) · geçersiz parametre → 400, **repository çağrılmaz** · 503/504 ayrıntı sızdırmaz · detay 200/404/400 · CSV başlıkları, BOM, satırlar · CSV 400/503 **akıştan önce** · 11. istek **429 + Retry-After** + ProblemDetails · eski `/api/orders` sözleşmesi değişmedi |
+| `WebUI/OrdersModelTests.cs` | 50 | URL ↔ `OrdersQuery` (ayrıştırma, rota değerleri, API sorgusu, tr-TR kültüründe bile noktalı) · sıralama anahtarları · sayfa boyutları ve CSV sınırı = Business sabitleri · **ekran etiketleri = CSV etiketleri** · 81 il Türk alfabesiyle · baş harfler, tarih biçimi · sayfalama penceresi ve boyut bağlantıları · `orders-explorer.js` statik kuralları · Orders görünümlerinde `Html.Raw` / `<style>` / `@keyframes` / satır içi betik yok, görünüm listesi tam 6 dosya |
+| `WebUI/OrdersPageTests.cs` | 25 | WebUI + gerçek API süreçleri (test çiftli repository): satırlar, özet kartları, R11 · API kapalı · 6 sözdizimi hatası **API çağrılmadan** · iş kuralı reddi · boş durum · XSS kodlaması · çipler ve sıfırlama bağlantıları · `aria-sort` · sayfalama penceresi · detay parçası, tam sayfa, 404, 503 · CSV vekili başlıkları ve BOM · 11. CSV → `exportError=limit` · bilinmeyen `exportError` yok sayılır · CSV bağlantısında sayfa yok, 10.000+ uyarısı · betik ve şablonlar · çekmece zaman aşımı 10 sn · Genel Bakış dışa aktarma pasif |
+| `Integration/OrderExplorerIntegrationTests.cs` | 24 | Gerçek DB, yalnız okuma; **bağımsız referans** (düz JOIN + `ROW_NUMBER`) ile: 4 sıralama × 2 yön × sayfa 1/37 (il 34) · ondalık tutar sınırları · ad araması "yılmaz", `%` ve `_` harf olarak (0 sonuç) · özet = referans (il 6, 2025) · son sayfa / ötesi / aralık dışı · **D108: LAG ile ters sıra 0** · detay (id 1, 250.000, 1.000.000, 1.999.999 + ilk dönen sipariş: kalem toplamı, R1, satır no, ödeme, il adı) · CSV 10.000 satır ve ilk 100 satır = sayfa · `TurkishCities` = `dbo.Cities` |
+
+### F8 SQL öz-sınaması
+
+`database/10_order_explorer_procedures.sql` `-v SelfTest=1`: geçici `WITHOUT LOGIN` kullanıcıyla: 4 yeni SP'de EXECUTE izinli (4) · beyaz liste dışı sıralama → 50720 (1) · `ufn_FilterOrders` ve `dbo.Orders`'a doğrudan erişim → 229 (2) — **7 / 7**. Diğer hata kodları (50721–50725) ve D108 ters sırası (0) entegrasyon testlerinde ve F8 ölçüm betiğinde. Kullanıcı sonunda silinir.
+
+### F8 (04.12.2026) — gerçek tarayıcı testleri (C# testlerinden AYRI)
+
+Betik **repoda**: [`tools/browser-validation/f8_order_explorer_validation.py`](../tools/browser-validation/f8_order_explorer_validation.py) (Python + Playwright, yüklü Chrome 158). Gerçek süreçler (API 7110 + WebUI 7120), canlı veritabanı.
+
+| Mod | Kapsam | Sonuç |
+|---|---|---|
+| `live` | 5 çözünürlük (liste + çekmece görüntüsü, taşma, kontrast) · B0–B17: hareket anahtarları, otomatik gönderme, il seçimi durumu koruyor, Enter ile arama, çipler ve sıfırlama, tutar sıralaması, sonraki sayfa / boyut, geri-ileri, çekmece odağı + Esc + önbellek, yarış, klavye, bağlantı kesilince Erişilemiyor → Tekrar dene, 15 sn gecikmede zaman aşımı, CSV (BOM, başlık, Türkçe etiket, sıralama, kilit), bozuk URL, API 400 mesajı, hareketi azalt, JS kapalı tam sayfa · C1–C3 süreler · konsol/ağ (kasıtlı hatalar ayrı) | **52 / 52** · 1 ekran kaydı |
+| `apidown` | Yalnız WebUI: liste ve çekmece Erişilemiyor durumları, kontrast | **9 / 9** · 1 ekran kaydı |
+
+Ham sonuç: [ui/f8/browser-validation.json](ui/f8/browser-validation.json) · [ui/f8/browser-validation-apidown.json](ui/f8/browser-validation-apidown.json) · görüntüler [ui/f8/screenshots/](ui/f8/screenshots/) · kayıtlar [ui/f8/recordings/](ui/f8/recordings/). Süreler [performance.md](performance.md) §14.4.
