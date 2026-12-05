@@ -54,6 +54,40 @@ public class OrdersPageTests
 
     private static int Count(string html, string text) => Regex.Matches(html, Regex.Escape(text)).Count;
 
+    /// <summary>Stitch taslaklarındaki örnek içerik (WebUiPageTests'teki iskelet listesiyle aynı) — canlı ekrana asla gelmez.</summary>
+    private static readonly string[] DesignPlaceholders = ["CANLI VERİ AKIŞI", "Hakan Yılmaz", "Big Data Engine", "Son güncelleme", "2.450.000"];
+
+    // ---------- F8.2-B: sahte içerik ve yüzde (F8'de iskelet testinden çıkan /Orders kapsamı) ----------
+
+    [Fact]
+    public async Task Index_ApiDown_ShowsNoDesignPlaceholders_AndNoPercentages()
+    {
+        await using var web = await TestWebUiHost.StartAsync(apiClient: CountingSystemApiClient.Connected());
+
+        var html = await (await web.Client.GetAsync("/Orders")).Content.ReadAsStringAsync();
+
+        Assert.All(DesignPlaceholders, fake => Assert.DoesNotContain(fake, html));
+        Assert.DoesNotMatch(@"%\s?\d", html);       // oran yok (R11 dahil) — veri yokken uydurma yüzde basılmaz
+        Assert.DoesNotMatch(@"₺\s?\d", html);
+        Assert.DoesNotContain("<tbody", html);       // satır yok
+    }
+
+    [Fact]
+    public async Task Index_WithData_ShowsOnlyApiValues_NoDesignPlaceholders_PercentOnlyFromApiData()
+    {
+        await using var stack = await Start(new FakeOrderRepository { Totals = new(130, 26_000.00m, 90, 6, 4) });
+
+        var html = await Html(stack, "/Orders");
+        var detail = await Html(stack, "/Orders/Detail/1", HttpStatusCode.NotFound);   // test çiftinde detay yok → 404 sayfası
+
+        Assert.All(DesignPlaceholders, fake => Assert.DoesNotContain(fake, html));
+        Assert.All(DesignPlaceholders, fake => Assert.DoesNotContain(fake, detail));
+        // Görünür yüzdelerin ikisi de API verisinden türer, başka yüzde uydurulmaz:
+        //   %0,01 = "Genel veri tabanındaki payı" 130 / 2.000.000 (özet ÷ kapsam) · %90,0 = R11: 90 / (90 + 6 + 4).
+        var text = Regex.Replace(Regex.Replace(html, "<script.*?</script>", " ", RegexOptions.Singleline), "<[^>]+>", " ");
+        Assert.Equal(["%0,01", "%90,0"], Regex.Matches(text, @"%\s?\d[\d.,]*").Select(m => m.Value).Distinct().Order(StringComparer.Ordinal).ToArray());
+    }
+
     // ---------- Veri akışı ----------
 
     [Fact]

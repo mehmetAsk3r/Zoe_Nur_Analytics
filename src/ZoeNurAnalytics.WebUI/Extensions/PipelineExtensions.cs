@@ -1,3 +1,5 @@
+using ZoeNurAnalytics.WebUI.Security;
+
 namespace ZoeNurAnalytics.WebUI.Extensions;
 
 public static class PipelineExtensions
@@ -5,6 +7,9 @@ public static class PipelineExtensions
     /// <summary>WebUI istek hattı. Program.cs ve HTTP testleri aynı hattı kullanır.</summary>
     public static WebApplication UseWebUiPipeline(this WebApplication app)
     {
+        // F8.2-B: CSP (nonce) + clickjacking koruması — her yanıtta, hata sayfası dahil (Security/SecurityHeaders.cs).
+        app.UseSecurityHeaders(app.Environment.IsDevelopment());
+
         if (!app.Environment.IsDevelopment())
         {
             app.UseExceptionHandler("/Home/Error");

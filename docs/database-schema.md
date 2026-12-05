@@ -290,6 +290,7 @@ Tarih alan dördünde 50701–50703 doğrulaması ve `OPTION (OPTIMIZE FOR UNKNO
 | `dbo.usp_GetOrderDetail` | `@OrderId int` | 2 sonuç kümesi: sipariş + müşteri + teslimat adresi + ödeme · kalemler | Yoksa boş küme (API 404) |
 
 Tarih penceresi NCCI üzerinden `OrderId` aralığına çevrilir (D107); tutar sınırları yerel değişkenden geçer (D112, SQL 2022 RTM 8114 hatası).
+**D108 kapısı:** tarih sıralaması `OrderId` ile okunur; bu yalnız **mevcut sentetik veride** doğrudur (`OrderId` IDENTITY değil, sırayı zorlayan kısıt yok). Betik, `:on error exit` altında **ilk `CREATE OR ALTER`'dan önce** ters sırayı sayar; 0 değilse 50713 ile durur ve mevcut nesneler değişmez (F8.2-A).
 Ölçüm: [performance.md](performance.md) §14. F8 ölçümleri sırasında SQL Server `AUTO_CREATE_STATISTICS` ile `Orders.TotalAmount` üzerinde otomatik istatistik `_WA_Sys_0000000B_4F7CD00D` oluşturdu (veritabanı ayarının doğal sonucu; elle oluşturulmadı, şema değişikliği değil).
 **Plan kararlılığı (F6.2, D78):** F4'ün tarih aralığı alan üç rapor prosedürünün (`usp_GetDashboardKpis`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate`) ana SELECT'inde `OPTION (OPTIMIZE FOR UNKNOWN)` vardır — plan ilk çağrının aralığına göre derlenmez (parameter sniffing, TD15). `usp_SearchOrders`'ta yoktur. F6.2 öncesi tanımların bağımsız yedeği: [F62_rollback_procedures.sql](../database/rollback/F62_rollback_procedures.sql).
 

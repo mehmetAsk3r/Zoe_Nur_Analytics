@@ -52,7 +52,8 @@ internal sealed class TestWebUiHost : IAsyncDisposable
         bool withComponentTestController = false,
         IDashboardApiClient? dashboardApiClient = null,
         int apiTimeoutSeconds = 5,
-        IOrdersApiClient? ordersApiClient = null)
+        IOrdersApiClient? ordersApiClient = null,
+        Action<WebApplicationBuilder>? configureBuilder = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -89,6 +90,7 @@ internal sealed class TestWebUiHost : IAsyncDisposable
         {
             builder.Services.AddControllersWithViews().AddApplicationPart(typeof(ComponentTestController).Assembly);
         }
+        configureBuilder?.Invoke(builder); // F8.2-B: günlük yakalama + gerçek Logging yapılandırması
 
         var app = builder.Build();
         app.UseWebUiPipeline();

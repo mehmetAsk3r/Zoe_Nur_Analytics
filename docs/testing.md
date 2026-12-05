@@ -3,8 +3,8 @@
 ## Çalıştırma
 
 ```powershell
-dotnet test ZoeNurAnalytics.sln                                                        # hepsi (650) — veritabanı gerekir
-dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # birim + mimari + HTTP + WebUI + DB betikleri (582), DB gerekmez
+dotnet test ZoeNurAnalytics.sln                                                        # hepsi (675) — veritabanı gerekir
+dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # birim + mimari + HTTP + WebUI + DB betikleri (607), DB gerekmez
 dotnet test ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, yalnız okuma (65)
 dotnet test ZoeNurAnalytics.sln --filter "Category=Performance"                         # Dapper + HTTP + F7 sayfa/eşzamanlılık süresi (3) — TEK BAŞINA çalıştırın
 dotnet test ZoeNurAnalytics.sln --filter "FullyQualifiedName~SystemApiClientTests"     # tek sınıf
@@ -243,6 +243,36 @@ Performans/kare süresi betikleri: `f71_frontend_perf.py` · `f71_long_frames.py
 ### F8 SQL öz-sınaması
 
 `database/10_order_explorer_procedures.sql` `-v SelfTest=1`: geçici `WITHOUT LOGIN` kullanıcıyla: 4 yeni SP'de EXECUTE izinli (4) · beyaz liste dışı sıralama → 50720 (1) · `ufn_FilterOrders` ve `dbo.Orders`'a doğrudan erişim → 229 (2) — **7 / 7**. Diğer hata kodları (50721–50725) ve D108 ters sırası (0) entegrasyon testlerinde ve F8 ölçüm betiğinde. Kullanıcı sonunda silinir.
+
+### F8.2-C (05.12.2026) — son doğrulama
+
+Tam koşu: build 0 hata · **675 / 675** (607 DB'siz + 65 entegrasyon + 3 performans) · 1 dk 52 sn.
+
+Gerçek Chrome (API 7110 + WebUI 7120, Development, canlı veritabanı; bu fazda elle, betik eklenmedi):
+
+| Kontrol | Sonuç |
+|---|---|
+| CSP / clickjacking | `X-Frame-Options: DENY` · `/`, `/Orders`, `/SalesIntelligence`: 9 betik/stil/görsel kaynağının hepsi yüklendi, yazı tipi hatası 0, dış istek 0 · nonce'lu layout betiği çalıştı · nonce'suz enjekte betik ve `<style>` engellendi (`script-src-elem`, `style-src-elem`) · aynı kökenli `<iframe>` çizilmedi |
+| Grafikler | Genel Bakış 2/2 canvas Chart.js ile çizildi (boyalı piksel var) · Satış Analitiği F9'a kadar "Yakında" (grafik beklenmiyor) |
+| Animasyonlar | Hareket motoru (`ZN.motion`) kuruldu · Genel Bakış açılışında 66 Web Animation · sayaçlar ara değerden son değere (627.816 → 628.973) |
+| Detay çekmecesi | `/Orders/Detail/2000000` 200, `[data-zn-detail]` yerleşti ve görünür |
+| CSV indirmesi | Son 30 gün (106.246 kayıt) → gerçek indirme `zonurix-siparisler_20261101-20261130.csv`: 1.507.270 bayt, UTF-8 BOM, başlık + **10.000** satır (sınır), `no-store`, `DENY` |
+| Günlük | Gerçek Development sürecinde WebUI günlüğünde `HttpClient` satırı 0; API ve WebUI'de uyarı/hata 0 |
+
+⚠️ Yöntem notu: tarayıcı aracının konsol okuyucusu ve tamponlu `ReportingObserver`, kasıtlı ihlali de göstermedi (pozitif kontrol boş) → sayfa açılışında "ihlal 0" bu iki araçla **kanıtlanmadı**; yerine engellenebilecek her kaynağın yüklendiği ve çalıştığı doğrulandı.
+
+### F8.2-B (05.12.2026) — CSP, sahte içerik, CSV akış hatası, günlük sızıntısı
+
+Yeni: `SecurityHeadersTests` 15 · `CsvStreamFailureTests` 3 · `SensitiveLoggingTests` 3 · `OrdersPageTests` +2 (API kapalıyken uydurma yüzde/tutar/tasarım metni yok; veriyle görünen yüzdeler yalnız API'den: `%0,01` genel pay ve `%90,0` R11). Bulunan gerçek açık: WebUI `HttpClient` günlüğü arama metnini yazıyordu → `System.Net.Http.HttpClient: Warning` ([security.md](security.md) S9).
+
+### F8.2-A (05.12.2026) — D108 kapısı kurulum senaryoları
+
+| Senaryo | Komut | Beklenen | Sonuç |
+|---|---|---|---|
+| Başarısız kurulum (ihlal oturuma özel `SESSION_CONTEXT` ile simüle; veri yazılmaz) | `sqlcmd … -v SelfTest=0 -i database\tests\10_d108_gate_failure_test.sql` | Çıkış 1, Msg 50713; [`10_d108_gate_state.sql`](../database/tests/10_d108_gate_state.sql) önce = sonra | **Çıkış 1 · 50713 · 5 nesnenin tanım SHA-256'sı, `modify_date` ve 13 izin birebir aynı** |
+| Başarılı kurulum | `sqlcmd … -v SelfTest=1 -i database\10_order_explorer_procedures.sql` | Çıkış 0, kapı "ters sıra 0", öz-sınama 7/7 | **Çıkış 0 · 7/7 · 5 tanım SHA-256'sı ve 13 izin öncekiyle aynı** (yalnız `modify_date` yenilendi) |
+
+Statik: `DatabaseScriptTests` +2 (kapı `:on error exit`'ten sonra, ilk nesne ve izinden önce, tek 50713; test kancası yalnız sayıya ekler; başarısız senaryo betiği yazma komutu içermez).
 
 ### F8 (04.12.2026) — gerçek tarayıcı testleri (C# testlerinden AYRI)
 

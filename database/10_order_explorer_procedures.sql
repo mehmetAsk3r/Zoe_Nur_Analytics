@@ -25,8 +25,9 @@
      filtreye EK koşul olarak verilir. Sonuç DEĞİŞMEZ (tarih koşulu yine uygulanır; aralık, tarih koşulunu sağlayan satırların
      kendi uçlarıdır) — yalnız kümelenmiş indekste okunacak bölge daralır. Pencere boşsa aralık çelişkili (1 > 0) → okuma yok.
    - Tarih sıralaması (D108): fiziksel anahtar OrderId. Veride OrderDate, OrderId ile AZALMAYAN (ölçüldü: 0 ters sıra) → sıra
-     (OrderDate, OrderId) ile BİREBİR aynı; ama kümelenmiş indeks TOP ile okunur, pencerenin tamamı sıralanmaz. Değişmez bu betiğin
-     her çalıştırmasında denetlenir (bozuksa 50713 ile DURUR) ve entegrasyon testiyle korunur.
+     (OrderDate, OrderId) ile BİREBİR aynı; ama kümelenmiş indeks TOP ile okunur, pencerenin tamamı sıralanmaz. YALNIZ MEVCUT SENTETİK VERİDE
+     geçerli (kısıtla zorlanmaz). Değişmez her çalıştırmada, HİÇBİR NESNEYE DOKUNMADAN ÖNCE denetlenir (bozuksa 50713 ile durur,
+     mevcut nesneler korunur; F8.2-A) ve entegrasyon testiyle korunur. Veri yeniden üretilir ya da yeni sipariş yazılırsa yeniden çalıştırılır.
    - Hata kodları: 50701–50703, 50705–50707 (F4 ile aynı anlam) · 50720 sıralama · 50721 tutar · 50722 arama · 50723 sipariş
      kimliği · 50724 CSV satır sınırı · 50725 il · 50713 D108 değişmezi bozuk (kurulum).
    CREATE OR ALTER → tekrar çalıştırılabilir.
@@ -37,6 +38,24 @@ SET NOCOUNT ON;
 GO
 
 IF DB_NAME() <> N'ZoeNurAnalyticsDb' THROW 50700, N'Prosedürler yalnız ZoeNurAnalyticsDb üzerinde oluşturulur.', 1;
+GO
+
+/* ---------- D108 KAPISI — hiçbir nesne oluşturulmadan / değiştirilmeden ÖNCE (F8.2-A) ----------
+   Tarih sıralaması OrderId üzerinden okunur (D108); bu yalnız OrderDate, OrderId ile AZALMIYORSA doğrudur. Bu, MEVCUT SENTETİK
+   verinin bir özelliğidir (02_seed.sql siparişleri tarih sırasıyla numaralar); hiçbir kısıt bunu ZORLAMAZ (OrderId IDENTITY değil,
+   CHECK/tetikleyici yok). Değişmez bozuksa 50713 → ":on error exit" betiği BURADA durdurur: fonksiyon, prosedürler ve izinler
+   DOKUNULMADAN kalır (mevcut sürüm çalışmaya devam eder). Yalnız okuma (tam tarama, ~0,1 sn).
+   Test kancası: oturuma özel SESSION_CONTEXT 'zn.d108.simulate' (yalnız ters sıra sayısına EKLENİR; gerçek ihlali gizleyemez) —
+   başarısız kurulum senaryosu database/tests/10_d108_gate_failure_test.sql ile veri değiştirmeden sınanır. */
+DECLARE @Inversions int = (
+    SELECT COUNT(*) FROM (
+        SELECT o.OrderDate, LAG(o.OrderDate) OVER (ORDER BY o.OrderId) AS PrevDate
+        FROM dbo.Orders o) t
+    WHERE t.OrderDate < t.PrevDate)
+    + ISNULL(TRY_CONVERT(int, SESSION_CONTEXT(N'zn.d108.simulate')), 0);
+IF @Inversions > 0
+    THROW 50713, N'D108 değişmezi bozuk: OrderId sırası OrderDate sırasıyla uyuşmuyor. Kurulum durduruldu; mevcut nesneler değiştirilmedi. Tarih sıralaması yeniden tasarlanmalı.', 1;
+PRINT N'D108 kapısı: ters sıra 0 (OrderId ↑ ⇒ OrderDate azalmaz) — kurulum devam ediyor.';
 GO
 
 /* ---------- Filtrenin tek tanımı ---------- */
@@ -450,18 +469,6 @@ BEGIN
     WHERE d.OrderId = @OrderId
     ORDER BY d.LineNumber;
 END
-GO
-
-/* ---------- D108 değişmezi: OrderDate, OrderId ile azalmayan (tarih sıralaması OrderId üzerinden okunur) ----------
-   Her çalıştırmada denetlenir; bozuksa betik DURUR (yanlış sıralı sayfa sunmaktansa kurulum hatası). Yalnız okuma. */
-DECLARE @Inversions int = (
-    SELECT COUNT(*) FROM (
-        SELECT o.OrderDate, LAG(o.OrderDate) OVER (ORDER BY o.OrderId) AS PrevDate
-        FROM dbo.Orders o) t
-    WHERE t.OrderDate < t.PrevDate);
-IF @Inversions > 0
-    THROW 50713, N'D108 değişmezi bozuk: OrderId sırası OrderDate sırasıyla uyuşmuyor. Tarih sıralaması yeniden tasarlanmalı.', 1;
-PRINT N'D108 değişmezi: ters sıra 0 (OrderId ↑ ⇒ OrderDate azalmaz).';
 GO
 
 /* ---------- İzinler: mevcut salt okunur rol, yalnız yeni prosedürlerde EXECUTE (S3, en az yetki) ----------

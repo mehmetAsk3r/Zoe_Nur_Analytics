@@ -102,6 +102,8 @@ internal sealed class FakeOrderRepository : IOrderRepository
     public OrderExploreTotals Totals { get; init; } = new(3, 600.00m, 1, 1, 0);
     public OrderDetailDto? Detail { get; init; }
     public int ExportRows { get; init; } = 2;
+    /// <summary>F8.2-B: <see cref="ExportRows"/> satır yazıldıktan SONRA atılır (akış başlamışken bağlantı/okuma hatası).</summary>
+    public Exception? ThrowAfterExportRows { get; init; }
 
     public Task<IReadOnlyList<OrderExploreItemDto>> ExploreAsync(OrderExploreCriteria criteria, int pageNumber, int pageSize, CancellationToken cancellationToken)
     {
@@ -151,6 +153,10 @@ internal sealed class FakeOrderRepository : IOrderRepository
                 yield return new OrderExportRowDto($"ZN-2025-{i:0000000}", new DateTime(2025, 6, 1, 10, 0, 0), $"CUST-{i:000000}", "=Müşteri; \"A\"",
                     CustomerSegment.Corporate, 34, "İstanbul", OrderStatus.Delivered, PaymentMethod.BankTransfer, PaymentStatus.Captured,
                     1234.5m, 0m, 49.99m, 1284.49m);
+            }
+            if (ThrowAfterExportRows is not null)
+            {
+                throw ThrowAfterExportRows;
             }
         }
         finally

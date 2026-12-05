@@ -25,8 +25,9 @@
         zn-motion: giriş animasyonları açık (JS yoksa animasyon da yok, içerik doğrudan görünür) ·
         zn-same-page: aynı sayfaya filtreyle dönüş (sıralı giriş yerine kısa tazelenme) ·
         pagereveal: kullanıcı "hareketi azalt" seçtiyse sayfa geçişini atla (sistem tercihi CSS'te).
+        F8.2-B: CSP yalnız bu istek için üretilen nonce'u taşıyan satır içi betiği çalıştırır (Security/SecurityHeaders.cs).
     *@
-    <script>
+    <script nonce="@Context.CspNonce()">
         (function (d) {
             var r = d.documentElement, c = r.classList;
             try {

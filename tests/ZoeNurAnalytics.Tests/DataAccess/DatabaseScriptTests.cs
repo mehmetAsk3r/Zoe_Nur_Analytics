@@ -77,6 +77,40 @@ public class DatabaseScriptTests
         Assert.Equal(0, Count(code, "AUTO_CLOSE ON"));
     }
 
+    /// <summary>
+    /// F8.2-A · D108 kapısı (50713) hiçbir nesne oluşturulmadan ÖNCE çalışır ve hata betiği durdurur → başarısız
+    /// kurulumda mevcut fonksiyon, prosedürler ve izinler korunur. Çalışma anı kanıtı: database/tests/10_d108_gate_failure_test.sql.
+    /// </summary>
+    [Fact]
+    public void OrderExplorerScript_ChecksD108Invariant_BeforeAnyObjectIsCreatedOrGranted()
+    {
+        var code = Code(RepoFile("database", "10_order_explorer_procedures.sql"));
+
+        var stopOnError = code.IndexOf(":on error exit", StringComparison.Ordinal);
+        var gate = code.IndexOf("THROW 50713", StringComparison.Ordinal);
+        var firstObject = Regex.Match(code, @"CREATE\s+OR\s+ALTER\s+(FUNCTION|PROCEDURE)", RegexOptions.IgnoreCase).Index;
+        var firstGrant = code.IndexOf("GRANT ", StringComparison.OrdinalIgnoreCase);
+
+        Assert.Equal(1, Count(code, "THROW 50713"));                       // tek kapı, sonda ikinci denetim yok
+        Assert.True(stopOnError >= 0 && stopOnError < gate, ":on error exit kapıdan önce olmalı.");
+        Assert.True(gate < firstObject, "D108 kapısı ilk CREATE OR ALTER'dan önce olmalı.");
+        Assert.True(gate < firstGrant, "D108 kapısı izinlerden önce olmalı.");
+        Assert.Matches(@"LAG\(o\.OrderDate\)\s+OVER\s+\(ORDER\s+BY\s+o\.OrderId\)", code[..firstObject]);
+        // Test kancası yalnız ters sıra sayısına EKLENİR (gerçek ihlali gizleyemez) ve oturuma özeldir.
+        Assert.Matches(@"\+\s*ISNULL\(TRY_CONVERT\(int,\s*SESSION_CONTEXT\(N'zn\.d108\.simulate'\)\),\s*0\)", code);
+    }
+
+    [Fact]
+    public void D108GateFailureTest_SimulatesViolation_WithoutWritingData()
+    {
+        var code = Code(RepoFile("database", "tests", "10_d108_gate_failure_test.sql"));
+
+        Assert.Contains(":on error exit", code);
+        Assert.Matches(@"sp_set_session_context\s+@key\s*=\s*N'zn\.d108\.simulate',\s*@value\s*=\s*1", code);
+        Assert.Contains(@":r database\10_order_explorer_procedures.sql", code);
+        Assert.DoesNotMatch(@"\b(INSERT|UPDATE|DELETE|MERGE|TRUNCATE|DROP|ALTER)\b", code);
+    }
+
     [Fact]
     public void RollbackScript_HoldsFourPreChangeDefinitions_WithoutTheHint()
     {
