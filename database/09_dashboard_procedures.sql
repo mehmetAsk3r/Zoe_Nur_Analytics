@@ -183,7 +183,7 @@ BEGIN
 END
 GO
 
-/* ---------- İzinler: mevcut salt okunur rol, yalnız yeni prosedürlerde EXECUTE (S3, en az yetki) ---------- */
+/* ---------- İzinler: mevcut raporlama rolü, yalnız yeni prosedürlerde EXECUTE (S3, en az yetki) ---------- */
 IF DATABASE_PRINCIPAL_ID(N'app_salespulse_reader') IS NULL
     THROW 50710, N'Rol app_salespulse_reader yok: önce database/08_app_login.sql çalıştırılmalı.', 1;
 GO

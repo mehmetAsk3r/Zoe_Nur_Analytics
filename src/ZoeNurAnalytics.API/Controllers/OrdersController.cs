@@ -8,7 +8,7 @@ using ZoeNurAnalytics.Entity.Orders;
 
 namespace ZoeNurAnalytics.API.Controllers;
 
-/// <summary>Order Explorer: siparişlerin sunucu tarafında filtrelenip sayfalanması, ayrıntısı ve CSV dışa aktarımı (salt okunur).</summary>
+/// <summary>Order Explorer: siparişlerin sunucu tarafında filtrelenip sayfalanması, ayrıntısı ve CSV dışa aktarımı.</summary>
 [ApiController]
 [Route("api/orders")]
 [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

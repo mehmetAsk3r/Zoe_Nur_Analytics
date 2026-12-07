@@ -65,8 +65,8 @@ F0.4'ün 24 testi korunuyor; F5'te 82, F5b'de 55, F6'da 124, **F6.2'de 16** test
 |---|---|---|
 | [`database/tests/01_schema_integrity_tests.sql`](../database/tests/01_schema_integrity_tests.sql) | 3 hesaplanan kolon/varsayılan testi + 3 geçerli senaryo + 51 kısıt ihlali (CHECK 547, FK 547, PK/UNIQUE 2627, FK silme koruması). Tek transaction + ROLLBACK; IDENTITY sayacı sıfırlanır | F1 (ana DB): 57/57 · **F2 (test DB): 57/57**, kalan satır 0 |
 | `database/01_schema.sql` (doğrulama bölümü) | Kolon/tip/null/hesaplanan/kısıt adı birebir; güvenilmeyen kısıt yok; beklenmeyen indeks yok | Her iki DB: 8 tablo / 58 kolon / 58 kısıt |
-| [`database/07_consistency_checks.sql`](../database/07_consistency_checks.sql) | 19 HATA kuralı (ilişkisel, finansal, tarih, hacim) + 6 BİLGİ. Salt okunur | **F2 ana DB: 19/19** (20 sn) · pilot: 18/18 |
-| [`database/tests/02_seed_integrity_tests.sql`](../database/tests/02_seed_integrity_tests.sql) | 22 dağılım aralığı testi; `Fingerprint=1` ile tablo başına SHA-256 parmak izi. Salt okunur | **F2 ana DB: 22/22** (10 sn) · pilot: 22/22 |
+| [`database/07_consistency_checks.sql`](../database/07_consistency_checks.sql) | 19 HATA kuralı (ilişkisel, finansal, tarih, hacim) + 6 BİLGİ. Veri değiştirmeden çalışır | **F2 ana DB: 19/19** (20 sn) · pilot: 18/18 |
+| [`database/tests/02_seed_integrity_tests.sql`](../database/tests/02_seed_integrity_tests.sql) | 22 dağılım aralığı testi; `Fingerprint=1` ile tablo başına SHA-256 parmak izi. Veri değiştirmeden çalışır | **F2 ana DB: 22/22** (10 sn) · pilot: 22/22 |
 
 | [`database/03_baseline_measure.sql`](../database/03_baseline_measure.sql) `Mode=VERIFY` | Q01–Q04 sonuçları bağımsız sorgularla (farklı hesap yolu: `Subtotal`, `IN` alt sorgusu, pencere fonksiyonu, `ROW_NUMBER`) karşılaştırılır; Q02 sayfa 1.000'in dolu olduğu, Σ kategori cirosu = Q01 cirosu sınanır; referans değerler yazılır | **F3: 17/17** ([F3_A_verify.txt](perf/results/F3_A_verify.txt)) |
 

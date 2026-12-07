@@ -113,7 +113,7 @@ public class DatabaseScriptTests
 
     /// <summary>
     /// F9-A · 11_sales_intelligence_procedures.sql: iki yeni prosedür, mevcutların kurallarıyla (TD15 ipucu, 50701–50703,
-    /// R1 ciro filtresi), dinamik SQL / şema / indeks değişikliği yok, izin yalnız salt okunur role ve yalnız EXECUTE.
+    /// R1 ciro filtresi), dinamik SQL / şema / indeks değişikliği yok, izin yalnız raporlama rolüne ve yalnız EXECUTE.
     /// </summary>
     [Fact]
     public void SalesIntelligenceScript_AddsTwoReadOnlyProcedures_UnderTheSameRules()

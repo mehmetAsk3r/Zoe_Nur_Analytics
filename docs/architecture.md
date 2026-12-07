@@ -158,7 +158,7 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 |---|---|---|
 | DTO / sonuç / filtre / enum | Entity | API ile WebUI arasında ortak sözleşme |
 | ViewModel | WebUI `Models/` | Sayfaya özel; DTO'yu sarar |
-| Tablo entity'si | — | **Yok**: sistem salt okunur, sorgular projeksiyon döndürür |
+| Tablo entity'si | — | **Yok**: sistem yalnızca raporlama yapar, sorgular projeksiyon döndürür |
 
 Ortak modeller (F5): `DateRangeRequest` (`StartDate?`, `EndDate?`), `OrderSearchRequest : DateRangeRequest` (`CityId?`, `Status?`, `PageNumber`, `PageSize`), `PagedResult<T>` (toplam sayı yok; F8 sayfası `OrderExplorePage` toplam, sayfa sayısı ve özet taşır). Kategori filtresi gibi ek alanlar ihtiyaç duyan ekranın fazında eklenir (D62).
 İstek alanları nullable'dır ("gönderilmedi" ile geçerli değer ayrılır); doğrulama Business'tadır (D57). Tarihler `DateOnly`, iki uç dahil: SQL'de `OrderDate >= @StartDate AND OrderDate < @EndDate + 1 gün`.

@@ -1,6 +1,6 @@
 /* =====================================================================
    SalesPulse (ZoeNur Analytics) — 07_consistency_checks.sql
-   F2 · Tablolar arası finansal ve ilişkisel tutarlılık (D28). SALT OKUNUR.
+   F2 · Tablolar arası finansal ve ilişkisel tutarlılık (D28). VERİ DEĞİŞTİRMEZ.
 
    Çalıştırma:
      sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\07_consistency_checks.sql

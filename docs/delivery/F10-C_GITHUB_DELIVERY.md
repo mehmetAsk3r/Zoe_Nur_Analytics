@@ -1,18 +1,18 @@
 # F10-C — GitHub Teslimat Paketi
 
-**Durum:** Dokümantasyon ve dosya manifesti hazır. GitHub'a `add`, `commit` veya `push` bu oturumda yapılmadı; bu işlemler kullanıcıya aittir.
+**Durum:** P6–P9 GitHub teslimatı bağımsız olarak doğrulandı: `HEAD == origin/main` (`e8122d5`) ve gerekli dosyalar committed. Bu closeout doküman güncellemesi için ajan Git yazmadı.
 
 ## 1. Case teslim durumu
 
 | Madde | Hazırlanan materyal | Gerçek durum |
 |---|---|---|
 | P2 | Kök README: gereksinimler, DB kurulumu, User Secrets, build/test, çalıştırma, API örnekleri, ekran ve kanıt bağlantıları | ✅ README'de tamam |
-| P6 | Çalışır uygulama kaynakları: `src/`, `tests/`, `ZoeNurAnalytics.sln`, `global.json`, `Directory.Build.props`, `tools/` | 🟡 GitHub commit/push bekliyor |
-| P7 | Deterministik veri üretimi: `database/02_seed.sql`, `docs/data-generation.md`, kontrol ve seed testleri | 🟡 GitHub commit/push bekliyor |
-| P8 | Şema, indeks, prosedür, rollback, sorgu ve SQL testleri: `database/` | 🟡 GitHub commit/push bekliyor |
-| P9 | Dashboard ve diğer ekran kanıtları: `docs/ui/f7/`, `docs/ui/f7.1/`, `docs/ui/f8/`, `docs/ui/f10-b2/` | 🟡 GitHub commit/push bekliyor |
+| P6 | Çalışır uygulama kaynakları: `src/`, `tests/`, `ZoeNurAnalytics.sln`, `global.json`, `Directory.Build.props`, `tools/` | ✅ `HEAD == origin/main`; committed |
+| P7 | Deterministik veri üretimi: `database/02_seed.sql`, `docs/data-generation.md`, kontrol ve seed testleri | ✅ committed |
+| P8 | Şema, indeks, prosedür, rollback, sorgu ve SQL testleri: `database/` | ✅ committed |
+| P9 | Dashboard ve diğer ekran kanıtları: `docs/ui/f7/`, `docs/ui/f7.1/`, `docs/ui/f8/`, `docs/ui/f10-b2/` | ✅ committed |
 
-Bu nedenle P6–P9 başarıyla tamamlandı olarak işaretlenmemiştir; case matrisi bunları 🟡 gösterir.
+P6–P9 başarıyla tamamlandı olarak işaretlenmiştir. G3, bağımsız AI kullanım kanıtı bulunmadığı için `UNVERIFIED` kalır.
 
 ## 2. Kanıt dizini
 
@@ -32,10 +32,10 @@ Bu nedenle P6–P9 başarıyla tamamlandı olarak işaretlenmemiştir; case matr
 2. `git diff --check` ile boşluk/satır sonu hatalarını kontrol et.
 3. Secret, User Secrets dosyası, bağlantı cümlesi, parola veya yerel kullanıcı dosyası eklenmediğini doğrula.
 4. README'deki kurulum ve kanıt bağlantılarını GitHub görünümünde aç.
-5. Kullanıcı onayıyla dosyaları stage et, anlamlı bir commit oluştur ve remote'a push et.
+5. Yeni bir teslim değişikliği yapılırsa kullanıcı onayıyla stage/commit/push akışını ayrıca çalıştır.
 6. GitHub'da P6–P9 kapsamını ve bu dosyayı kontrol et.
 
-Önerilen commit başlığı: `docs: finalize F10-C delivery documentation`
+Bu closeout dokümanı ajan tarafından commit edilmemiştir; mevcut P6–P9 teslim commit’i denetim kapsamındadır.
 
 ## 4. Yayın öncesi açık sınırlamalar
 

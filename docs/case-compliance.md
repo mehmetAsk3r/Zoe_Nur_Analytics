@@ -4,7 +4,7 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 **Orijinal 62 madde değiştirilmez ve silinmez.** Bir madde yalnızca **çalışan kod ve kanıtla** ✅ olur.
 Ürün adı F7'den beri **Zonurix Analytics** (D83); case adı SalesPulse Dapper olarak kalır, maddeler değişmez.
 
-İşaretler: ✅ kanıtla karşılandı · 🟡 kısmen (kanıtlı bölüm yazılı) · 🎨 yalnız tasarımda (Stitch), uygulanmadı · ❌ yok
+İşaretler: ✅ kanıtla karşılandı · 🟡 kısmen/UNVERIFIED · 🎨 yalnız tasarımda (Stitch), uygulanmadı · ❌ yok
 
 **Beklenen çıktı:** 1 Dashboard + 2 işlevsel yönetim sayfası + en az 2 milyon sipariş + ölçülebilir SQL performans iyileştirmesi.
 
@@ -16,7 +16,7 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 |---|---|---|---|---|
 | G1 | Verimli SQL, Dapper, sunucu taraflı filtreleme ve sorgu optimizasyonu sergilenmeli | ✅ A→F ölçümlü optimizasyon 5/5 hedef; F5b/F7/F8 REST ve SQL kanıtları; **Sales Intelligence F9** için 2 yeni SP, mevcut SP tüketimi, SQL'de toplama/sıralama ve bağımsız referans testleri; **D11** için bağımsız adet sıralı SP (`usp_GetTopProductsByUnits`) ve API | F3–F5b, F7–F10 | [performance.md](performance.md) §6–9, §15 · [api.md](api.md) · `DashboardF7IntegrationTests` |
 | G2 | Satış eğilimi · müşteri hareketleri · bölgesel performans · ürün/kategori tek panelde | ✅ **F7:** Genel Bakış tek panelde 12 aylık satış eğilimi, müşteri sayısı + tekrar alışveriş oranı, ilk 10 il, ilk 10 kategori ve ilk 10 ürün — hepsi canlı SP'den (öğe–sorgu eşlemesi [api.md](api.md) §2). Ayrıntılı müşteri analizi F9 | F7, F9 | [ui/f7/](ui/f7/) · `DashboardPageTests` |
-| G3 | Veri modeli ve üretim kodu AI araçlarıyla hazırlanır | ✅ Veri modeli (F1) ve üretim kodu (F2) AI destekli hazırlandı; yöntem README ve [data-generation.md](data-generation.md)'de, parametreler `SeedRuns`'ta | F1, F2, F10 | README "Veri üretim yöntemi" + `SeedRuns` |
+| G3 | Veri modeli ve üretim kodu AI araçlarıyla hazırlanır | 🟡 **UNVERIFIED:** Veri modeli ve üretim scripti mevcut; repository içinde AI kullanımını bağımsız kanıtlayan kayıt/metadata yok. README beyanı tek başına yeterli kanıt değildir. | F1, F2, F10 | `database/01_schema.sql` · `database/02_seed.sql` · `SeedRuns` |
 
 ### 1. Veri seti (§03)
 
@@ -102,10 +102,10 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | P3 | README: tablo ilişkileri | ✅ README "Tablo ilişkileri" bölümü + ER diyagramı bağlantısı | F1, F10 | README |
 | P4 | README: veri üretim yöntemi | ✅ README "Veri üretim yöntemi" + [data-generation.md](data-generation.md) | F2, F10 | README |
 | P5 | README: performans bulguları | ✅ README "Performans bulguları" + performance.md | F4, F10 | README |
-| P6 | GitHub: çalışır uygulama kodu | 🟡 Kaynak ve teslim manifesti hazır; kullanıcı commit/push işlemi bekleniyor | F10-C | [F10-C GitHub teslim paketi](delivery/F10-C_GITHUB_DELIVERY.md) |
-| P7 | GitHub: veri üretim scripti | 🟡 `database/02_seed.sql` ve doğrulama materyali manifestte; kullanıcı commit/push işlemi bekleniyor | F10-C | [F10-C GitHub teslim paketi](delivery/F10-C_GITHUB_DELIVERY.md) |
-| P8 | GitHub: SQL nesneleri | 🟡 `database/` şema/indeks/SP/rollback/test kapsamı manifestte; kullanıcı commit/push işlemi bekleniyor | F10-C | [F10-C GitHub teslim paketi](delivery/F10-C_GITHUB_DELIVERY.md) |
-| P9 | GitHub: dashboard ekran görüntüleri | 🟡 `docs/ui/f7/`, `docs/ui/f7.1/`, `docs/ui/f8/`, `docs/ui/f10-b2/` hazır; kullanıcı commit/push işlemi bekleniyor | F10-C | [F10-C GitHub teslim paketi](delivery/F10-C_GITHUB_DELIVERY.md) |
+| P6 | GitHub: çalışır uygulama kodu | ✅ `HEAD == origin/main`; `src/`, `tests/`, solution ve araçlar committed | F10-C | `git ls-tree HEAD` · [F10-C GitHub teslim paketi](delivery/F10-C_GITHUB_DELIVERY.md) |
+| P7 | GitHub: veri üretim scripti | ✅ `database/02_seed.sql`, `SeedRuns` ve doğrulama materyali committed | F10-C | `git ls-tree HEAD` · [F10-C GitHub teslim paketi](delivery/F10-C_GITHUB_DELIVERY.md) |
+| P8 | GitHub: SQL nesneleri | ✅ Şema, indeks, prosedür, rollback, sorgu ve test dizinleri committed | F10-C | `git ls-tree HEAD` · [F10-C GitHub teslim paketi](delivery/F10-C_GITHUB_DELIVERY.md) |
+| P9 | GitHub: dashboard ekran görüntüleri | ✅ `docs/ui/f7/`, `docs/ui/f7.1/`, `docs/ui/f8/`, `docs/ui/f10-b2/` committed | F10-C | `git ls-tree HEAD` · F10 browser JSON |
 
 **F6.2 (04.12.2026):** madde durumları değişmedi (performans kararlılığı P1'in kanıtını güçlendirdi; yeni ekran yok).
 
@@ -117,9 +117,9 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 
 **Özet (F10-B2.1):** 62 madde · ✅ 57 (G1, G2, G3, V1–V12, D1–D13, O1–O7, S1–S6, T1–T6, T7–T12, P1, P3–P5) · 🟡 1 (P2) · 🎨 0 · ❌ 4 (P6–P9)
 
-**F10-C:** P2 README tamamlandı; P6–P9 için dosya manifesti ve manuel GitHub kontrol listesi hazırlandı. GitHub yazma işlemi yapılmadığı için durum başarı olarak gösterilmedi.
+**F10-C closeout:** P2 README tamamlandı; P6–P9 `HEAD == origin/main` ve committed dosya ağacıyla PASS olarak uzlaştırıldı. G3 için bağımsız AI kullanım kanıtı bulunmadığından UNVERIFIED korunmuştur.
 
-**Güncel özet (F10-C):** 62 madde · ✅ 58 · 🟡 4 (P6–P9 manuel GitHub) · 🎨 0 · ❌ 0. X-SEC login onayı case dışı genişletilmiş gereksinimdir ve ayrıca 🟡 kalır.
+**Güncel özet (F10-C closeout):** 62 madde · ✅ 61 · 🟡 1 (G3 UNVERIFIED) · 🎨 0 · ❌ 0. X-SEC login onayı case dışı genişletilmiş gereksinimdir ve ayrıca 🟡 kalır.
 
 Önceki: F7 ✅ 38 · 🟡 7 · 🎨 12 · ❌ 5 · F6 ✅ 30 · 🟡 6 · 🎨 18 · ❌ 8 · F5b ✅ 26 · 🟡 5 · 🎨 23 · ❌ 8 · F5 ✅ 26 · 🟡 4 · ❌ 9 · F4 ✅ 20 · 🟡 6 · ❌ 13.
 

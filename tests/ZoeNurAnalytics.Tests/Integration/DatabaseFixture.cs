@@ -14,7 +14,7 @@ namespace ZoeNurAnalytics.Tests.Integration;
 ///
 /// Bağlantı yoksa ya da yanlış veritabanını gösteriyorsa kurulum HATA verir:
 /// testler atlanmış ya da başarılı GÖRÜNMEZ, hepsi kırmızı olur.
-/// Yalnız okuma yapılır: dört stored procedure + iki salt okunur katalog sorgusu.
+/// Veri değiştirilmez: dört stored procedure + iki katalog sorgusu.
 /// </summary>
 public sealed class DatabaseFixture : IAsyncLifetime
 {

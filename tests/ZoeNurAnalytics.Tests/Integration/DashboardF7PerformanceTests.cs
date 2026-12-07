@@ -28,7 +28,7 @@ namespace ZoeNurAnalytics.Tests.Integration;
 /// <item><b>Sayfa:</b> gerçek WebUI → gerçek API → gerçek DB; "veri" = <see cref="IDashboardPageService.BuildAsync"/> (8 paralel çağrı),
 ///       "sayfa" = tarayıcı isteği → HTML'nin tamamı; Razor çizimi ≈ sayfa − veri (türetilmiş, ayrı satır).</item>
 /// <item><b>Eşzamanlılık:</b> N sayfa aynı anda; SQL Express bellek tahsisi (<c>dm_exec_query_memory_grants</c>) örneklenir,
-///       <c>RESOURCE_SEMAPHORE</c> beklemesi önce/sonra okunur (salt okunur DMV; hiçbir şey sıfırlanmaz).</item>
+///       <c>RESOURCE_SEMAPHORE</c> beklemesi önce/sonra okunur (veri değiştirmeyen DMV sorgusu; hiçbir şey sıfırlanmaz).</item>
 /// </list>
 /// Her ölçülen yanıt doğrulanır (365 gün = bağımsız referans hash'i; sayfa = 4 KPI + 5 bölüm Ready). Eşik iddiası yok.
 /// CSV: <c>ZOENUR_F7_PERF_OUTPUT</c> bir klasör gösterirse ham ölçümler oraya yazılır.

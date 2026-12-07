@@ -41,13 +41,13 @@ public sealed class ApiStatusViewComponent : ViewComponent
 
 /// <summary>
 /// Sağ üst kullanıcı alanı. Uygulamada kimlik doğrulama YOK (yalnız localhost, MVP kararı):
-/// tasarımdaki kişi adı ve fotoğrafı yerine dürüst bir "Yerel kullanıcı · Salt okunur" kimliği gösterilir.
+/// tasarımdaki kişi adı ve fotoğrafı yerine dürüst bir "Yerel kullanıcı · Görüntüleme" kimliği gösterilir.
 /// </summary>
 public sealed class UserProfileHeaderViewComponent : ViewComponent
 {
     public sealed record Model(string DisplayName, string Role, string Initials);
 
-    public IViewComponentResult Invoke() => View(new Model("Yerel kullanıcı", "Salt okunur erişim", "YK"));
+    public IViewComponentResult Invoke() => View(new Model("Yerel kullanıcı", "Görüntüleme erişimi", "YK"));
 }
 
 /// <summary>

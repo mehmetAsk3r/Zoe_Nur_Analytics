@@ -65,7 +65,7 @@ ull, KPI boş durum (sayı uydurulmaz) |
 | D25 | Tarihler `datetime2(0)`, Türkiye yerel saati (UTC+3) | Günlük/aylık raporlar yerel güne göre | ✅ |
 | D26 | **Ciro** ile **Net Tahsilat** ayrı kavramlardır. Ödeme durumu (`Payments.Status`: Beklemede/Tahsil Edildi/İade Edildi/İptal) sipariş durumundan bağımsız tutulur; iptal ve iade edilen siparişler başarılı tahsilat sayılmaz. Beklemede yalnız Kapıda Ödeme için | Kullanıcı kararı; finansal doğruluk | ✅ |
 | D27 | İade **tam** iadedir (kısmi iade yok) | MVP sadeliği | ✅ |
-| D28 | Tablolar arası kurallar (Σ kalem = ara toplam, ödeme = toplam, durum eşleşmesi) trigger ile değil, her üretimden sonra `07_consistency_checks.sql` ile doğrulanır | Trigger toplu üretimi yavaşlatır; veri salt okunur | ✅ (script F2) |
+| D28 | Tablolar arası kurallar (Σ kalem = ara toplam, ödeme = toplam, durum eşleşmesi) trigger ile değil, her üretimden sonra `07_consistency_checks.sql` ile doğrulanır | Trigger toplu üretimi yavaşlatır; veri değişmez | ✅ (script F2) |
 | D29 | Harmanlama `Turkish_100_CI_AS` | Türkçe arama/sıralama ("istanbul" = "İstanbul"). Not: `tempdb` Latin1 olduğundan F2'de geçici tablolarda `COLLATE DATABASE_DEFAULT` kullanılır | ✅ |
 | D30 | Recovery modeli `SIMPLE` | Veri yeniden üretilebilir; log büyümesi sınırlanır | ✅ |
 
@@ -116,7 +116,7 @@ Ayrıntı: [performance.md](performance.md) §6.4–7.
 
 ## F5 — DataAccess ve Business kararları (02.12.2026)
 
-Kullanıcı onayları (F5 talimatı): geliştirmede **Windows kimlik doğrulaması**; `salespulse_app` login'i oluşturulmaz (D52, TD14 korunur); Order Explorer'ın gelişmiş filtreleri, toplam sayım ve alternatif sıralama **F8**'de (TD12); mevcut 4 SP kullanılır; uygulama salt okunur.
+Kullanıcı onayları (F5 talimatı): geliştirmede **Windows kimlik doğrulaması**; `salespulse_app` login'i oluşturulmaz (D52, TD14 korunur); Order Explorer'ın gelişmiş filtreleri, toplam sayım ve alternatif sıralama **F8**'de (TD12); mevcut 4 SP kullanılır; uygulama veri değiştirmez.
 
 | # | Karar | Gerekçe | Durum |
 |---|---|---|---|
@@ -135,11 +135,11 @@ Sözleşme: [api.md](api.md). Kullanıcı onayları (F5b talimatı): uçlar `/ap
 
 | # | Karar | Gerekçe | Durum |
 |---|---|---|---|
-| D63 | **Uçlar yalnız GET**, sorgu dizesi camelCase, mevcut istek modelleri `[FromQuery]` ile; yanıt doğrudan DTO / `PagedResult<T>` (sarmalayıcı yok); kod alanları (`status`, `paymentMethod`) sayı | Salt okunur sistem; DTO'lar zaten SP sözleşmesi; WebUI etiketleri kendisi basar | ✅ |
+| D63 | **Uçlar yalnız GET**, sorgu dizesi camelCase, mevcut istek modelleri `[FromQuery]` ile; yanıt doğrudan DTO / `PagedResult<T>` (sarmalayıcı yok); kod alanları (`status`, `paymentMethod`) sayı | Sistem yalnızca raporlama yapar; DTO'lar zaten SP sözleşmesi; WebUI etiketleri kendisi basar | ✅ |
 | D64 | **Hata eşleme zinciri:** DataAccess sınıflar (bağlantı açılırken hata → `DataSourceUnavailableException`; sorgu sırasında SqlClient -2 → `DataSourceTimeoutException`; 50701–50707 → `StoredProcedureValidationException`), Business kendi tipine çevirir (`AnalyticsUnavailableException`, `AnalyticsTimeoutException`, `RequestValidationException`), API yalnız Business tiplerini eşler: **400 / 503 / 504**; istemci iptali 499 (gövdesiz); diğer her şey 500. Biçim (model bağlama) hataları da aynı 400 biçiminde, kod `InvalidFormat`; alan adları camelCase | API SQL istemcisini tanımaz (testle korunur); kullanıcı tek biçim görür; 504 yalnız veri kaynağı zaman aşımı | ✅ |
 | D65 | `UseExceptionHandler` **her ortamda** (Development dahil) + `UseStatusCodePages`: beklenmeyen hata ayrıntısız 500 ProblemDetails; geliştirici hata sayfası (stack trace) API yanıtına çıkmaz | F5b şartı: stack trace yanıtta yok; Development'ta da testle doğrulandı | ✅ |
 | D66 | Controller'larda `[Produces("application/json")]` **kullanılmaz** (sonuç filtresi olarak hata yanıtlarının `application/problem+json` tipini eziyordu); içerik tipi yalnız `ProducesResponseType` meta verisinde | Testte yakalandı (6 test kırmızı) | ✅ |
-| D67 | **HTTP testleri yeni paket olmadan:** API, test içinde gerçek Kestrel ile `127.0.0.1:0`'da, uygulamanın kendi `AddApiServices` + `UseApiPipeline` koduyla başlar (`TestApiHost`); `Microsoft.AspNetCore.Mvc.Testing` eklenmedi. Hata senaryoları: Business gerçek, repository test çifti; bağlantı hatası için ulaşılamayan adres (`127.0.0.1,1`); zaman aşımı için 1 sn timeout + `WAITFOR` (salt okunur). SQL Server servisi durdurulmaz | Gerçek HTTP; gereksiz NuGet yok (F5b şartı) | ✅ |
+| D67 | **HTTP testleri yeni paket olmadan:** API, test içinde gerçek Kestrel ile `127.0.0.1:0`'da, uygulamanın kendi `AddApiServices` + `UseApiPipeline` koduyla başlar (`TestApiHost`); `Microsoft.AspNetCore.Mvc.Testing` eklenmedi. Hata senaryoları: Business gerçek, repository test çifti; bağlantı hatası için ulaşılamayan adres (`127.0.0.1,1`); zaman aşımı için 1 sn timeout + `WAITFOR` (veri değiştirmeyen). SQL Server servisi durdurulmaz | Gerçek HTTP; gereksiz NuGet yok (F5b şartı) | ✅ |
 | D68 | **HTTP yanıt süresi ayrı metrik:** istemci gönderimi → gövdenin tamamı okundu; yerel geri döngü HTTP, Production ortamı, 1 ısınma + 7 ölçüm; SQL (F4) ve Dapper (F5) tablolarıyla karıştırılmaz | performance.md §9 | ✅ |
 | D69 | API ve Entity'de XML yorum dosyası (Swagger açıklama + örnek); bu iki projede CS1591 (açıklamasız public üye) bastırılır | "0 uyarı" korunur | ✅ |
 

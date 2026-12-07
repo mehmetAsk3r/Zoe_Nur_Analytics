@@ -6,7 +6,7 @@
 
 ## Vizyon
 
-Zonurix Analytics, milyonlarca siparişi olan bir e-ticaret işletmesinin satış eğilimlerini, müşteri davranışlarını, ürün/kategori performansını ve bölgesel satışlarını tek panelden izlemesini sağlayan **salt okunur** bir analitik ve karar destek uygulamasıdır.
+Zonurix Analytics, milyonlarca siparişi olan bir e-ticaret işletmesinin satış eğilimlerini, müşteri davranışlarını, ürün/kategori performansını ve bölgesel satışlarını tek panelden izlemesini sağlayan **veri değiştirmeyen** bir analitik ve karar destek uygulamasıdır.
 
 ## Projenin amacı
 
@@ -14,7 +14,7 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 
 ## Mevcut durum
 
-> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2), SQL performans çalışması (F3–F4), Dapper veri erişim + iş katmanı (F5), REST API (F5b), ön yüz temeli (F6), plan kararlılığı (F6.2), **Genel Bakış (F7)**, hareket sistemi (F7.1), **Sipariş Yönetimi / Order Explorer (F8)** ve **Sales Intelligence (F9)** tamamlandı. F10-B2.1 build/test/tarayıcı kanıtı hazır; F10-C dokümantasyon ve kullanıcı tarafından yapılacak GitHub teslimi bekliyor.
+> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2), SQL performans çalışması (F3–F4), Dapper veri erişim + iş katmanı (F5), REST API (F5b), ön yüz temeli (F6), plan kararlılığı (F6.2), **Genel Bakış (F7)**, hareket sistemi (F7.1), **Sipariş Yönetimi / Order Explorer (F8)** ve **Sales Intelligence (F9)** tamamlandı. F10-B2.1 build/test/tarayıcı kanıtı ve F10-C closeout hazır; P6–P9 GitHub teslimatı doğrulandı. G3 AI kullanım kanıtı repository'de UNVERIFIED durumundadır.
 
 | Hazır | Henüz yok |
 |---|---|
@@ -22,11 +22,11 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 | Veritabanı şeması: 8 tablo, kısıtlar, 57 kısıt testi | Uygulama login'i `salespulse_app` (onay bekliyor) |
 | **2.000.000 sipariş** · 3.614.558 kalem · 100.000 müşteri (sentetik) | — |
 | Tablolar arası 19 tutarlılık kuralı + 22 dağılım testi | — |
-| **13 stored procedure** + 1 satır içi filtre fonksiyonu (F7'de +5, F8'de +4) · 3 performans indeksi (F7 ve F8'de yeni indeks yok) · en düşük yetkili rol · **plan kararlılığı** (F6.2: `OPTIMIZE FOR UNKNOWN`, `AUTO_CLOSE OFF`) | — |
+| **16 stored procedure** + 1 satır içi filtre fonksiyonu (F7'de +5, F8'de +4, F9'da +2, D11'de +1) · 3 performans indeksi · en düşük yetkili rol · **plan kararlılığı** (F6.2: `OPTIMIZE FOR UNKNOWN`, `AUTO_CLOSE OFF`) | — |
 | **Dapper repository'leri (3) + iş servisleri (3)** (F7'de dashboard repository/servisine 5 metot; F8'de sipariş listesi, özet, detay, CSV): doğrulama, SP hata çevirisi, iptal; sonuçlar F3 referansıyla birebir | — |
 | Ölçülmüş optimizasyon: A → nihai, ×9–×111 (5/5 hedef) | — |
 | Bağlantı fabrikası ve DI altyapısı | — |
-| **REST API:** 16 salt okunur GET ucu + ping (F7'de +5, F8'de +3, F9'da +3, F10-B1'de D11), ProblemDetails hata zinciri (400/404/429/503/504), CSV ucunda hız sınırı, Swagger (Development) — [docs/api.md](docs/api.md) | — |
+| **REST API:** 16 yalnızca GET kullanan raporlama ucu + ping (F7'de +5, F8'de +3, F9'da +3, F10-B1'de D11), ProblemDetails hata zinciri (400/404/429/503/504), CSV ucunda hız sınırı, Swagger (Development) — [docs/api.md](docs/api.md) | — |
 | **Ön yüz (F6):** Stitch D-B tasarım sistemi (Tailwind v3.4, yerel font ve ikonlar, CDN yok) · kenar çubuğu + üst bar + mobil çekmece · bileşenler · Chart.js — [docs/frontend.md](docs/frontend.md) | — |
 | **Genel Bakış (F7/F10-B1):** 4 KPI (önceki döneme göre değişim yalnız gerçek önceki dönem varsa) · 12 aylık trend · ilk 10 kategori · ilk 10 il · durum dağılımı · ciroya göre ilk 10 ürün · satış adedine göre bağımsız ilk 10 ürün (D11) · verinin son gününe sabitlenmiş tarih filtresi · bölüm durumları (yükleniyor/hazır/boş/hata/erişilemiyor/zaman aşımı) | Harita detayı (pasif) · Genel Bakış'ta dışa aktarma yok (D116) |
 | **Sipariş Yönetimi (F8):** tarih, il, durum, tutar filtreleri + çipler · sipariş no / müşteri no / müşteri adı araması · 4 kolonda iki yönlü sıralama · sunucu taraflı sayfalama (25/50/100) · özet kartları ve Başarılı Tamamlanma Oranı · tembel yüklenen detay çekmecesi · en fazla 10.000 satırlık güvenli CSV — [docs/frontend.md](docs/frontend.md) §10 · görüntüler [docs/ui/f8/](docs/ui/f8/) | PDF / Excel (kapsam dışı) |
@@ -123,7 +123,7 @@ $S = "MEHMET\SQLEXPRESS"   # kendi sunucunuz
 sqlcmd -S $S -E -I -C -b -f 65001 -v DatabaseName=ZoeNurAnalyticsDb -i database\01_schema.sql
 # 2) Veri üretimi (~100 sn; tamamlanmışsa no-op, yarım kalmışsa kaldığı yerden devam eder)
 sqlcmd -S $S -E -I -C -b -f 65001 -i database\02_seed.sql -v DatabaseName=ZoeNurAnalyticsDb AnchorDate=2026-12-01 SeedValue=20261201 MonthsCovered=36 CustomerCount=100000 ProductCount=5000 OrderCount=2000000 BatchSize=250000 StopAfterBatches=0
-# 3) Tutarlılık ve dağılım kontrolleri (salt okunur)
+# 3) Tutarlılık ve dağılım kontrolleri (veri değiştirmeden)
 sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\07_consistency_checks.sql
 sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -v Fingerprint=0 -i database\tests\02_seed_integrity_tests.sql
 # 4) Performans indeksleri, stored procedure'ler, uygulama rolü (repo kökünden)
@@ -169,7 +169,7 @@ dotnet user-secrets set "ConnectionStrings:ZoeNurAnalyticsDb" "<bağlantı cüml
 dotnet build ZoeNurAnalytics.sln
 dotnet test  ZoeNurAnalytics.sln                                                        # F10-B2.1: 724/724, 0 skip
 dotnet test  ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # DB gerektirmeyen testler
-dotnet test  ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, salt okunur
+dotnet test  ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, veri değiştirmeden
 dotnet test  ZoeNurAnalytics.sln --filter "Category=Performance"                         # ölçüm; tek başına çalıştırın
 ```
 
@@ -231,4 +231,4 @@ Ayrıntı ve durum: [docs/roadmap.md](docs/roadmap.md)
 
 F10-B2.1 gerçek Chrome sonuçları (Dashboard + Sales Intelligence, 5 görünüm): [docs/ui/f10-b2/](docs/ui/f10-b2/). Önceki faz kanıtları: [docs/ui/f7/](docs/ui/f7/), [docs/ui/f7.1/](docs/ui/f7.1/) ve [docs/ui/f8/](docs/ui/f8/).
 
-P2 kurulum adımları bu README'dedir. P6–P9 GitHub teslim kapsamı, dosya manifesti ve kullanıcıya ait manuel commit/push adımları: [docs/delivery/F10-C_GITHUB_DELIVERY.md](docs/delivery/F10-C_GITHUB_DELIVERY.md). GitHub işlemleri bu oturumda yapılmamıştır.
+P2 kurulum adımları bu README'dedir. P6–P9 GitHub teslim kanıtı ve manifest: [docs/delivery/F10-C_GITHUB_DELIVERY.md](docs/delivery/F10-C_GITHUB_DELIVERY.md). Bağımsız audit: [docs/delivery/FINAL_INDEPENDENT_AUDIT.md](docs/delivery/FINAL_INDEPENDENT_AUDIT.md). Mevcut teslim commit’i `HEAD == origin/main`; closeout doküman güncellemeleri ajan tarafından commit edilmemiştir.

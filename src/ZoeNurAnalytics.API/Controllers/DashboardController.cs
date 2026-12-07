@@ -5,7 +5,7 @@ using ZoeNurAnalytics.Entity.Dashboard;
 
 namespace ZoeNurAnalytics.API.Controllers;
 
-/// <summary>Dashboard göstergeleri (salt okunur).</summary>
+/// <summary>Dashboard göstergeleri.</summary>
 [ApiController]
 [Route("api/dashboard")]
 [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

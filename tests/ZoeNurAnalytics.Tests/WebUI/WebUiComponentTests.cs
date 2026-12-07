@@ -185,6 +185,6 @@ public class WebUiComponentTests
 
         Assert.Contains("id=\"test-drawer\" class=\"fixed inset-0 z-[70] hidden\" data-zn-drawer role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"test-drawer-title\"", html);
         Assert.Contains("data-zn-drawer-close aria-label=\"Kapat\"", html);
-        Assert.Contains("Salt okunur analitik görünümü", html);
+        Assert.Contains("Analitik görünüm", html);
     }
 }

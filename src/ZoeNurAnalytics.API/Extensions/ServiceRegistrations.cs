@@ -39,7 +39,7 @@ public static class ServiceRegistrations
                 Title = "Zonurix Analytics API",
                 Version = "v1",
                 Description =
-                    "Salt okunur e-ticaret analitiği. Bütün uçlar GET'tir; veri yazma yoktur. " +
+                    "E-ticaret raporlama API'si. Bütün uçlar GET'tir; veri yazma yoktur. " +
                     "Tarihler yyyy-MM-dd ve iki uç dahil. Hatalar RFC 9457 ProblemDetails biçimindedir. " +
                     "Sözleşme: docs/api.md",
             });

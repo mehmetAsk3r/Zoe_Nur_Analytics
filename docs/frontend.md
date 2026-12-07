@@ -106,7 +106,7 @@ _Layout.cshtml
 
 | Tasarımda | Uygulamada | Neden |
 |---|---|---|
-| "Hakan Yılmaz" fotoğraflı profil + açılır menü | "Yerel kullanıcı · Salt okunur erişim" (baş harf) | Kimlik doğrulama yok; kişi uydurulmaz; dış görsel yüklenmez |
+| "Hakan Yılmaz" fotoğraflı profil + açılır menü | "Yerel kullanıcı · Görüntüleme erişimi" (baş harf) | Kimlik doğrulama yok; kişi uydurulmaz; dış görsel yüklenmez |
 | Kırmızı noktalı bildirim zili | Zil, pasif, nokta yok | Bildirim özelliği yok |
 | Arama kutusu + ⌘K | Pasif, "Yakında" | Genel arama yok; sipariş araması Sipariş Yönetimi ekranında (F8, §10.2) |
 | "CANLI VERİ AKIŞI", "Son güncelleme: 5 dk önce", "2.450.000+" | Yok; faz rozeti ("Yakında") | Veri canlı değil, değerler uydurulmaz |

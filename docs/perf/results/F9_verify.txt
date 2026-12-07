@@ -1,4 +1,4 @@
-F9-A bağımsız referans doğrulaması (salt okunur) — 05.12.2026, MEHMET\SQLEXPRESS / ZoeNurAnalyticsDb
+F9-A bağımsız referans doğrulaması (veri değiştirmeden) — 05.12.2026, MEHMET\SQLEXPRESS / ZoeNurAnalyticsDb
 Referans: müşteri cirosu kalem LineTotal toplamından, sıralar ROW_NUMBER ile, pay paydası ayrı skaler sorgudan; hash biçimi F7 ile aynı (CONCAT_WS '|', N'¶', SHA-256 UTF-16LE).
 
 == Referans sorgusu ==

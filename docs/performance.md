@@ -194,7 +194,7 @@ Depolama karşılaştırması: nihai üç indeks 96,9 MB; C düzeninin iki rowst
 
 - Express'te nonclustered columnstore ve **batch mode** çalışır (DOP 1). Express'in columnstore segment önbelleği sınırı (~352 MB) bu veri için yeterli (iki indeks 62 MB).
 - **Hesaplanan kolon** (`LineTotal`) columnstore'a alınamaz (hata 35307) → Q03 tutarı tanımıyla hesaplar (D47).
-- Sistem salt okunurdur; columnstore'un yazma maliyeti (delta store, yeniden sıkıştırma) bu proje için risk değildir. Veri yeniden üretilirse indeksler 04 ile yeniden kurulur.
+- Sistem yalnızca raporlama yapar; columnstore'un yazma maliyeti (delta store, yeniden sıkıştırma) bu proje için risk değildir. Veri yeniden üretilirse indeksler 04 ile yeniden kurulur.
 
 Ortak: Express'te paralellik olmadığından, okuma sayısını düşüren her değişiklik doğrudan süreye yansır.
 
@@ -697,7 +697,7 @@ Sunucu önbelleği temizlenmedi (`FREEPROCCACHE`/`DROPCLEANBUFFERS` yok; sıcak 
 ### 14.1 Yöntem
 
 - 41 senaryo (sayfa 26 · özet 7 · CSV 4 · detay 2 + boş aralık/boş filtre) × **1 ısınma + 7 ölçüm**; süre `SYSDATETIME` farkı, CPU ve
-  mantıksal okuma oturumun kendi isteğinden (`sys.dm_exec_requests` farkı). Betik (salt okunur): scratchpad `20_f8_matrix.sql`; ham
+  mantıksal okuma oturumun kendi isteğinden (`sys.dm_exec_requests` farkı). Betik (veri değiştirmeden): scratchpad `20_f8_matrix.sql`; ham
   koşular [F8_sql_runs.csv](perf/results/F8_sql_runs.csv), özet [F8_sql_summary.csv](perf/results/F8_sql_summary.csv), planlar
   [F8_sql_plans.csv](perf/results/F8_sql_plans.csv) + `perf/plans/F8-*.sqlplan`.
 - **Doğruluk:** her senaryonun sonuç özeti (sayfa: OrderId listesinin SHA-256'sı; özet: sayılar; CSV: satır + toplam) 7 koşuda **tek**,

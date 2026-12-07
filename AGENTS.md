@@ -11,7 +11,7 @@ Ayrıntılar bağlantı verilen dokümanlardadır; burada yalnızca kurallar var
 
 ## 2. Amaç ve MVP
 
-**Zonurix Analytics** (*Intelligence Through Data*; case adı SalesPulse Dapper): 2M+ siparişlik **sentetik** e-ticaret verisi üzerinde **salt okunur** analitik uygulaması (Akademi 7. Proje — Dapper Case). Marka yalnız kullanıcıya görünen metinlerde (D83): görünen ad tek kaynaktan, `src/ZoeNurAnalytics.WebUI/Branding/ProductBrand.cs`; solution/proje/namespace/veritabanı/rol adları **değiştirilmez**, logo kararı verilmez (geçici marka işareti).
+**Zonurix Analytics** (*Intelligence Through Data*; case adı SalesPulse Dapper): 2M+ siparişlik **sentetik** e-ticaret verisi üzerinde **veri değiştirmeyen** analitik uygulaması (Akademi 7. Proje — Dapper Case). Marka yalnız kullanıcıya görünen metinlerde (D83): görünen ad tek kaynaktan, `src/ZoeNurAnalytics.WebUI/Branding/ProductBrand.cs`; solution/proje/namespace/veritabanı/rol adları **değiştirilmez**, logo kararı verilmez (geçici marka işareti).
 
 - MVP ekranları: **Dashboard · Order Explorer · Sales Intelligence**.
 - Kabul kriteri: [docs/case-compliance.md](docs/case-compliance.md) (62 case maddesi + genişletilmiş gereksinimler).
@@ -98,7 +98,7 @@ Veritabanı: `ZoeNurAnalyticsDb` @ `MEHMET\SQLEXPRESS` — şema ve SQL komutlar
 Git'in kontrolü **tamamen kullanıcıdadır** (kalıcı kural, F6 talimatı). Geliştirme onayı hiçbir koşulda Git yazma yetkisi anlamına gelmez.
 
 - **Yasak (ajan için):** `git add` · `commit` · `push` · `pull` · `fetch` · `merge` · `rebase` · `reset` · `restore` · `checkout` · `stash` · `clean` · branch oluşturma/silme/değiştirme · Git yapılandırmasını ya da geçmişini değiştirme · otomatik commit mekanizması · başka bir araç veya script üzerinden Git yazma işlemi.
-- **İzinli (salt okunur):** `git status` · `git log` · `git diff` · `git show` · `git rev-parse`.
+- **İzinli (veri değiştirmeyen işlemler):** `git status` · `git log` · `git diff` · `git show` · `git rev-parse`.
 - Commit mesajı yalnız **önerilir**; commit'i kullanıcı atar. Commit'lenmemiş önceki faz değişiklikleri korunur (geri alınmaz, silinmez) ve raporda ayrı gösterilir.
 - Eski `Zoe_Nur_Tech/` ve `Zoe_Nur_Analytics.sln` yerel olarak `.git/info/exclude` ile dışlanmıştır; silinmez.
 

@@ -1,6 +1,6 @@
 /* =====================================================================
    SalesPulse — database/tests/02_seed_integrity_tests.sql
-   F2 · Üretilen verinin DAĞILIM testleri + (isteğe bağlı) parmak izi. SALT OKUNUR.
+   F2 · Üretilen verinin DAĞILIM testleri + (isteğe bağlı) parmak izi. VERİ DEĞİŞTİRMEZ.
 
    Çalıştırma:
      sqlcmd -S "MEHMET\SQLEXPRESS" -E -I -C -b -f 65001 -d <DB> -v Fingerprint=0 -i database\tests\02_seed_integrity_tests.sql

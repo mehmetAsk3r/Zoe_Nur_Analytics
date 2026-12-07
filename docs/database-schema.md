@@ -233,7 +233,7 @@ Telefon tutulmaz (D22).
 | Şema | `01_schema.sql` doğrulama bölümü | Kolon/tip/null/hesaplanan/kısıt adı birebir; güvenilmeyen kısıt yok; beklenmeyen indeks yok |
 | Kısıtlar | `database/tests/01_schema_integrity_tests.sql` | 57 test, transaction + ROLLBACK |
 
-**Neden tablolar arası kurallar için trigger yok?** Trigger veya CHECK içinde fonksiyon kullanmak, 2M+ satırlık toplu üretimi satır satır yavaşlatır ve veri salt okunur olduğu için kazanç sağlamaz. Bu kurallar her veri üretiminden sonra set tabanlı sorgularla bir kez doğrulanır (D28).
+**Neden tablolar arası kurallar için trigger yok?** Trigger veya CHECK içinde fonksiyon kullanmak, 2M+ satırlık toplu üretimi satır satır yavaşlatır ve veri değişmediği için kazanç sağlamaz. Bu kurallar her veri üretiminden sonra set tabanlı sorgularla bir kez doğrulanır (D28).
 
 **07_consistency_checks.sql'in doğruladığı kural grupları (F2'de C01–C19 olarak uygulandı; sonuçlar [data-generation.md](data-generation.md) §5), her biri "ihlal sayısı = 0" olarak:**
 1. `Orders.Subtotal = Σ OrderDetails.LineTotal`

@@ -269,7 +269,7 @@ public class ApiHttpTests
         Assert.Same(repository.Cancelled.Task, observed);
     }
 
-    // ---------- Salt okunur, Swagger, bilinmeyen yol ----------
+    // ---------- GET tabanlı API, Swagger, bilinmeyen yol ----------
 
     [Theory]
     [InlineData("POST", "/api/orders")]

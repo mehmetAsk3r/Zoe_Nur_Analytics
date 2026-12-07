@@ -5,7 +5,7 @@ using ZoeNurAnalytics.Entity.SalesIntelligence;
 
 namespace ZoeNurAnalytics.API.Controllers;
 
-/// <summary>Sales Intelligence raporları (salt okunur).</summary>
+/// <summary>Sales Intelligence raporları.</summary>
 [ApiController]
 [Route("api/sales-intelligence")]
 [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
