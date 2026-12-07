@@ -6,11 +6,15 @@
 
 ## Vizyon
 
-Zonurix Analytics, milyonlarca siparişi olan bir e-ticaret işletmesinin satış eğilimlerini, müşteri davranışlarını, ürün/kategori performansını ve bölgesel satışlarını tek panelden izlemesini sağlayan **veri değiştirmeyen** bir analitik ve karar destek uygulamasıdır.
+Zonurix Analytics, milyonlarca siparişlik e-ticaret verisini analiz ederek satış eğilimlerini, müşteri davranışlarını, ürün/kategori performansını ve bölgesel satışları tek panelde sunan bir analitik ve karar destek platformudur.
 
 ## Projenin amacı
 
 Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu taraflı filtreleme/sayfalama ve ölçülebilir sorgu optimizasyonu** becerilerini göstermek. Raporlar canlı veritabanı sorgularından üretilir.
+
+## Case ve teşekkür
+
+Bu proje, M&Y Yazılım Eğitim Akademisi kapsamında aldığım eğitim sırasında çalıştığım **SalesPulse Dapper Case** gereksinimleri temel alınarak hazırlanmıştır. Eğitim sürecindeki katkıları ve yönlendirmeleri için **Murat Yücedağ** ve **Erhan Gündüz**'e teşekkür ederim. Zonurix Analytics, case gereksinimlerini kendi mimari kararlarım, faz planım ve geliştirme sürecim doğrultusunda uyguladığım kişisel projedir.
 
 ## Mevcut durum
 
