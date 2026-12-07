@@ -28,6 +28,9 @@ Kararlar: [decisions.md](decisions.md) D63–D69, F7: D84–D87, F8: D105–D116
 | GET | `/api/orders/export` | Filtrelenmiş siparişler CSV (F8, ≤ 10.000 satır, hız sınırlı) | `usp_ExportOrders` |
 | GET | `/api/sales-intelligence/top-categories` | Ciroya göre ilk 10 kategori | `usp_GetTopCategories` |
 | GET | `/api/sales-intelligence/repeat-customer-rate` | Tekrar alışveriş oranı | `usp_GetRepeatCustomerRate` |
+| GET | `/api/sales-intelligence/top-customers` | Ciroya göre ilk 20 müşteri (F9-A) | `usp_GetTopCustomers` |
+| GET | `/api/sales-intelligence/category-trend` | İlk 5 kategorinin aylık cirosu (F9-A) | `usp_GetCategoryMonthlySales` |
+| GET | `/api/sales-intelligence/period-comparison` | İki tarih aralığının karşılaştırması (F9-A) | `usp_GetDashboardKpis` + `usp_GetRepeatCustomerRate` (×2) ∥ `usp_GetDataCoverage` |
 | GET | `/api/dashboard/data-coverage` | Verinin ilk/son tarihi ve sipariş sayısı (F7) | `usp_GetDataCoverage` |
 | GET | `/api/dashboard/sales-trend` | 12 aylık aylık satış trendi (F7) | `usp_GetMonthlySalesTrend` |
 | GET | `/api/dashboard/top-cities` | Ciroya göre ilk 10 il (F7) | `usp_GetTopCities` |
@@ -227,6 +230,51 @@ Parametreler §2.12 ile aynı, **sayfa parametreleri yok**. Sıralama ekranla ay
 | Önbellek | `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` |
 | Hız sınırı (S10, D113) | İstemci IP'si başına **60 sn'de 10** (sabit pencere, kuyruk yok; `RateLimiting:CsvExport` ile ayarlanır). Aşımda **429** + `Retry-After` (sn) + ProblemDetails. Liste/detay uçları sınırsız |
 | Hata | Doğrulama, bağlantı ve zaman aşımı hataları **akış başlamadan** 400/503/504 olarak döner (SQL çalışmış, ilk satır okunmuş). Akış sırasında hata olursa bağlantı kesilir (eksik dosya) |
+
+### 2.15 `GET /api/sales-intelligence/top-customers` (F9-A, D117)
+
+```
+GET /api/sales-intelligence/top-customers?startDate=2025-01-01&endDate=2025-12-31
+200 [{"customerId":74996,"customerNo":"CUST-074996","customerName":"Dicle Otomotiv Ltd. Şti.","segment":2,"cityId":34,"cityName":"İstanbul",
+      "revenue":3921942.30,"orderCount":30,"averageBasket":130731.41,"revenueSharePct":0.05,"lastOrderDate":"2025-12-30"}, … 20 satır]
+```
+
+En fazla 20 satır, ciro azalan, eşitlikte `customerId`; sayfalama yok (R10). `revenue` R1 cirosu, `orderCount` ciroya giren sipariş, `averageBasket` = `revenue / orderCount`, `revenueSharePct` paydası aralığın toplam cirosu, `lastOrderDate` ciroya giren son sipariş. `segment` 1 Bireysel · 2 Kurumsal. `cityId`/`cityName` müşterinin **güncel** ili. **E-posta yok.**
+
+### 2.16 `GET /api/sales-intelligence/category-trend` (F9-A, D118)
+
+```
+GET /api/sales-intelligence/category-trend?startDate=2025-01-01&endDate=2025-12-31
+200 {"startDate":"2025-01-01","endDate":"2025-12-31",
+     "months":[{"year":2025,"month":1,"isPartialMonth":false}, … 12 ay],
+     "series":[{"categoryId":3,"categoryName":"Telefon & Aksesuar","rank":1,"categoryRevenue":1808349035.77,"categoryRevenueSharePct":24.06,
+                "revenue":[103835467.14,94739675.84, …],"unitsSold":[14732,13265, …]}, … 5 seri]}
+```
+
+`series` en fazla 5, `rank` sırasıyla; `revenue[i]` ve `unitsSold[i]` `months[i]`'ye karşılık gelir. `months` yalnız verisi olan aylar; bu ayda satışı olmayan kategori `0`. `isPartialMonth` aralık ayı kesiyorsa `true`. Boş aralık → `months: []`, `series: []`.
+
+### 2.17 `GET /api/sales-intelligence/period-comparison` (F9-A, D119)
+
+| Parametre | Kural |
+|---|---|
+| `startDate`, `endDate` | Ana dönem (§2.1) |
+| `compareStartDate`, `compareEndDate` | Karşılaştırma dönemi; **aynı kurallar** (zorunlu, sıra, ≤ 1.100 gün). Hata alanı bu adlarla, mesaj "Karşılaştırma dönemi: …" önekiyle döner |
+
+```
+GET /api/sales-intelligence/period-comparison?startDate=2025-01-01&endDate=2025-12-31&compareStartDate=2024-01-01&compareEndDate=2024-12-31
+200 {"current":{"startDate":"2025-01-01","endDate":"2025-12-31","days":365,"isWithinDataCoverage":true,"totalOrders":671898,
+                "revenue":7515908889.11,"revenueOrders":597667,"averageBasket":12575.41,"purchasingCustomers":67406,"repeatCustomers":46269,
+                "repeatRatePct":68.64,"revenuePerCustomer":111502.08},
+     "comparison":{"startDate":"2024-01-01","endDate":"2024-12-31","days":366, … "revenue":5241287173.71, … "revenuePerCustomer":79571.38},
+     "changeStatus":0,"sameLength":false,
+     "change":{"totalOrdersPct":6.6,"revenuePct":43.4,"averageBasketPct":34.6,"purchasingCustomersPct":2.3,"revenuePerCustomerPct":40.1,
+               "repeatRatePointChange":0.03}}
+```
+
+(Değerler 05.12.2026'da SP'lerden; 2025 ana dönem rakamları entegrasyon testinde F3 referansıyla aynı.) Metrikler Genel Bakış KPI'larıyla ve tekrar oranı ucuyla **aynı kaynaktan**. `…Pct` = (ana − karşılaştırma) ÷ karşılaştırma × 100, 1 hane (D86); `repeatRatePointChange` puan farkı. `changeStatus` 0 = hesaplandı · 1 = dönemlerden biri veri kapsamının dışına taşıyor → `change` alanlarının hepsi `null`. Karşılaştırma değeri 0 ise o alan `null`. `revenuePerCustomer` satın alan müşteri yoksa `null`.
+
+F9-A uçlarında boş aralık, 400, 503/504 ve 405 davranışı §2.11 ile aynı.
+
 ## 3. Doğrulama
 
 İki aşama, **aynı yanıt biçimi** (D64):
@@ -287,4 +335,5 @@ SP'nin kendi reddi (Business'ı geçen bir girdinin SP'de reddedilmesi = sözle�
 - **Eşzamanlılık (TD18):** SQL Express sorgu belleği sınırı nedeniyle ~5'ten fazla eşzamanlı Genel Bakış açılışında istekler bellek kuyruğunda bekler (8 eşzamanlıda sayfa ~1,4 sn).
 - **"Tüm veri" aralığı** hedef dışıdır: en yavaş uç `top-categories` ~584 ms, `top-cities` ~461 ms (HTTP medyanı).
 - ~~Toplam kayıt sayısı, isteğe bağlı filtreler, kolon sıralaması, CSV ve hız sınırı~~ — **F8'de eklendi** (§2.12–2.14).
+- **Satış Analitiği uçları (F9-A):** `category-trend` "Tüm veri" aralığında ~437 ms (SQL medyanı), 365 günde ~180 ms; bellek tahsisi TD18 kalıbında ([performance.md](performance.md) §15).
 - **Tarih dışı sıralamalar (TD20):** sipariş no sıralaması ilk sayfada ~261 ms, tutar sıralamasında sayfa 1000 ~212 ms (SQL medyanı; hedef yalnız tarih sıralaması için tanımlı).

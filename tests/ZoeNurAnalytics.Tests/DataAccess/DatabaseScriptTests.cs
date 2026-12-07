@@ -111,6 +111,40 @@ public class DatabaseScriptTests
         Assert.DoesNotMatch(@"\b(INSERT|UPDATE|DELETE|MERGE|TRUNCATE|DROP|ALTER)\b", code);
     }
 
+    /// <summary>
+    /// F9-A · 11_sales_intelligence_procedures.sql: iki yeni prosedür, mevcutların kurallarıyla (TD15 ipucu, 50701–50703,
+    /// R1 ciro filtresi), dinamik SQL / şema / indeks değişikliği yok, izin yalnız salt okunur role ve yalnız EXECUTE.
+    /// </summary>
+    [Fact]
+    public void SalesIntelligenceScript_AddsTwoReadOnlyProcedures_UnderTheSameRules()
+    {
+        var code = Code(RepoFile("database", "11_sales_intelligence_procedures.sql"));
+        var parts = Regex.Split(code, @"CREATE\s+OR\s+ALTER\s+PROCEDURE\s+dbo\.", RegexOptions.IgnoreCase).Skip(1)
+            .ToDictionary(p => Regex.Match(p, @"^\w+").Value, p => p.Split("\nGO", 2)[0]);
+
+        Assert.Equal(["usp_GetTopCustomers", "usp_GetCategoryMonthlySales"], parts.Keys);
+        foreach (var body in parts.Values)
+        {
+            Assert.Equal(1, Count(body, Hint));
+            foreach (var code5070x in new[] { "THROW 50701", "THROW 50702", "THROW 50703" })
+            {
+                Assert.Equal(1, Count(body, code5070x));
+            }
+            Assert.Matches(@"o\.Status\s+NOT\s+IN\s+\(4,\s*5\)", body);              // R1: iptal ve iade ciroya girmez
+            Assert.Contains("DATEADD(day, 1, @EndDate)", body);                       // bitiş günü dahil
+        }
+        Assert.Contains("TOP (20)", parts["usp_GetTopCustomers"]);
+        Assert.Matches(@"CategoryRank\s*<=\s*5", parts["usp_GetCategoryMonthlySales"]);
+
+        var noStrings = Regex.Replace(code, @"N?'[^']*'", "''");                     // PRINT/THROW metinleri kod değildir
+        Assert.DoesNotMatch(@"(?i)\b(sp_executesql|EXEC\s*\(|EXECUTE\s*\(|CREATE\s+(UNIQUE\s+)?(NONCLUSTERED\s+|CLUSTERED\s+)?INDEX|ALTER\s+TABLE|UPDATE|DELETE|MERGE|TRUNCATE)\b", noStrings);
+        Assert.DoesNotMatch(@"(?i)\bINSERT\s+(INTO\s+)?(?!@)", noStrings);          // yalnız öz-testin tablo değişkeni (@R)
+        var grants = Regex.Matches(code, @"GRANT\s+(\w+)\s+ON\s+OBJECT::dbo\.(\w+)\s+TO\s+(\w+)", RegexOptions.IgnoreCase);
+        Assert.Equal(2, grants.Count);
+        Assert.All(grants, g => { Assert.Equal("EXECUTE", g.Groups[1].Value); Assert.Equal("app_salespulse_reader", g.Groups[3].Value); });
+        Assert.True(code.IndexOf(":on error exit", StringComparison.Ordinal) < code.IndexOf("CREATE OR ALTER", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void RollbackScript_HoldsFourPreChangeDefinitions_WithoutTheHint()
     {

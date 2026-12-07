@@ -3,9 +3,9 @@
 ## Çalıştırma
 
 ```powershell
-dotnet test ZoeNurAnalytics.sln                                                        # hepsi (675) — veritabanı gerekir
-dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # birim + mimari + HTTP + WebUI + DB betikleri (607), DB gerekmez
-dotnet test ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, yalnız okuma (65)
+dotnet test ZoeNurAnalytics.sln                                                        # hepsi (716) — veritabanı gerekir
+dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # birim + mimari + HTTP + WebUI + DB betikleri (638), DB gerekmez
+dotnet test ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, yalnız okuma (75)
 dotnet test ZoeNurAnalytics.sln --filter "Category=Performance"                         # Dapper + HTTP + F7 sayfa/eşzamanlılık süresi (3) — TEK BAŞINA çalıştırın
 dotnet test ZoeNurAnalytics.sln --filter "FullyQualifiedName~SystemApiClientTests"     # tek sınıf
 ```
@@ -284,3 +284,24 @@ Betik **repoda**: [`tools/browser-validation/f8_order_explorer_validation.py`](.
 | `apidown` | Yalnız WebUI: liste ve çekmece Erişilemiyor durumları, kontrast | **9 / 9** · 1 ekran kaydı |
 
 Ham sonuç: [ui/f8/browser-validation.json](ui/f8/browser-validation.json) · [ui/f8/browser-validation-apidown.json](ui/f8/browser-validation-apidown.json) · görüntüler [ui/f8/screenshots/](ui/f8/screenshots/) · kayıtlar [ui/f8/recordings/](ui/f8/recordings/). Süreler [performance.md](performance.md) §14.4.
+
+## F9-A eklemeleri (05.12.2026 · ilgili testler 217 + 56 geçti, şarjda · build 0 uyarı / 0 hata)
+
+Önceki 675 testten **hiçbiri gevşetilmedi**; tek uyarlama: `SalesIntelligenceService` kurucusu `IDashboardRepository` aldı → `SalesIntelligenceServiceTests` test çiftini geçirir (iddialar aynı). Test çiftleri genişledi (`FakeRepositories.cs`: dönem başına KPI/tekrar oranı, hata fırlatma, çağrı aralıkları).
+
+675 + 41 = **716** (listeden sayıldı). DB gerektirmeyen: 638 · entegrasyon 75 · ölçüm 3.
+
+| Dosya | Test | Doğruladığı |
+|---|---|---|
+| `Business/SalesIntelligenceF9ServiceTests.cs` | 17 | S1: 20 satır sınırı (21 → hata), doğrulama DB'ye gitmeden · veri kaynağı hatası → `AnalyticsUnavailableException` · S3: ay ekseni, eksik (ay, kategori) gerçek 0, kısmi aylar, boş sonuç, 5'ten fazla kategori → hata · S6: D86 değişimleri, iki dönemin aralıkları ve iptal belirteci, kapsam dışı dönemde değişim yok, karşılaştırma 0 → `null`, yuvarlama teorisi, müşteri başına ciro 5,005 → 5,01, iki dönemin doğrulaması |
+| `Api/SalesIntelligenceF9ApiTests.cs` | 13 | Gerçek HTTP, DB gerekmez: 3 ucun 200 gövdesi (camelCase, ISO tarih, enum sayı, **e-posta yok**) · boş sonuç 200 · ters / uzun / bozuk aralık → 400, **repository çağrılmaz** · karşılaştırma dönemi hatası `compareStartDate/compareEndDate` adlarıyla · 503/504 ayrıntı sızdırmaz · POST/PUT/DELETE 405 · Swagger'da 3 yol ve SP adları |
+| `Integration/SalesIntelligenceF9IntegrationTests.cs` | 10 | Gerçek DB, yalnız okuma: S1 ve S3 365d + tüm veri **bağımsız referans hash'iyle** ([F9_verify.txt](perf/results/F9_verify.txt)) · seri toplamı = kategori cirosu, pay = KPI cirosuna oran · dönem karşılaştırması = KPI ve tekrar oranı uçlarının rakamları (2025: 671.898 · ₺7.515.908.889,11 · ₺12.575,41) · boş aralık · DTO ↔ SP sonuç kolonları · izin yalnız `app_salespulse_reader` |
+| `DataAccess/DatabaseScriptTests.cs` | +1 | `11_sales_intelligence_procedures.sql`: tam 2 SP, her birinde TD15 ipucu, 50701–50703, R1 filtresi, bitiş günü dahil · `TOP (20)`, `CategoryRank <= 5` · dinamik SQL / indeks / şema / yazma komutu yok (dizgi sabitleri ayıklanarak) · 2 GRANT, yalnız EXECUTE, yalnız rol |
+
+**Çalıştırılan (talimat: yalnız ilgili testler):** Business + API + Dashboard + mimari **217 / 217** · DB betikleri + entegrasyon (`DatabaseScriptTests`, `SalesIntelligenceF9IntegrationTests`, `DashboardF7IntegrationTests`, `StoredProcedureIntegrationTests`, `ApiHttpIntegrationTests`) **56 / 56**. Tam koşu bu fazda yapılmadı.
+
+Koşunun yakaladığı test hatası: statik betik testi `PRINT` mesajındaki "EXECUTE (app_…" metnini dinamik SQL sandı → iddialar dizgi sabitleri ayıklanmış kodu ölçüyor (kural gevşetilmedi).
+
+### F9-A SQL öz-sınaması
+
+`database/11_sales_intelligence_procedures.sql` `-v SelfTest=1`: geçici `WITHOUT LOGIN` kullanıcıyla: 2 yeni SP'de EXECUTE (2) · ters aralık → 50702 (1) · > 1.100 gün → 50703 (1) · `dbo.Customers`'a doğrudan SELECT → 229 (1) — **5 / 5**. Kullanıcı sonunda silinir.

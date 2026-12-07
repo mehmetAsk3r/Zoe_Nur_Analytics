@@ -16,13 +16,15 @@ internal sealed class FakeDashboardRepository : IDashboardRepository
     public CancellationToken LastToken { get; private set; }
     public Exception? ThrowOnCall { get; init; }
     public DashboardKpiDto Result { get; init; } = new(10, 1000m, 5, 8, 125m);
+    /// <summary>F9-A dönem karşılaştırması: başlangıç gününe göre farklı KPI (null → <see cref="Result"/>).</summary>
+    public Func<DateOnly, DashboardKpiDto?>? KpisFor { get; init; }
 
     public Task<DashboardKpiDto> GetKpisAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
     {
         Calls++;
         LastRange = (startDate, endDate);
         LastToken = cancellationToken;
-        return ThrowOnCall is null ? Task.FromResult(Result) : Task.FromException<DashboardKpiDto>(ThrowOnCall);
+        return ThrowOnCall is null ? Task.FromResult(KpisFor?.Invoke(startDate) ?? Result) : Task.FromException<DashboardKpiDto>(ThrowOnCall);
     }
 
     // F7 — Genel Bakış uçları. Hepsi aynı sayaç/aralık/belirteç kaydını kullanır.
@@ -172,6 +174,8 @@ internal sealed class FakeSalesIntelligenceRepository : ISalesIntelligenceReposi
     public (DateOnly Start, DateOnly End)? LastRange { get; private set; }
     public CancellationToken LastToken { get; private set; }
     public int CategoriesToReturn { get; init; } = 3;
+    /// <summary>Her çağrının aralığı (paralel çağrılarda sıra garanti değil).</summary>
+    public List<(DateOnly Start, DateOnly End)> Ranges { get; } = [];
 
     public Task<IReadOnlyList<TopCategoryDto>> GetTopCategoriesAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
     {
@@ -185,12 +189,46 @@ internal sealed class FakeSalesIntelligenceRepository : ISalesIntelligenceReposi
     public Task<RepeatCustomerRateDto> GetRepeatCustomerRateAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
     {
         Record(startDate, endDate, cancellationToken);
-        return Task.FromResult(new RepeatCustomerRateDto(100, 40, 40.00m));
+        return Task.FromResult(RepeatFor?.Invoke(startDate) ?? new RepeatCustomerRateDto(100, 40, 40.00m));
+    }
+
+    // ---------- F9-A ----------
+
+    /// <summary>Dönem karşılaştırması için: başlangıç gününe göre farklı oran (null → varsayılan 100 / 40 / %40).</summary>
+    public Func<DateOnly, RepeatCustomerRateDto?>? RepeatFor { get; init; }
+    public Exception? ThrowOnCall { get; init; }
+    public int CustomersToReturn { get; init; } = 2;
+    public IReadOnlyList<CategoryMonthlySalesDto> CategoryMonthRows { get; init; } = [];
+
+    public Task<IReadOnlyList<TopCustomerDto>> GetTopCustomersAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+    {
+        Record(startDate, endDate, cancellationToken);
+        if (ThrowOnCall is not null)
+        {
+            return Task.FromException<IReadOnlyList<TopCustomerDto>>(ThrowOnCall);
+        }
+        IReadOnlyList<TopCustomerDto> rows = Enumerable.Range(1, CustomersToReturn)
+            .Select(i => new TopCustomerDto(i, $"CUST-{i:000000}", $"Müşteri {i}", CustomerSegment.Corporate, 34, "İstanbul",
+                1000m * (CustomersToReturn - i + 1), 2, 500m * (CustomersToReturn - i + 1), 1.50m, new DateOnly(2025, 12, 1)))
+            .ToList();
+        return Task.FromResult(rows);
+    }
+
+    public Task<IReadOnlyList<CategoryMonthlySalesDto>> GetCategoryMonthlySalesAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+    {
+        Record(startDate, endDate, cancellationToken);
+        return ThrowOnCall is null
+            ? Task.FromResult(CategoryMonthRows)
+            : Task.FromException<IReadOnlyList<CategoryMonthlySalesDto>>(ThrowOnCall);
     }
 
     private void Record(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
     {
-        Calls++;
+        lock (Ranges)
+        {
+            Ranges.Add((startDate, endDate));
+            Calls++;
+        }
         LastRange = (startDate, endDate);
         LastToken = cancellationToken;
     }

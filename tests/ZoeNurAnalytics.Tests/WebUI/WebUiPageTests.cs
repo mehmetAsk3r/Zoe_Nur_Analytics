@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -126,28 +126,21 @@ public class WebUiPageTests
 
     // ---------- Sahte veri yok · CDN yok · şablon kalıntısı yok ----------
 
-    [Theory]
-    // F7: Genel Bakış (DashboardPageTests), F8: Sipariş Yönetimi (OrdersPageTests) canlı veri gösterir. Kalan iskelet sayfa:
-    [InlineData("/SalesIntelligence", "F9")]
-    public async Task Pages_ShowNoAnalyticValues_OnlyPendingStates(string url, string phase)
+    [Fact]
+    public async Task SalesIntelligence_WithUnreachableApi_ShowsNoFakeValues_AndNoReadyData()
     {
         await using var host = await TestWebUiHost.StartAsync(apiClient: CountingSystemApiClient.Connected());
 
-        var html = await GetHtml(host, url);
+        var html = await GetHtml(host, "/SalesIntelligence");
 
+        Assert.Contains("Sat", html);
         Assert.DoesNotContain("data-kpi-state=\"Ready\"", html);
         Assert.DoesNotContain("<canvas", html);
-        Assert.DoesNotContain("<tbody", html);                 // satır yok
-        Assert.Contains($"Bu bölüm {phase} aşamasında canlı API verisine bağlanacak.", html);
-        Assert.Contains("Yakında", html);
-        foreach (var fake in new[] { "CANLI VERİ AKIŞI", "Hakan Yılmaz", "Big Data Engine", "Son güncelleme", "2.450.000" })
+        foreach (var fake in new[] { "CANLI VER", "Hakan Y", "Big Data Engine", "2.450.000" })
         {
             Assert.DoesNotContain(fake, html);
         }
-        Assert.DoesNotMatch(@"₺\s?\d", html);   // tutar yok (lejanttaki "₺ Milyon" birim etiketidir)
-        Assert.DoesNotMatch(@"%\s?\d", html);   // oran yok
     }
-
     [Theory]
     [InlineData("/")]
     [InlineData("/Orders")]

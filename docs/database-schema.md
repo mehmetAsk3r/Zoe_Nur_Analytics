@@ -294,9 +294,18 @@ Tarih penceresi NCCI üzerinden `OrderId` aralığına çevrilir (D107); tutar s
 Ölçüm: [performance.md](performance.md) §14. F8 ölçümleri sırasında SQL Server `AUTO_CREATE_STATISTICS` ile `Orders.TotalAmount` üzerinde otomatik istatistik `_WA_Sys_0000000B_4F7CD00D` oluşturdu (veritabanı ayarının doğal sonucu; elle oluşturulmadı, şema değişikliği değil).
 **Plan kararlılığı (F6.2, D78):** F4'ün tarih aralığı alan üç rapor prosedürünün (`usp_GetDashboardKpis`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate`) ana SELECT'inde `OPTION (OPTIMIZE FOR UNKNOWN)` vardır — plan ilk çağrının aralığına göre derlenmez (parameter sniffing, TD15). `usp_SearchOrders`'ta yoktur. F6.2 öncesi tanımların bağımsız yedeği: [F62_rollback_procedures.sql](../database/rollback/F62_rollback_procedures.sql).
 
+**Sales Intelligence prosedürleri (F9-A, D117–D118, [11_sales_intelligence_procedures.sql](../database/11_sales_intelligence_procedures.sql)):** tablo, kolon ve indeks **değişmedi**; önceki 13 prosedür değişmedi (tanım hash'leri önce/sonra aynı); `CREATE OR ALTER`, `SelfTest=1` (5/5). Dinamik SQL yok; 50701–50703 ve `OPTION (OPTIMIZE FOR UNKNOWN)` (TD15).
+
+| Prosedür | Parametreler | Sonuç kolonları | Kaynak · kural |
+|---|---|---|---|
+| `dbo.usp_GetTopCustomers` | `@StartDate, @EndDate` | `CustomerId, CustomerNo, CustomerName, Segment, CityId, CityName, Revenue, OrderCount, AverageBasket, RevenueSharePct, LastOrderDate` | `Orders` (Σ `Subtotal`, durum 4/5 hariç) + `Customers` + `Cities` (güncel il); ilk 20, pay paydası aralığın toplam cirosu |
+| `dbo.usp_GetCategoryMonthlySales` | `@StartDate, @EndDate` | `Year, Month, CategoryId, CategoryName, Revenue, UnitsSold, CategoryRank, CategoryRevenue, CategoryRevenueSharePct` | `Orders` + `OrderDetails` (Σ `Quantity × UnitPrice`) + `Products` + `Categories`; aralık cirosuna göre ilk 5 kategori, yalnız verili (ay, kategori) satırları |
+
+S2, S4, S5 ve S6 yeni prosedür istemedi (D119). Doğruluk: bağımsız referansla 6/6 hash ([F9_verify.txt](perf/results/F9_verify.txt)).
+
 Doğrulama hataları (`THROW`): 50701 tarih zorunlu · 50702 tarih sırası · 50703 aralık > 1.100 gün · 50704 il/durum zorunlu · 50705 durum 1–5 · 50706 PageSize ∉ {25, 50, 100} · 50707 PageNumber 1–100.000 · **F8:** 50713 D108 değişmezi (tarih sıralaması OrderId sırasıyla aynı olmalı) · 50720 sıralama beyaz listesi · 50721 tutar · 50722 arama · 50723 sipariş id · 50724 CSV sınırı · 50725 il.
 
-**Erişim (F4, [08_app_login.sql](../database/08_app_login.sql); F7'de +5, F8'de +4):** rol `app_salespulse_reader` = yalnız bu **13** prosedürde `EXECUTE` (F4'ün 4'ü + F7'nin 5'i + F8'in 4'ü; fonksiyonda izin yok; F7/F8 izinleri yalnız bu role verildi, yeni login/kullanıcı yok); dbo şemasında `INSERT/UPDATE/DELETE/ALTER` **DENY**; tablolara doğrudan `SELECT` yok (prosedürler sahiplik zinciriyle okur). Login `salespulse_app` onay bekliyor (D52).
+**Erişim (F4, [08_app_login.sql](../database/08_app_login.sql); F7'de +5, F8'de +4, F9-A'da +2):** rol `app_salespulse_reader` = yalnız bu **15** prosedürde `EXECUTE` (F4'ün 4'ü + F7'nin 5'i + F8'in 4'ü + F9-A'nın 2'si; fonksiyonda izin yok; F7/F8 izinleri yalnız bu role verildi, yeni login/kullanıcı yok); dbo şemasında `INSERT/UPDATE/DELETE/ALTER` **DENY**; tablolara doğrudan `SELECT` yok (prosedürler sahiplik zinciriyle okur). Login `salespulse_app` onay bekliyor (D52).
 
 ## 7. Çalıştırma
 

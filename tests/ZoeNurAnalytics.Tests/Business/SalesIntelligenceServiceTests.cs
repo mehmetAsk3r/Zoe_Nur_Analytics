@@ -10,8 +10,8 @@ public class SalesIntelligenceServiceTests
 {
     private static readonly DateRangeRequest Year2025 = new() { StartDate = new(2025, 1, 1), EndDate = new(2025, 12, 31) };
 
-    private static SalesIntelligenceService CreateService(FakeSalesIntelligenceRepository repository) =>
-        new(repository, NullLogger<SalesIntelligenceService>.Instance);
+    private static SalesIntelligenceService CreateService(FakeSalesIntelligenceRepository repository, FakeDashboardRepository? dashboard = null) =>
+        new(repository, dashboard ?? new FakeDashboardRepository(), NullLogger<SalesIntelligenceService>.Instance);
 
     [Fact]
     public async Task GetTopCategoriesAsync_PassesDatesAndCancellationToken_ToRepository()

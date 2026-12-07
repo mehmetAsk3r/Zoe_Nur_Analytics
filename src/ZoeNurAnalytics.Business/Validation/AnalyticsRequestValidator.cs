@@ -1,6 +1,7 @@
 using System.Globalization;
 using ZoeNurAnalytics.Entity.Common;
 using ZoeNurAnalytics.Entity.Orders;
+using ZoeNurAnalytics.Entity.SalesIntelligence;
 
 namespace ZoeNurAnalytics.Business.Validation;
 
@@ -72,35 +73,52 @@ internal static class AnalyticsRequestValidator
             request.PageNumber, request.PageSize);
     }
 
-    internal static ValidDateRange? CheckDateRange(DateRangeRequest request, List<ValidationFailure> failures)
+    /// <summary>F9 (S6): iki dönem ayrı ayrı, aynı kurallarla; bütün hatalar birlikte döner.</summary>
+    public static (ValidDateRange Current, ValidDateRange Comparison) ValidatePeriodComparison(PeriodComparisonRequest request)
     {
-        if (request.StartDate is null)
+        ArgumentNullException.ThrowIfNull(request);
+
+        var failures = new List<ValidationFailure>();
+        var current = CheckDateRange(request, failures);
+        var comparison = CheckDateRange(request.CompareStartDate, request.CompareEndDate,
+            nameof(request.CompareStartDate), nameof(request.CompareEndDate), "Karşılaştırma dönemi: ", failures);
+        ThrowIfAny(failures);
+        return (current!.Value, comparison!.Value);
+    }
+
+    internal static ValidDateRange? CheckDateRange(DateRangeRequest request, List<ValidationFailure> failures) =>
+        CheckDateRange(request.StartDate, request.EndDate, nameof(request.StartDate), nameof(request.EndDate), "", failures);
+
+    private static ValidDateRange? CheckDateRange(
+        DateOnly? startDate, DateOnly? endDate, string startField, string endField, string prefix, List<ValidationFailure> failures)
+    {
+        if (startDate is null)
         {
-            failures.Add(new(nameof(request.StartDate), ValidationErrorCodes.DateRequired, "Başlangıç tarihi zorunludur."));
+            failures.Add(new(startField, ValidationErrorCodes.DateRequired, prefix + "Başlangıç tarihi zorunludur."));
         }
 
-        if (request.EndDate is null)
+        if (endDate is null)
         {
-            failures.Add(new(nameof(request.EndDate), ValidationErrorCodes.DateRequired, "Bitiş tarihi zorunludur."));
+            failures.Add(new(endField, ValidationErrorCodes.DateRequired, prefix + "Bitiş tarihi zorunludur."));
         }
 
-        if (request.StartDate is not { } start || request.EndDate is not { } end)
+        if (startDate is not { } start || endDate is not { } end)
         {
             return null;
         }
 
         if (start > end)
         {
-            failures.Add(new(nameof(request.EndDate), ValidationErrorCodes.DateOrder,
-                "Bitiş tarihi başlangıç tarihinden önce olamaz."));
+            failures.Add(new(endField, ValidationErrorCodes.DateOrder,
+                prefix + "Bitiş tarihi başlangıç tarihinden önce olamaz."));
             return null;
         }
 
         // SQL ile aynı ölçü: DATEDIFF(day, start, end) = gün numarası farkı.
         if (end.DayNumber - start.DayNumber > ValidationLimits.MaxRangeDays)
         {
-            failures.Add(new(nameof(request.EndDate), ValidationErrorCodes.DateRangeTooLong,
-                string.Format(Turkish, "Tarih aralığı en fazla {0:N0} gün olabilir.", ValidationLimits.MaxRangeDays)));
+            failures.Add(new(endField, ValidationErrorCodes.DateRangeTooLong,
+                prefix + string.Format(Turkish, "Tarih aralığı en fazla {0:N0} gün olabilir.", ValidationLimits.MaxRangeDays)));
             return null;
         }
 

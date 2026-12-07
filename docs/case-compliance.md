@@ -69,12 +69,12 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 
 | # | Case şartı | Durum | Faz | Kanıt (beklenen) |
 |---|---|---|---|---|
-| S1 | En yüksek ciro sağlayan 20 müşteri | 🎨 | F9 | Ekran + SP |
-| S2 | En çok satış yapılan şehirler | 🎨 | F9 | Ekran + sorgu |
-| S3 | Kategorilerin aylık performansı | 🎨 | F9 | Chart.js çoklu çizgi |
-| S4 | En yüksek gelir sağlayan ürünler | 🎨 | F9 | Ekran + sorgu |
-| S5 | Tekrar alışveriş yapan müşteri oranı | 🎨 | F9 | `HAVING COUNT(*) > 1` |
-| S6 | Tarih aralığı karşılaştırması | 🎨 | F9 | Ekran + sorgu |
+| S1 | En yüksek ciro sağlayan 20 müşteri | 🎨 | F9 | **Backend ✅ F9-A:** `usp_GetTopCustomers` → `GET /api/sales-intelligence/top-customers` (D117); bağımsız referansla hash 365d / tüm veri / Ocak 2025 eşleşti ([F9_verify.txt](perf/results/F9_verify.txt)); ekran F9-B |
+| S2 | En çok satış yapılan şehirler | 🎨 | F9 | **Backend mevcut (F7):** `usp_GetTopCities` → `GET /api/dashboard/top-cities`; F9-A'da yeni SQL gerekmedi; ekran F9-B |
+| S3 | Kategorilerin aylık performansı | 🎨 | F9 | **Backend ✅ F9-A:** `usp_GetCategoryMonthlySales` → `GET /api/sales-intelligence/category-trend` (ilk 5 kategori × verili aylar, D118); hash eşleşti, seri toplamı = kategori cirosu (test); ekran F9-B (Chart.js çoklu çizgi) |
+| S4 | En yüksek gelir sağlayan ürünler | 🎨 | F9 | **Backend mevcut (F7):** `usp_GetTopProducts` → `GET /api/dashboard/top-products`; ekran F9-B |
+| S5 | Tekrar alışveriş yapan müşteri oranı | 🎨 | F9 | **Backend mevcut (F4–F5):** `usp_GetRepeatCustomerRate` (`HAVING COUNT(*) > 1`) → `GET /api/sales-intelligence/repeat-customer-rate`; ekran F9-B |
+| S6 | Tarih aralığı karşılaştırması | 🎨 | F9 | **Backend ✅ F9-A:** `GET /api/sales-intelligence/period-comparison` — mevcut KPI + tekrar oranı SP'leri iki dönem için, değişim D86 kuralıyla, kapsam dışı dönemde değişim yazılmaz (D119); 2025 değerleri F3 referansıyla aynı (test); ekran F9-B |
 
 ### 5. Zorunlu teknik gereksinimler (§07)
 
@@ -85,13 +85,13 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | T3 | Parametrik sorgular | ✅ `DynamicParameters` + açık `DbType` (Date/Byte/Int32, SP imzasıyla birebir); dinamik SQL yok; SP'ler `CommandType.StoredProcedure` | F5 | `OrderRepository.cs` · [security.md](security.md) S1 |
 | T4 | JOIN | ✅ Uygulama yolunda: `usp_SearchOrders` (4 tablo) ve `usp_GetTopCategories` (4 tablo) Dapper ile çağrılıyor, sonuçlar F3 özetleriyle aynı (F5); F7: `usp_GetTopProducts` (4 tablo), `usp_GetTopCities` (2 tablo) | F3–F5, F7 | [database/queries/baseline/](../database/queries/baseline/) |
 | T5 | GROUP BY | ✅ Uygulama yolunda: `usp_GetDashboardKpis`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate` Dapper ile çağrılıyor; toplama SQL'de, C#'ta tekrarlanmıyor (F5); F7: ay, il, durum, ürün gruplamaları SQL'de | F3–F5, F7 | aynı |
-| T6 | HAVING | 🟡 Q04 ve `usp_GetRepeatCustomerRate` (`HAVING`, F3–F4); Dapper ile tüketim F5 ✅; uygulama ekranı F9 | F9 (tekrar alışveriş) | `Q04_RepeatCustomerRate.sql` · `05_procedures.sql` |
-| T7 | En az 3 anlamlı stored procedure | ✅ 4 SP (`usp_GetDashboardKpis`, `usp_SearchOrders`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate`); VERIFY 9/9, girdi doğrulaması 9/9, D aşaması ölçüldü · **F7: +5 SP** (toplam 9; [09_dashboard_procedures.sql](../database/09_dashboard_procedures.sql)), bağımsız referansla 49/49 | F4, F7 | [`05_procedures.sql`](../database/05_procedures.sql) · [performance.md](performance.md) §6.4 |
+| T6 | HAVING | 🟡 Q04 ve `usp_GetRepeatCustomerRate` (`HAVING`, F3–F4); Dapper ile tüketim F5 ✅; **F9-A:** dönem karşılaştırması aynı SP'yi iki dönem için kullanır (API ✅); uygulama ekranı F9-B | F9 (tekrar alışveriş) | `Q04_RepeatCustomerRate.sql` · `05_procedures.sql` |
+| T7 | En az 3 anlamlı stored procedure | ✅ 4 SP (`usp_GetDashboardKpis`, `usp_SearchOrders`, `usp_GetTopCategories`, `usp_GetRepeatCustomerRate`); VERIFY 9/9, girdi doğrulaması 9/9, D aşaması ölçüldü · **F7: +5 SP** (toplam 9; [09_dashboard_procedures.sql](../database/09_dashboard_procedures.sql)), bağımsız referansla 49/49 · **F9-A: +2 SP** (toplam 15; [11_sales_intelligence_procedures.sql](../database/11_sales_intelligence_procedures.sql)), bağımsız referansla 6/6 hash | F4, F7, F9 | [`05_procedures.sql`](../database/05_procedures.sql) · [performance.md](performance.md) §6.4 |
 | T8 | En az 3 sorgu ihtiyacına uygun indeks | ✅ 3 nihai indeks, her biri ölçülmüş bir sorguya hizmet eder (Q02 rowstore; Q01/Q03/Q04 columnstore ×2); 3 aday ölçülüp gerekçeyle reddedildi | F4 | [`04_indexes.sql`](../database/04_indexes.sql) · [performance.md](performance.md) §7 |
 | T9 | SQL tarafında OFFSET/FETCH veya keyset | ✅ `usp_SearchOrders` OFFSET/FETCH + deterministik sıralama; sayfa 1.000 = 18 ms (A: 275 ms); **F8:** `usp_ExploreOrders` aynı yöntemle, ekranda kullanılıyor | F4, F8 | `05_procedures.sql` |
 | T10 | Execution plan + sorgu süresi ölçümü | ✅ A–F aşamaları için gerçek planlar (`docs/perf/plans/`, 45 dosya) + her aşamada 5 vaka × 7 ölçüm (ham CSV) | F3, F4 | [performance.md](performance.md) §6 · [F4_comparison.csv](perf/results/F4_comparison.csv) |
 | T11 | Katmanlı yapı ve servis ayrımı | ✅ Entity (DTO/istek/enum) · DataAccess (3 repository, yalnız SQL/Dapper) · Business (3 servis, doğrulama + hata çevirisi, HTTP/SQL bağımlılığı yok) · DI kayıtları; `LayerDependencyTests` + `AssemblyDependencyTests` | F0, F5 | [architecture.md](architecture.md) |
-| T12 | 2M satır C#'a çekilip GroupBy ile raporlanmaz | 🟡 F5 kanıtı: repository'ler yalnız SP sonucunu okur (en fazla 100 satır / sayfa, 10 kategori, 1 KPI satırı); C#'ta `GroupBy`/`Where` yok. **F7:** yeni uçlar en fazla 12 ay / 10 il / 5 durum / 10 ürün satırı okur; WebUI'da toplama yok (D87, D90). **F8:** liste en fazla 100 satır, özet 1 satır, CSV satırları belleğe toplanmadan akıtılır. F9'da tarama sürer | F5–F9 | Her faz kod taraması |
+| T12 | 2M satır C#'a çekilip GroupBy ile raporlanmaz | 🟡 F5 kanıtı: repository'ler yalnız SP sonucunu okur (en fazla 100 satır / sayfa, 10 kategori, 1 KPI satırı); C#'ta `GroupBy`/`Where` yok. **F7:** yeni uçlar en fazla 12 ay / 10 il / 5 durum / 10 ürün satırı okur; WebUI'da toplama yok (D87, D90). **F8:** liste en fazla 100 satır, özet 1 satır, CSV satırları belleğe toplanmadan akıtılır. **F9-A:** yeni uçlar en fazla 20 müşteri / 5 kategori × ay satırı okur; dönem karşılaştırması 5 tek satırlık SP sonucunu birleştirir; C#'ta `GroupBy` yok (kategori serisi yalnız SQL'in verdiği satırları hizalar). F9-B'de tarama sürer | F5–F9 | Her faz kod taraması |
 
 ### 6. Performans çalışması ve teslim (§08)
 
@@ -110,6 +110,8 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 **F6.2 (04.12.2026):** madde durumları değişmedi (performans kararlılığı P1'in kanıtını güçlendirdi; yeni ekran yok).
 
 **F7 (04.12.2026):** G2, D6–D10, D12, D13 → ✅ · D11 → 🟡 (yalnız ciroya göre sıralama) · G1, V7, T4, T5, T7, T12 kanıtı genişledi (durum aynı).
+
+**F9-A (05.12.2026):** S1–S6'nın veri kaynakları ve API uçları hazır; durumları 🎨 kalır (ekran F9-B'de). T6, T7, T12, X-KPI1 kanıtı genişledi (durum aynı) → özet sayıları değişmedi.
 
 **Özet (04.12.2026, F8):** 62 madde · ✅ 45 (G2, G3, V1, V2, V3, V4, V5, V6, V8, V9, V10, V11, V12, D1, D2, D3, D5, D6, D7, D8, D9, D10, D12, D13, O1, O2, O3, O4, O5, O6, O7, T1, T2, T3, T4, T5, T7, T8, T9, T10, T11, P1, P3, P4, P5) · 🟡 7 (G1, V7, D4, D11, T6, T12, P2) · 🎨 6 · ❌ 4
 
@@ -131,7 +133,7 @@ Kaynak: *SalesPulse_Dapper_Case.pdf* (M&Y Yazılım Eğitim Akademi · 7. Proje 
 | X-DATA4 | Ciro ile Net Tahsilat ayrımı; iptal/iade tahsilat sayılmaz (D26) | 🟡 Şemada modellendi (`Payments.Status` + CHECK'ler, testli); sorgular F5 | F1, F5 | [database-schema.md](database-schema.md) §4 |
 | X-DATA5 | Şema script'i güvenli ve tekrar çalıştırılabilir; farklı yapıda durur | ✅ | F1 | 2. çalıştırma + 2 bozulma senaryosu |
 | X-DATA3 | Sentetik kişisel veri kuralı | ✅ E-posta CHECK + dağılım testi D22 (ihlal 0); telefon yok | F2 | `CK_Customers_Email_Synthetic` · tests/02 |
-| X-KPI1 | Ciro tanımı (R1) her ekranda tutarlı | 🟡 SQL düzeyinde kanıtlandı: Σ 30 kategori cirosu = Q01 cirosu (F3 VERIFY); **F7:** Σ 12 aylık trend cirosu = KPI cirosu (testle), il ve ürün payları aynı tanımla; **F8:** Sipariş Yönetimi tutarı `TotalAmount`'tur ve ekranda "Filtrelenen Hacim" olarak ciro değil diye etiketlenir (D116); F9 | F3, F7–F9 | perf/results/F3_A_verify.txt |
+| X-KPI1 | Ciro tanımı (R1) her ekranda tutarlı | 🟡 SQL düzeyinde kanıtlandı: Σ 30 kategori cirosu = Q01 cirosu (F3 VERIFY); **F7:** Σ 12 aylık trend cirosu = KPI cirosu (testle), il ve ürün payları aynı tanımla; **F8:** Sipariş Yönetimi tutarı `TotalAmount`'tur ve ekranda "Filtrelenen Hacim" olarak ciro değil diye etiketlenir (D116); **F9-A:** kategori ve müşteri payları aynı ciro tanımından (seri toplamı = kategori cirosu, pay = KPI cirosuna oran — entegrasyon testi), dönem karşılaştırması KPI ucunun rakamlarını kullanır; F9-B ekranı | F3, F7–F9 | perf/results/F3_A_verify.txt |
 | X-KPI2 | Başarılı Tamamlanma Oranı (R11) | ✅ **F8:** Teslim ÷ (Teslim + İade + İptal), payda 0 → boş; SQL özeti bağımsız referansla aynı | F8 | `OrderExplorerIntegrationTests` · `OrdersPageTests` |
 | X-DES1 | Tek token seti; Sales Intelligence yeniden boyanır | 🟡 Tek token seti ✅ (`tailwind.config.js` = D-B); Satış Analitiği iskeleti D-B bileşenleriyle; nihai ekran F9 | F6, F9 | [frontend.md](frontend.md) |
 | X-DES2 | Mobil: < 1024 px'te çekmece sidebar | ✅ 390 / 768 px'te çekmece, 1024 / 1440 / 1920 px'te sabit kenar çubuğu; yatay taşma 0 (gerçek Chrome); Esc, arka plan, odak tuzağı | F6 | [ui/f6/](ui/f6/) · tarayıcı raporu |

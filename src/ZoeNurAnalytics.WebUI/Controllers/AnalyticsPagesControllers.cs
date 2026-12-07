@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using ZoeNurAnalytics.WebUI.Models.ViewModels;
 using ZoeNurAnalytics.WebUI.Models.Orders;
 using ZoeNurAnalytics.WebUI.Services.Api;
@@ -129,8 +129,20 @@ public sealed class OrdersController : Controller
     }
 }
 
-/// <summary>Satış Analitiği / Sales Intelligence.</summary>
+/// <summary>Satış Analitiği / Sales Intelligence (F9). Ana dönem + karşılaştırma dönemi sorgu dizesinden okunur.</summary>
 public sealed class SalesIntelligenceController : Controller
 {
-    public IActionResult Index() => View(PageSkeletons.SalesIntelligence());
+    private readonly Services.SalesIntelligence.ISalesIntelligencePageService _pageService;
+
+    public SalesIntelligenceController(Services.SalesIntelligence.ISalesIntelligencePageService pageService) => _pageService = pageService;
+
+    public async Task<IActionResult> Index(
+        string? range, DateOnly? start, DateOnly? end,
+        string? compare, DateOnly? compareStart, DateOnly? compareEnd,
+        CancellationToken cancellationToken)
+    {
+        ModelState.Clear();
+        var model = await _pageService.BuildAsync(new Services.SalesIntelligence.SalesIntelligenceQuery(range, start, end, compare, compareStart, compareEnd), cancellationToken);
+        return View(model);
+    }
 }

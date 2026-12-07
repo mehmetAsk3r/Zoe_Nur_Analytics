@@ -1,0 +1,51 @@
+F9-A bağımsız referans doğrulaması (salt okunur) — 05.12.2026, MEHMET\SQLEXPRESS / ZoeNurAnalyticsDb
+Referans: müşteri cirosu kalem LineTotal toplamından, sıralar ROW_NUMBER ile, pay paydası ayrı skaler sorgudan; hash biçimi F7 ile aynı (CONCAT_WS '|', N'¶', SHA-256 UTF-16LE).
+
+== Referans sorgusu ==
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S1|365d|20|61902771.84|3F223A188870B9F70DF7BA54E8B2605F76FE7A2286E58AF66071050FF6685769
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S3|365d|60|4665180212.77|D61B7D02FAD7D23DB47C83BE34317EE37B3A4BA3BF7E554FFEC922B8E779A53E
+Tag|CaseName|Revenue
+---|--------|-------
+TOTAL|365d|7515908889.11
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S1|ALL|20|130368607.08|D16AB23D472D3D2B16622439254BFDE905B96BEC72E08D4EA6FF2F36A744A99C
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S3|ALL|180|13994770078.90|1823F8EB15F30600A2DF5FA92F19FB56155306C3DCA919FA208F8D43FA7F608F
+Tag|CaseName|Revenue
+---|--------|-------
+TOTAL|ALL|22551716309.10
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S1|JAN25|20|15347147.24|82E785293C5B7E7ADF29517F9590F7BADBC034E5CE204ED4A355374073931937
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S3|JAN25|5|282440159.88|8FB4CB013B654FE855B623794897BA256C04AAA4BE914EDB8DCDD26A3AB5DC42
+Tag|CaseName|Revenue
+---|--------|-------
+TOTAL|JAN25|447603207.50
+
+== Prosedür çıktısının hash'i (usp_GetTopCustomers / usp_GetCategoryMonthlySales) ==
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S1|365d|20|61902771.84|3F223A188870B9F70DF7BA54E8B2605F76FE7A2286E58AF66071050FF6685769
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S3|365d|60|4665180212.77|D61B7D02FAD7D23DB47C83BE34317EE37B3A4BA3BF7E554FFEC922B8E779A53E
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S1|ALL|20|130368607.08|D16AB23D472D3D2B16622439254BFDE905B96BEC72E08D4EA6FF2F36A744A99C
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S3|ALL|180|13994770078.90|1823F8EB15F30600A2DF5FA92F19FB56155306C3DCA919FA208F8D43FA7F608F
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S1|JAN25|20|15347147.24|82E785293C5B7E7ADF29517F9590F7BADBC034E5CE204ED4A355374073931937
+Tag|CaseName|Rows|SumRevenue|Sha256
+---|--------|----|----------|------
+S3|JAN25|5|282440159.88|8FB4CB013B654FE855B623794897BA256C04AAA4BE914EDB8DCDD26A3AB5DC42

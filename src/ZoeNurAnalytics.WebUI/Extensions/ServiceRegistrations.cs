@@ -1,8 +1,9 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using Microsoft.Extensions.Options;
 using ZoeNurAnalytics.WebUI.Services.Api;
 using ZoeNurAnalytics.WebUI.Services.Dashboard;
 using ZoeNurAnalytics.WebUI.Services.Orders;
+using ZoeNurAnalytics.WebUI.Services.SalesIntelligence;
 
 namespace ZoeNurAnalytics.WebUI.Extensions;
 
@@ -49,6 +50,10 @@ public static class ServiceRegistrations
         // F8: Sipariş Yönetimi — aynı API adresi ve zaman aşımı; kapsam önbelleği Genel Bakış ile ortak (D84).
         services.AddHttpClient<IOrdersApiClient, OrdersApiClient>(ConfigureApiClient);
         services.AddScoped<IOrdersPageService, OrdersPageService>();
+
+        // F9: Sales Intelligence - API client + sayfa servisi (Dashboard kapsam onbellegiyle ortak).
+        services.AddHttpClient<ISalesIntelligenceApiClient, SalesIntelligenceApiClient>(ConfigureApiClient);
+        services.AddScoped<ISalesIntelligencePageService, SalesIntelligencePageService>();
 
         return services;
     }

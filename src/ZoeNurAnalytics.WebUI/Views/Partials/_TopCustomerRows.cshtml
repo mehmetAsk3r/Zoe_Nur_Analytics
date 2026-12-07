@@ -1,0 +1,18 @@
+﻿@model IReadOnlyList<TopCustomerRowModel>
+@foreach (var row in Model)
+{
+    <tr class="hover:bg-slate-50/80 transition-colors h-11">
+        <td class="px-3 text-center font-mono text-slate-500">@row.Rank</td>
+        <td class="px-3">
+            <div class="font-semibold text-slate-800">@row.CustomerName</div>
+            <div class="text-[10px] font-mono text-slate-500">@row.CustomerNo</div>
+        </td>
+        <td class="px-3 text-slate-600 whitespace-nowrap">@row.Segment</td>
+        <td class="px-3 text-slate-600 whitespace-nowrap">@row.City</td>
+        <td class="px-3 text-right font-mono text-slate-700 whitespace-nowrap">@row.OrderCount</td>
+        <td class="px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap">@row.Revenue</td>
+        <td class="px-3 text-right font-mono text-slate-700 whitespace-nowrap">@row.AverageBasket</td>
+        <td class="px-3 text-right font-mono text-slate-700 whitespace-nowrap">@row.Share</td>
+        <td class="px-3 text-right font-mono text-slate-600 whitespace-nowrap">@row.LastOrderDate</td>
+    </tr>
+}

@@ -782,3 +782,33 @@ ara toplam, toplam = ara toplam − indirim + kargo (R1); CSV'nin ilk 100 satır
 
 Eşzamanlı CSV yükü (hız sınırı istemci başına 10/dk; bellek tahsisi yok — LOOP planında grant 0) · Release derlemesi · soğuk önbellek ·
 Sipariş sayfasının F7.1'deki FCP sorusu (TD19 b) için dönüşümlü A/B tekrarlanmadı; bu fazda TTFB/DCL/load ve CLS ölçüldü.
+
+## 15. F9-A — Sales Intelligence: yeni prosedürler ve dönem karşılaştırması · 05.12.2026
+
+### 15.1 Yöntem
+
+Şarjda (BatteryStatus 2), `MEHMET\SQLEXPRESS`, ADO.NET `SqlCommand` (StoredProcedure, `date` parametreleri), **1 ısınma + 7 koşu**, medyan; mantıksal okuma `STATISTICS IO`'dan; bellek tahsisi `sys.dm_exec_query_stats` (`last_grant_kb`, `last_used_grant_kb`, `last_spills`). Önbellek temizlenmedi. Her senaryoda 7 koşunun sonuç hash'i tek (kararlı). Ham veri: [F9_sql_runs.csv](perf/results/F9_sql_runs.csv) · özet [F9_sql_summary.csv](perf/results/F9_sql_summary.csv). Aralıklar: 365d = 2025 · YTD = 01.01–30.11.2026 · ALL = 01.12.2023–30.11.2026.
+
+### 15.2 Sonuçlar (medyan ms · en kötü ms · mantıksal okuma · satır)
+
+| Prosedür | 365d | YTD | ALL | Hedef (F7 mantığı) |
+|---|---|---|---|---|
+| `usp_GetTopCustomers` (yeni) | 48,7 · 51,0 · 4.365 · 20 | 46,0 · 48,1 · 2.135 · 20 | 99,7 · 100,7 · 4.365 · 20 | 500 ms ✅ |
+| `usp_GetCategoryMonthlySales` (yeni) | 179,7 · 213,7 · 6.269 · 60 | 168,9 · 172,0 · 4.896 · 55 | 436,7 · 443,4 · 6.269 · 180 | 500 ms ✅ (ALL hedef dışı, TD17) |
+| `usp_GetDashboardKpis` (mevcut) | 30,0 · 37,2 · 4.251 | 27,8 · 28,6 · 2.023 | 84,7 · 86,4 · 4.251 | — |
+| `usp_GetRepeatCustomerRate` (mevcut) | 23,4 · 24,8 · 3.271 | 21,3 · 23,4 · 1.557 | 52,5 · 54,9 · 3.271 | — |
+| `usp_GetDataCoverage` (mevcut) | 10,1 · 10,9 · 2.611 | — | — | — |
+
+**Bellek tahsisi (365d, istenen / kullanılan):** kategori aylık **275 / 28 MB** (en çok kullanılan 85 MB), ilk 20 müşteri **95 / 10 MB** (en çok 21 MB); spill 0, DOP 1. `OPTIMIZE FOR UNKNOWN` tahsisi ortalama yoğunluğa göre sabitliyor — TD18'in kalıbı (Q09 288 MB ile aynı sınıf). İpucu (`MAX_GRANT_PERCENT`) **eklenmedi**: prosedür gövdesi değişikliği onay ister; TD18'e not düşüldü.
+
+### 15.3 Dönem karşılaştırması (S6)
+
+Yeni SQL yok. Bir istek 5 SP çağırır (iki dönem × KPI + tekrar oranı, bir kez veri kapsamı), Business'ta **paralel**. 365d + 365d için SQL düzeyinde sıralı toplam ≈ 10 + 2 × 30 + 2 × 23 ≈ **116 ms**, istenen tahsis ≈ 2 × 29 + 2 × 15 + 5 ≈ **93 MB** (karşılaştırma dönemi 2025 değerleriyle tahmin; 2024 ayrıca ölçülmedi). Paralel duvar süresi ve HTTP süresi **ölçülmedi**.
+
+### 15.4 Mevcut performansın korunması
+
+Katalog önce/sonra (SHA-256): mevcut 13 prosedür + `ufn_FilterOrders` tanımı ve 13 izin aynı; satır sayıları (2.000.000 sipariş · 3.614.558 kalem · 100.000 müşteri) ve 4 ana tablodaki indeks sayısı (11) aynı — fark yalnız 2 yeni tanım + 2 izin. Mevcut prosedürlerin planı değişmedi; yukarıdaki mevcut SP süreleri yalnız S6'nın maliyetini göstermek için ölçüldü.
+
+### 15.5 Ölçülmeyenler
+
+HTTP/uçtan uca süre · eşzamanlı yük (F9-B ekranı açılış başına isteği büyütecek; TD18) · soğuk önbellek · Release derlemesi.

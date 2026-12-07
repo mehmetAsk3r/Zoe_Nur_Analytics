@@ -1,22 +1,180 @@
-@model SalesIntelligencePageViewModel
+﻿@model SalesIntelligencePageViewModel
 @*
-    Satış Analitiği — F6 İSKELETİ (Stitch S-B, D-B token'larıyla). Nihai ekran F9'da.
+    Satış Analitiği — F9 (S1-S6). Veri: SalesIntelligencePageService -> API.
+    Razor'da iş kuralı yok; metin/sınıf/veri view model'den gelir. Sahte veri yok.
 *@
 <partial name="_PageHeader" model="Model.Header" />
 
-<partial name="_FilterBar" model="Model.Filter" />
+<partial name="_DataNotice" model="Model.Notice" />
 
-<section class="zn-stagger-inner grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-label="Karşılaştırmalı göstergeler">
+<section class="zn-stagger-inner grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-label="Ana göstergeler">
     @foreach (var kpi in Model.Kpis)
     {
         <partial name="_KpiCard" model="kpi" />
     }
 </section>
 
-<div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
-    <partial name="_ChartContainer" model="Model.PeriodComparison" />
-    <partial name="_TableContainer" model="Model.TopCategories" />
-</div>
+<section class="zn-card bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/60 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" aria-label="Karşılaştırma dönemi filtresi">
+    <div class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-base font-bold text-on-surface">Karşılaştırma Dönemi</h2>
+                <p class="text-xs text-on-surface-variant">Ana dönem: @Model.Header.GlobalFilter?.RangeLabel · Karşılaştırma: @Model.ComparisonFilter.RangeLabel</p>
+            </div>
+            @if (Model.ComparisonFilter.Error is not null)
+            {
+                <span class="text-xs font-semibold px-2 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200">@Model.ComparisonFilter.Error</span>
+            }
+        </div>
+
+        <div class="flex flex-wrap gap-2" aria-label="Karşılaştırma dönemi seçenekleri">
+            @foreach (var preset in Model.ComparisonFilter.Presets.Where(p => p.Key != "custom"))
+            {
+                var route = new Dictionary<string, string>
+                {
+                    ["range"] = Model.Header.GlobalFilter?.ActiveKey ?? "ytd",
+                    ["compare"] = preset.Key
+                };
+                if (Model.Header.GlobalFilter?.CustomActive == true)
+                {
+                    if (Model.Header.GlobalFilter.CustomStart is not null) route["start"] = Model.Header.GlobalFilter.CustomStart;
+                    if (Model.Header.GlobalFilter.CustomEnd is not null) route["end"] = Model.Header.GlobalFilter.CustomEnd;
+                }
+                var cls = preset.IsActive
+                    ? "px-3 py-1.5 rounded-lg text-sm font-semibold bg-primary text-white shadow-sm"
+                    : "px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors";
+                <a asp-controller="SalesIntelligence" asp-action="Index" asp-all-route-data="@route" class="@cls">@preset.Label</a>
+            }
+        </div>
+
+        <details class="group" @(Model.ComparisonFilter.CustomActive ? "open" : "")>
+            <summary class="cursor-pointer text-sm font-medium text-slate-700 hover:text-primary select-none">Özel karşılaştırma dönemi</summary>
+            <form method="get" asp-controller="SalesIntelligence" asp-action="Index" class="mt-3 flex flex-col sm:flex-row gap-3 items-end">
+                <input type="hidden" name="range" value="@(Model.Header.GlobalFilter?.ActiveKey ?? "ytd")" />
+                @if (Model.Header.GlobalFilter?.CustomActive == true)
+                {
+                    <input type="hidden" name="start" value="@Model.Header.GlobalFilter.CustomStart" />
+                    <input type="hidden" name="end" value="@Model.Header.GlobalFilter.CustomEnd" />
+                }
+                <input type="hidden" name="compare" value="custom" />
+                <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">
+                    <span>Başlangıç</span>
+                    <input type="date" name="compareStart" value="@Model.ComparisonFilter.CustomStart" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-white" />
+                </label>
+                <label class="flex flex-col gap-1 text-xs font-medium text-slate-600">
+                    <span>Bitiş</span>
+                    <input type="date" name="compareEnd" value="@Model.ComparisonFilter.CustomEnd" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-white" />
+                </label>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:opacity-90 transition">Uygula</button>
+            </form>
+        </details>
+    </div>
+</section>
+
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-5" aria-label="Dönem karşılaştırması">
+    <div class="xl:col-span-7 flex flex-col">
+        <partial name="_ChartContainer" model="Model.CategoryComparisonChart" />
+    </div>
+    <div class="xl:col-span-5 flex flex-col">
+        <section class="zn-card bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/60 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col h-full" data-state="@Model.PeriodComparison.State" aria-busy="false" aria-labelledby="si-cmp-title">
+            <partial name="_SectionLoading" />
+            <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <h3 id="si-cmp-title" class="text-base font-bold text-on-surface">@Model.PeriodComparison.Title</h3>
+                    <p class="text-xs text-on-surface-variant">@Model.PeriodComparison.Subtitle</p>
+                </div>
+            </div>
+            @if (Model.PeriodComparison.State == ComponentState.Ready)
+            {
+                <div class="mt-3 text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1">
+                    <span><span class="font-semibold text-slate-700">Ana dönem:</span> @Model.PeriodComparison.CurrentLabel</span>
+                    <span><span class="font-semibold text-slate-700">Karşılaştırma:</span> @Model.PeriodComparison.ComparisonLabel</span>
+                </div>
+                <div class="mt-4 overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-xs text-slate-500 border-b border-slate-100">
+                                <th class="py-2 pr-2 font-semibold">Metrik</th>
+                                <th class="py-2 pr-2 font-semibold text-right">Ana Dönem</th>
+                                <th class="py-2 pr-2 font-semibold text-right">Karşılaştırma</th>
+                                <th class="py-2 font-semibold text-right">Değişim</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.PeriodComparison.Rows)
+                            {
+                                <tr class="border-b border-slate-50 last:border-0">
+                                    <td class="py-2 pr-2 text-slate-700 font-medium">@row.Label</td>
+                                    <td class="py-2 pr-2 text-right font-mono text-slate-900">@row.CurrentValue</td>
+                                    <td class="py-2 pr-2 text-right font-mono text-slate-600">@row.ComparisonValue</td>
+                                    <td class="py-2 text-right font-semibold @row.ChangeToneClass whitespace-nowrap" title="@row.ChangeTitle">
+                                        @if (row.ChangeIcon is not null)
+                                        {
+                                            <span class="material-symbols-rounded text-[14px] align-middle mr-0.5" aria-hidden="true">@row.ChangeIcon</span>
+                                        }
+                                        @(row.ChangeText ?? "—")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.PeriodComparison.Notes.Count > 0)
+                {
+                    <ul class="mt-3 space-y-1 text-[11px] text-slate-500 list-disc pl-4">
+                        @foreach (var note in Model.PeriodComparison.Notes)
+                        {
+                            <li>@note</li>
+                        }
+                    </ul>
+                }
+            }
+            else
+            {
+                <partial name="_ComponentState" model="(Model.PeriodComparison.State, Model.PeriodComparison.StateMessage)" />
+            }
+        </section>
+    </div>
+</section>
+
+<partial name="_ChartContainer" model="Model.CategoryTrend" />
+
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-5" aria-label="Müşteri ve tekrar alışveriş">
+    <div class="xl:col-span-8 flex flex-col min-w-0">
+        <partial name="_TableContainer" model="Model.TopCustomers" />
+    </div>
+    <div class="xl:col-span-4 flex flex-col">
+        <section class="zn-card bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/60 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col h-full" data-state="@Model.RepeatRate.State" aria-busy="false" aria-labelledby="si-repeat-title">
+            <partial name="_SectionLoading" />
+            <div class="pb-3 border-b border-slate-100">
+                <h3 id="si-repeat-title" class="text-base font-bold text-on-surface">@Model.RepeatRate.Title</h3>
+                <p class="text-xs text-on-surface-variant">Seçili ana dönemde müşteri sadakati özeti</p>
+            </div>
+            @if (Model.RepeatRate.State == ComponentState.Ready)
+            {
+                <div class="mt-5 flex items-end gap-2">
+                    <span class="text-4xl font-extrabold text-primary tracking-tight">@Model.RepeatRate.RateText</span>
+                    <span class="text-sm text-slate-500 mb-1">tekrar alışveriş</span>
+                </div>
+                <dl class="mt-5 space-y-3 text-sm">
+                    <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Satın alan müşteri</dt><dd class="font-mono font-semibold text-slate-800">@Model.RepeatRate.PurchasingCustomersText</dd></div>
+                    <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Tekrar eden müşteri</dt><dd class="font-mono font-semibold text-emerald-700">@Model.RepeatRate.RepeatCustomersText</dd></div>
+                    <div class="flex items-center justify-between gap-3"><dt class="text-slate-500">Tek siparişli müşteri</dt><dd class="font-mono font-semibold text-slate-700">@Model.RepeatRate.SingleOrderCustomersText</dd></div>
+                </dl>
+                @if (Model.RepeatRate.Note is not null)
+                {
+                    <p class="mt-4 text-[11px] text-slate-500 leading-relaxed">@Model.RepeatRate.Note</p>
+                }
+            }
+            else
+            {
+                <partial name="_ComponentState" model="(Model.RepeatRate.State, Model.RepeatRate.StateMessage)" />
+            }
+        </section>
+    </div>
+</section>
+
+<partial name="_TableContainer" model="Model.TopCategories" />
 
 @section Scripts {
     <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
