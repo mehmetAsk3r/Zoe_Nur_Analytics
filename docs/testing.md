@@ -3,15 +3,15 @@
 ## Çalıştırma
 
 ```powershell
-dotnet test ZoeNurAnalytics.sln                                                        # hepsi (716) — veritabanı gerekir
-dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # birim + mimari + HTTP + WebUI + DB betikleri (638), DB gerekmez
+dotnet test ZoeNurAnalytics.sln                                                        # tam paket (F10-B2.1: 724/724) — veritabanı gerekir
+dotnet test ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # birim + mimari + HTTP + WebUI + DB betikleri — DB gerekmez
 dotnet test ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, yalnız okuma (75)
 dotnet test ZoeNurAnalytics.sln --filter "Category=Performance"                         # Dapper + HTTP + F7 sayfa/eşzamanlılık süresi (3) — TEK BAŞINA çalıştırın
 dotnet test ZoeNurAnalytics.sln --filter "FullyQualifiedName~SystemApiClientTests"     # tek sınıf
 ```
 
 - Birim ve mimari testleri veritabanına ve ağa çıkmaz. `HttpClient` testleri `HttpMessageHandler` stub'ı, servis testleri elle yazılmış sahte repository'ler kullanır (mock kütüphanesi yok).
-- **Veritabanı testleri** (D60): bağlantı API User Secrets'taki `ConnectionStrings:ZoeNurAnalyticsDb`'den (ya da `ConnectionStrings__ZoeNurAnalyticsDb` ortam değişkeninden) okunur; yalnız `ZoeNurAnalyticsDb` kabul edilir. Bağlantı yoksa ya da başka veritabanını gösteriyorsa testler **kırmızı** olur — atlanmış ya da başarılı görünmez. Yalnız okuma yapılır (13 SP + katalog sorguları: kolon sözleşmesi, izinler, bellek tahsisi DMV'leri).
+- **Veritabanı testleri** (D60): bağlantı API User Secrets'taki `ConnectionStrings:ZoeNurAnalyticsDb`'den (ya da `ConnectionStrings__ZoeNurAnalyticsDb` ortam değişkeninden) okunur; yalnız `ZoeNurAnalyticsDb` kabul edilir. Bağlantı yoksa ya da başka veritabanını gösteriyorsa testler **kırmızı** olur — atlanmış ya da başarılı görünmez. Yalnız okuma yapılır (16 SP + katalog sorguları: kolon sözleşmesi, izinler, bellek tahsisi DMV'leri).
 - Ölçüm testi sayı raporlanacaksa yine **tek başına** çalıştırılır (makine yükü). F6.2'den önce tam pakette boş/ters aralıklı bir test önce koşunca plan bozuluyordu (TD15; paket 3 dk 40 sn sürüyordu); `OPTIMIZE FOR UNKNOWN` sonrası paket **~10 sn** ([performance.md](performance.md) §11). F7'de ölçüm testleri dahil tam paket **1 dk 38 sn** (F7 ölçümü ~1 dk 21 sn; `ZOENUR_F7_PERF_OUTPUT` ortam değişkeni verilirse ham CSV'leri yazar).
 - **HTTP testleri** (F5b, D67): API test içinde gerçek Kestrel ile `127.0.0.1:0`'da, uygulamanın kendi `AddApiServices` + `UseApiPipeline` koduyla başlar (`Api/TestApiHost.cs`); yeni NuGet paketi yok. Veritabanı gerektirmeyen HTTP testlerinde Business servisleri gerçek, repository'ler test çiftidir. SQL Server servisi hiçbir testte durdurulmaz.
 
@@ -289,7 +289,7 @@ Ham sonuç: [ui/f8/browser-validation.json](ui/f8/browser-validation.json) · [u
 
 Önceki 675 testten **hiçbiri gevşetilmedi**; tek uyarlama: `SalesIntelligenceService` kurucusu `IDashboardRepository` aldı → `SalesIntelligenceServiceTests` test çiftini geçirir (iddialar aynı). Test çiftleri genişledi (`FakeRepositories.cs`: dönem başına KPI/tekrar oranı, hata fırlatma, çağrı aralıkları).
 
-675 + 41 = **716** (listeden sayıldı). DB gerektirmeyen: 638 · entegrasyon 75 · ölçüm 3.
+675 + 41 = **716** (F9-A tarihsel koşusu; listeden sayıldı). F10-B2.1 tam koşusu: **724/724**, 0 skip.
 
 | Dosya | Test | Doğruladığı |
 |---|---|---|
@@ -305,3 +305,27 @@ Koşunun yakaladığı test hatası: statik betik testi `PRINT` mesajındaki "EX
 ### F9-A SQL öz-sınaması
 
 `database/11_sales_intelligence_procedures.sql` `-v SelfTest=1`: geçici `WITHOUT LOGIN` kullanıcıyla: 2 yeni SP'de EXECUTE (2) · ters aralık → 50702 (1) · > 1.100 gün → 50703 (1) · `dbo.Customers`'a doğrudan SELECT → 229 (1) — **5 / 5**. Kullanıcı sonunda silinir.
+
+## F10-B1 eklemeleri (07.12.2026)
+
+Case D11 için mevcut `usp_GetTopProducts` ve ciro sıralaması değiştirilmedi; bağımsız `usp_GetTopProductsByUnits` + API + Dashboard tablosu eklendi.
+
+| Doğrulama | Sonuç |
+|---|---|
+| `database/12_top_products_by_units.sql` `SelfTest=1` | **3/3**: EXECUTE, ters tarih 50702, doğrudan tablo SELECT reddi 229 |
+| İlgili DB'siz testler (`DashboardF7ServiceTests`, `DashboardF7ApiTests`, `DashboardPageTests`, `DashboardModelTests`, `DatabaseScriptTests`) | **116/116** |
+| Gerçek DB `DashboardF7IntegrationTests` | **14/14**; bağımsız referans sorgusu ile adet sırası, R1 ciro ve ciro payı birebir |
+
+F10-B1 sırasında F9 gerçek Chrome doğrulaması ve tam test paketi çalıştırılmadı; bu kapı F10-B2.1'de tamamlandı ve aşağıdaki kanıtla matrise işlendi.
+
+## F10-B2.1 eklemeleri (07.12.2026)
+
+| Doğrulama | Sonuç |
+|---|---|
+| Temiz build | **0 hata / 0 uyarı** |
+| Tam otomatik regresyon | **724/724 geçti**, 0 skip |
+| Gerçek Chrome / hareket ve responsive | **75/75**; 5 çözünürlük, 10/10 Dashboard bölümü, grafik, filtre, animasyon, klavye ve hareketi azaltma |
+| Chrome güvenlik/ağ | CSP ihlali 0, konsol/JS hatası 0, başarısız ağ isteği 0, dış istek 0 |
+| Sales Intelligence + D11 özel doğrulaması | S1–S6 içerik/Ready, D11 10 satır, filtreler ve 5 responsive görünüm: `docs/ui/f10-b2/` |
+| D11 SQL ölçümü | 1 ısınma + 7 ölçüm; medyan 101,869 ms; `docs/perf/results/F10B2_d11_sql_*` |
+| D4 | Arama/bildirim/profil üst barda; arama/bildirim açıkça pasif, profil “Yerel kullanıcı”; orijinal Case görsel şartı ✅ |

@@ -196,6 +196,7 @@ public class DashboardModelTests
 
         Assert.All(page.Kpis, k => Assert.Equal(ComponentState.Unavailable, k.State));
         Assert.Equal(ComponentState.Unavailable, page.Products.State);
+        Assert.Equal(ComponentState.Unavailable, page.ProductsByUnits.State);
         Assert.Null(page.Notice.CoverageText);
     }
 

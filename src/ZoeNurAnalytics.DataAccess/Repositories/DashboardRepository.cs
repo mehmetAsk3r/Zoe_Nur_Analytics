@@ -12,6 +12,7 @@ public sealed class DashboardRepository : IDashboardRepository
     private const string TopCitiesProcedure = "dbo.usp_GetTopCities";
     private const string StatusDistributionProcedure = "dbo.usp_GetOrderStatusDistribution";
     private const string TopProductsProcedure = "dbo.usp_GetTopProducts";
+    private const string TopProductsByUnitsProcedure = "dbo.usp_GetTopProductsByUnits";
 
     private readonly StoredProcedureRunner _runner;
 
@@ -89,16 +90,34 @@ public sealed class DashboardRepository : IDashboardRepository
         var rows = await _runner.QueryAsync<ProductRow>(
             TopProductsProcedure, StoredProcedureRunner.DateRange(startDate, endDate), cancellationToken);
 
-        return rows.Select(r => new TopProductDto(
+        return rows.Select(ToTopProduct).ToList();
+    }
+
+    public async Task<IReadOnlyList<TopProductByUnitsDto>> GetTopProductsByUnitsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+    {
+        var rows = await _runner.QueryAsync<ProductRow>(
+            TopProductsByUnitsProcedure, StoredProcedureRunner.DateRange(startDate, endDate), cancellationToken);
+
+        return rows.Select(ToTopProductByUnits).ToList();
+    }
+
+    private static TopProductDto ToTopProduct(ProductRow r) => new(
                 r.ProductId,
                 r.Sku,
                 r.ProductName,
                 r.CategoryName,
                 RowValue.Required(r.UnitsSold, nameof(r.UnitsSold)),
                 RowValue.Required(r.Revenue, nameof(r.Revenue)),
-                RowValue.Required(r.RevenueSharePct, nameof(r.RevenueSharePct))))
-            .ToList();
-    }
+                RowValue.Required(r.RevenueSharePct, nameof(r.RevenueSharePct)));
+
+    private static TopProductByUnitsDto ToTopProductByUnits(ProductRow r) => new(
+        r.ProductId,
+        r.Sku,
+        r.ProductName,
+        r.CategoryName,
+        RowValue.Required(r.UnitsSold, nameof(r.UnitsSold)),
+        RowValue.Required(r.Revenue, nameof(r.Revenue)),
+        RowValue.Required(r.RevenueSharePct, nameof(r.RevenueSharePct)));
 
     // Satır sınıfları: SQL'in bildirdiği tipler ve null olabilirlik (sys.dm_exec_describe_first_result_set).
 

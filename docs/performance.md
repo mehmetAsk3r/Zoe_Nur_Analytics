@@ -783,7 +783,7 @@ ara toplam, toplam = ara toplam − indirim + kargo (R1); CSV'nin ilk 100 satır
 Eşzamanlı CSV yükü (hız sınırı istemci başına 10/dk; bellek tahsisi yok — LOOP planında grant 0) · Release derlemesi · soğuk önbellek ·
 Sipariş sayfasının F7.1'deki FCP sorusu (TD19 b) için dönüşümlü A/B tekrarlanmadı; bu fazda TTFB/DCL/load ve CLS ölçüldü.
 
-## 15. F9-A — Sales Intelligence: yeni prosedürler ve dönem karşılaştırması · 05.12.2026
+## 15. F9-A/F9-B — Sales Intelligence: prosedürler, dönem karşılaştırması ve ekran doğrulaması · 07.12.2026
 
 ### 15.1 Yöntem
 
@@ -811,4 +811,10 @@ Katalog önce/sonra (SHA-256): mevcut 13 prosedür + `ufn_FilterOrders` tanımı
 
 ### 15.5 Ölçülmeyenler
 
-HTTP/uçtan uca süre · eşzamanlı yük (F9-B ekranı açılış başına isteği büyütecek; TD18) · soğuk önbellek · Release derlemesi.
+HTTP/uçtan uca süre · eşzamanlı yük (F9-B ekranı açılış başına isteği büyütür; TD18) · soğuk önbellek · Release derlemesi.
+
+### 15.6 F10-B2.1 ekran ve D11 kanıtı
+
+Gerçek Chrome doğrulaması 5 çözünürlükte Sales Intelligence için S1–S6 bölümlerinin `Ready` durumunu, iki Chart.js grafiğini, filtreleri ve D4 pasif öğelerini doğruladı; yatay taşma, CSP ihlali, konsol/JS hatası ve dış ağ isteği 0'dır. Ham rapor ve ekran görüntüleri [`docs/ui/f10-b2/`](ui/f10-b2/) altındadır. Bu çalışma eşzamanlı yük veya uçtan uca performans testi değildir.
+
+D11 `usp_GetTopProductsByUnits` için 2025 aralığında 1 ısınma + 7 ölçüm yapıldı: minimum 100,841 ms, medyan 101,869 ms, maksimum 106,824 ms. Ham koşular [`F10B2_d11_sql_runs.csv`](perf/results/F10B2_d11_sql_runs.csv), özet [`F10B2_d11_sql_summary.txt`](perf/results/F10B2_d11_sql_summary.txt) dosyasındadır.

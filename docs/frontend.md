@@ -63,9 +63,9 @@ _Layout.cshtml
 
 | Sayfa | Rota | İçerik (F6) | Veri |
 |---|---|---|---|
-| Genel Bakış | `/` (`Dashboard/Index`) | Başlık + tarih filtresi · veri notu · 4 KPI · 12 aylık trend · ilk 10 kategori · ilk 10 il · durum halkası · ilk 10 ürün (§8) | **Canlı (F7)** |
+| Genel Bakış | `/` (`Dashboard/Index`) | Başlık + tarih filtresi · veri notu · 4 KPI · 12 aylık trend · ilk 10 kategori · ilk 10 il · durum halkası · ciroya göre ve adede göre ilk 10 ürün (§8) | **Canlı (F7/F10-B1)** |
 | Sipariş Yönetimi | `/Orders` | Başlık · filtre çubuğu + çipler · 4 özet kartı · sıralanabilir tablo + sayfalama · detay çekmecesi · CSV (§10) | **Canlı (F8)** |
-| Satış Analitiği | `/SalesIntelligence` | Başlık · S-B filtre çubuğu (pasif) · 4 KPI · dönem grafiği · ilk 10 kategori | F9 |
+| Satış Analitiği | `/SalesIntelligence` | Başlık · ana/karşılaştırma dönem filtresi · 4 KPI · dönem grafiği · ilk 20 müşteri · ilk 10 şehir · ilk 10 ürün · ilk 10 kategori · tekrar oranı | **Canlı + F10-B2.1 Chrome kanıtı** ([ui/f10-b2/](ui/f10-b2/)) |
 | Sistem Durumu | `/Home` | API bağlantı kontrolü (F0.3) | Canlı (ping) |
 | Bileşen Kataloğu | `/Components` | Bileşen durumları + çekmece — **yalnız Development** (Prod 404) | — |
 

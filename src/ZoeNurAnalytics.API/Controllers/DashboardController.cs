@@ -126,4 +126,22 @@ public sealed class DashboardController : ControllerBase
     {
         return Ok(await _dashboardService.GetTopProductsAsync(request, cancellationToken));
     }
+
+    /// <summary>Satış adedine göre ilk 10 ürün: satış adedi, ciro ve ciro payı.</summary>
+    /// <remarks>
+    /// Kaynak: <c>dbo.usp_GetTopProductsByUnits</c>. Sıralama satış adedi azalan, eşitlikte ürün no.
+    /// Ciro = Σ LineTotal (R1); iptal/iade hariç. Mevcut ciro sıralaması bu uçtan bağımsızdır.
+    ///
+    /// Örnek: <c>GET /api/dashboard/top-products-by-units?startDate=2025-01-01&amp;endDate=2025-12-31</c>
+    /// </remarks>
+    /// <response code="200">En fazla 10 ürün.</response>
+    /// <response code="400">Tarih eksik, ters ya da 1.100 günden uzun.</response>
+    /// <response code="503">Veritabanına bağlanılamadı.</response>
+    /// <response code="504">Sorgu zaman aşımına uğradı.</response>
+    [HttpGet("top-products-by-units")]
+    [ProducesResponseType<IReadOnlyList<TopProductByUnitsDto>>(StatusCodes.Status200OK, "application/json")]
+    public async Task<ActionResult<IReadOnlyList<TopProductByUnitsDto>>> GetTopProductsByUnits([FromQuery] DateRangeRequest request, CancellationToken cancellationToken)
+    {
+        return Ok(await _dashboardService.GetTopProductsByUnitsAsync(request, cancellationToken));
+    }
 }

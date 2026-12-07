@@ -146,6 +146,34 @@ public class DatabaseScriptTests
     }
 
     [Fact]
+    public void ProductUnitsScript_AddsIndependentReadOnlyRanking_WithoutChangingRevenueRules()
+    {
+        var code = Code(RepoFile("database", "12_top_products_by_units.sql"));
+        var body = Regex.Split(code, @"CREATE\s+OR\s+ALTER\s+PROCEDURE\s+dbo\.", RegexOptions.IgnoreCase)
+            .Skip(1).Single(p => p.StartsWith("usp_GetTopProductsByUnits", StringComparison.Ordinal))
+            .Split("\nGO", 2)[0];
+
+        Assert.Equal(1, Count(body, "OPTION (OPTIMIZE FOR UNKNOWN)"));
+        Assert.Equal(1, Count(body, "THROW 50701"));
+        Assert.Equal(1, Count(body, "THROW 50702"));
+        Assert.Equal(1, Count(body, "THROW 50703"));
+        Assert.Contains("o.Status NOT IN (4, 5)", body);
+        Assert.Contains("DATEADD(day, 1, @EndDate)", body);
+        Assert.Contains("ORDER BY x.UnitsSold DESC, x.ProductId", body);
+        Assert.Contains("SUM(CAST(d.Quantity * d.UnitPrice AS decimal(18,2)))", body);
+        Assert.Contains("TOP (10)", body);
+
+        var noStrings = Regex.Replace(code, @"N?'[^']*'", "''");
+        Assert.DoesNotMatch(@"(?i)\b(sp_executesql|EXEC\s*\(|EXECUTE\s*\(|CREATE\s+(UNIQUE\s+)?(NONCLUSTERED\s+|CLUSTERED\s+)?INDEX|ALTER\s+TABLE|UPDATE|DELETE|MERGE|TRUNCATE)\b", noStrings);
+        Assert.DoesNotMatch(@"(?i)\bINSERT\s+(INTO\s+)?(?!@)", noStrings);
+        var grants = Regex.Matches(code, @"GRANT\s+(\w+)\s+ON\s+OBJECT::dbo\.(\w+)\s+TO\s+(\w+)", RegexOptions.IgnoreCase);
+        Assert.Single(grants);
+        Assert.Equal("EXECUTE", grants[0].Groups[1].Value);
+        Assert.Equal("usp_GetTopProductsByUnits", grants[0].Groups[2].Value);
+        Assert.Equal("app_salespulse_reader", grants[0].Groups[3].Value);
+    }
+
+    [Fact]
     public void RollbackScript_HoldsFourPreChangeDefinitions_WithoutTheHint()
     {
         var script = RepoFile("database", "rollback", "F62_rollback_procedures.sql");

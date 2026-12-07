@@ -69,4 +69,13 @@ public sealed class DashboardService : IDashboardService
             () => _repository.GetTopProductsAsync(range.StartDate, range.EndDate, cancellationToken),
             _logger, nameof(GetTopProductsAsync));
     }
+
+    public Task<IReadOnlyList<TopProductByUnitsDto>> GetTopProductsByUnitsAsync(DateRangeRequest request, CancellationToken cancellationToken)
+    {
+        var range = AnalyticsRequestValidator.ValidateDateRange(request);
+
+        return StoredProcedureErrorTranslator.RunAsync(
+            () => _repository.GetTopProductsByUnitsAsync(range.StartDate, range.EndDate, cancellationToken),
+            _logger, nameof(GetTopProductsByUnitsAsync));
+    }
 }

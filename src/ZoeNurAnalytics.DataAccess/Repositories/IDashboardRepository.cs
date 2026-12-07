@@ -21,4 +21,7 @@ public interface IDashboardRepository
 
     /// <summary><c>dbo.usp_GetTopProducts</c>: ciroya göre en fazla 10 ürün.</summary>
     Task<IReadOnlyList<TopProductDto>> GetTopProductsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken);
+
+    /// <summary><c>dbo.usp_GetTopProductsByUnits</c>: satış adedine göre en fazla 10 ürün; ciro metrikleri R1 ile aynıdır.</summary>
+    Task<IReadOnlyList<TopProductByUnitsDto>> GetTopProductsByUnitsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken);
 }

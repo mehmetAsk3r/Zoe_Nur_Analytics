@@ -24,5 +24,7 @@ public interface IDashboardApiClient
 
     Task<ApiResult<IReadOnlyList<TopProductDto>>> GetTopProductsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken);
 
+    Task<ApiResult<IReadOnlyList<TopProductByUnitsDto>>> GetTopProductsByUnitsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken);
+
     Task<ApiResult<RepeatCustomerRateDto>> GetRepeatCustomerRateAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken);
 }

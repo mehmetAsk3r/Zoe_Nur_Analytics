@@ -190,7 +190,7 @@ with sync_playwright() as p:
             d = vrep['dashboard']
             check(f'[{vp}] taşma yok (4 sayfa)', all(v['overflowX'] <= 0 for v in vrep.values()), {k: v['overflowX'] for k, v in vrep.items()})
             check(f'[{vp}] kontrast ihlali yok (4 sayfa)', all(not v['contrast'] for v in vrep.values()), {k: v['contrast'][:3] for k, v in vrep.items() if v['contrast']})
-            check(f'[{vp}] Genel Bakış 9/9 bölüm Ready', d['sections'].count('Ready') == 9, d['sections'])
+            check(f'[{vp}] Genel Bakış 10/10 bölüm Ready', d['sections'].count('Ready') == 10, d['sections'])
             check(f'[{vp}] sayaçların son metni = sunucu değeri', all(c['shown'] == c['truth'] and c['visible'] for c in d['counters']), d['counters'])
             check(f'[{vp}] 2 grafik, 2 Chart.js nesnesi', d['chartIds'] == ['dashboard-trend', 'dashboard-status'] and d['chartJsInstances'] == 2, [d['chartIds'], d['chartJsInstances']])
             check(f'[{vp}] üst çubuk görünür', d['topnavVisible'])
@@ -234,7 +234,7 @@ with sync_playwright() as p:
         page.wait_for_url('**/?range=30d')
         page.wait_for_selector('[data-zn-count]')
         fb = json.loads(page.evaluate("() => { const v = sessionStorage.getItem('zn-test-fb'); sessionStorage.removeItem('zn-test-fb'); return v || 'null'; }"))
-        check('B3 filtre tıklaması: hap hemen "seçiliyor", ilerleme çizgisi, 9 bölüm meşgul', fb is not None and fb['pending'] and fb['progress'] and fb['busy'] == 9, fb)
+        check('B3 filtre tıklaması: hap hemen "seçiliyor", ilerleme çizgisi, 10 bölüm meşgul', fb is not None and fb['pending'] and fb['progress'] and fb['busy'] == 10, fb)
         first_after = page.evaluate("() => document.querySelector('[data-zn-count]').textContent.trim()")
         samples30 = sample_counter(page, 900)
         settle(page)
@@ -499,10 +499,10 @@ with sync_playwright() as p:
         rl = json.loads(page.evaluate("() => sessionStorage.getItem('zn-test-rl') || 'null'"))
         report['viewports']['1440x900'] = {'dashboard': st}
         check('B9 API kapalı: sayfa açılıyor (HTTP 200)', resp.status == 200, resp.status)
-        check('B9 API kapalı: 9/9 bölüm "Bağlantı yok"', st['sections'].count('Unavailable') == 9, st['sections'])
+        check('B9 API kapalı: 10/10 bölüm "Bağlantı yok"', st['sections'].count('Unavailable') == 10, st['sections'])
         check('B9 API kapalı: sahte sayı animasyonu yok (sayaç 0)', len(st['counters']) == 0, st['counters'])
         check('B9 durum ikonu girişi + tek seferlik hata geri bildirimi', len(icons) > 0 and all('zn-nudge' in n for n in icons), icons)
-        check('B9 "Tekrar dene" var ve tıklanınca yeniden istiyor (meşgul + dönen ikon)', retries >= 5 and rl is not None and rl[0] and rl[1] == 9, [retries, rl])
+        check('B9 "Tekrar dene" var ve tıklanınca yeniden istiyor (meşgul + dönen ikon)', retries >= 5 and rl is not None and rl[0] and rl[1] == 10, [retries, rl])
         check('B9 API kapalı: kontrast ihlali yok', not st['contrast'], st['contrast'][:3])
         save_video(ctx, page, '05-api-kapali-tekrar-dene')
 

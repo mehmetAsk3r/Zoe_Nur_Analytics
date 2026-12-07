@@ -1,0 +1,8 @@
+﻿F10-B2 D11 SQL ölçümü
+Sunucu: MEHMET\SQLEXPRESS / DB: ZoeNurAnalyticsDb
+Aralık: 2025-01-01..2025-12-31
+1 ısınma + 7 ölçüm
+MinMs=100.841
+MedianMs=101.869
+MaxMs=106.824
+Kaynak: usp_GetTopProductsByUnits; yalnız okuma

@@ -276,6 +276,7 @@ Telefon tutulmaz (D22).
 | `dbo.usp_GetTopCities` | `@StartDate, @EndDate` | `CityId, CityName, Revenue, OrderCount, RevenueSharePct` | `Orders.ShipCityId` (teslimat ili) + `Cities`; ilk 10, pay paydası 81 il |
 | `dbo.usp_GetOrderStatusDistribution` | `@StartDate, @EndDate` | `Status, OrderCount, SharePct` | Her zaman 5 satır (1–5); bütün siparişler; sipariş yoksa `SharePct` NULL |
 | `dbo.usp_GetTopProducts` | `@StartDate, @EndDate` | `ProductId, Sku, ProductName, CategoryName, UnitsSold, Revenue, RevenueSharePct` | `Orders` + `OrderDetails` (Σ `Quantity × UnitPrice`, durum 4/5 hariç) + `Products` + `Categories`; ilk 10 |
+| `dbo.usp_GetTopProductsByUnits` | `@StartDate, @EndDate` | `ProductId, Sku, ProductName, CategoryName, UnitsSold, Revenue, RevenueSharePct` | Aynı R1 filtresi ve ciro paydası; `UnitsSold DESC, ProductId` ile bağımsız ilk 10 (D11) |
 
 Tarih alan dördünde 50701–50703 doğrulaması ve `OPTION (OPTIMIZE FOR UNKNOWN)` vardır (D78 dersi). Doğruluk: bağımsız referans sorgularıyla 49/49 ([F7_verify.txt](perf/results/F7_verify.txt)), entegrasyon testlerinde SHA-256.
 
@@ -303,9 +304,11 @@ Tarih penceresi NCCI üzerinden `OrderId` aralığına çevrilir (D107); tutar s
 
 S2, S4, S5 ve S6 yeni prosedür istemedi (D119). Doğruluk: bağımsız referansla 6/6 hash ([F9_verify.txt](perf/results/F9_verify.txt)).
 
+**D11 eklemesi (F10-B1, [12_top_products_by_units.sql](../database/12_top_products_by_units.sql)):** mevcut ciro sıralı prosedür değişmedi; yeni prosedür yalnız satış adedi DESC + `ProductId` eşitlik sıralaması için kullanılır. Şema/indeks değişmez; `SelfTest=1` sonucu 3/3; rol erişimi yalnız `app_salespulse_reader` içindir.
+
 Doğrulama hataları (`THROW`): 50701 tarih zorunlu · 50702 tarih sırası · 50703 aralık > 1.100 gün · 50704 il/durum zorunlu · 50705 durum 1–5 · 50706 PageSize ∉ {25, 50, 100} · 50707 PageNumber 1–100.000 · **F8:** 50713 D108 değişmezi (tarih sıralaması OrderId sırasıyla aynı olmalı) · 50720 sıralama beyaz listesi · 50721 tutar · 50722 arama · 50723 sipariş id · 50724 CSV sınırı · 50725 il.
 
-**Erişim (F4, [08_app_login.sql](../database/08_app_login.sql); F7'de +5, F8'de +4, F9-A'da +2):** rol `app_salespulse_reader` = yalnız bu **15** prosedürde `EXECUTE` (F4'ün 4'ü + F7'nin 5'i + F8'in 4'ü + F9-A'nın 2'si; fonksiyonda izin yok; F7/F8 izinleri yalnız bu role verildi, yeni login/kullanıcı yok); dbo şemasında `INSERT/UPDATE/DELETE/ALTER` **DENY**; tablolara doğrudan `SELECT` yok (prosedürler sahiplik zinciriyle okur). Login `salespulse_app` onay bekliyor (D52).
+**Erişim (F4, [08_app_login.sql](../database/08_app_login.sql); F7'de +5, F8'de +4, F9-A'da +2, F10-B1'de +1):** rol `app_salespulse_reader` = yalnız bu **16** prosedürde `EXECUTE` (F4'ün 4'ü + F7'nin 5'i + F8'in 4'ü + F9-A'nın 2'si + D11'in 1'i; fonksiyonda izin yok; F7/F8/F9/D11 izinleri yalnız bu role verildi, yeni login/kullanıcı yok); dbo şemasında `INSERT/UPDATE/DELETE/ALTER` **DENY**; tablolara doğrudan `SELECT` yok (prosedürler sahiplik zinciriyle okur). Login `salespulse_app` onay bekliyor (D52).
 
 ## 7. Çalıştırma
 

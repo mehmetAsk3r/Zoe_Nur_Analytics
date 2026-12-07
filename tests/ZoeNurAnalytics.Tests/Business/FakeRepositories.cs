@@ -33,6 +33,7 @@ internal sealed class FakeDashboardRepository : IDashboardRepository
     public IReadOnlyList<TopCityDto> CityRows { get; init; } = [];
     public IReadOnlyList<OrderStatusShareDto> StatusRows { get; init; } = [];
     public IReadOnlyList<TopProductDto> ProductRows { get; init; } = [];
+    public IReadOnlyList<TopProductByUnitsDto> ProductByUnitsRows { get; init; } = [];
 
     public Task<DataCoverageDto> GetDataCoverageAsync(CancellationToken cancellationToken)
     {
@@ -52,6 +53,9 @@ internal sealed class FakeDashboardRepository : IDashboardRepository
 
     public Task<IReadOnlyList<TopProductDto>> GetTopProductsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
         => Record(startDate, endDate, cancellationToken, ProductRows);
+
+    public Task<IReadOnlyList<TopProductByUnitsDto>> GetTopProductsByUnitsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+        => Record(startDate, endDate, cancellationToken, ProductByUnitsRows);
 
     private Task<IReadOnlyList<T>> Record<T>(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken, IReadOnlyList<T> rows)
     {

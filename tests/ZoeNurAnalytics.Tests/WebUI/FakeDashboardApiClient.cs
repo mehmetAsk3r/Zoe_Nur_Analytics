@@ -40,6 +40,9 @@ internal sealed class FakeDashboardApiClient : IDashboardApiClient
     public ApiResult<IReadOnlyList<TopProductDto>> Products { get; set; } =
         ApiResult<IReadOnlyList<TopProductDto>>.Ok([new(7, "ZN-ELK-0007", "Kulaklık", "Elektronik", 120, 60_000m, 24.00m)]);
 
+    public ApiResult<IReadOnlyList<TopProductByUnitsDto>> ProductsByUnits { get; set; } =
+        ApiResult<IReadOnlyList<TopProductByUnitsDto>>.Ok([new(8, "ZN-ELK-0008", "USB Kablo", "Elektronik", 500, 25_000m, 10.00m)]);
+
     /// <summary>Bütün uçlar aynı hatayla döner (API kapalı / zaman aşımı senaryoları).</summary>
     public static FakeDashboardApiClient AllFailing(ApiResultStatus status, string message, bool coverageToo = false)
     {
@@ -52,6 +55,7 @@ internal sealed class FakeDashboardApiClient : IDashboardApiClient
             Cities = ApiResult<IReadOnlyList<TopCityDto>>.Fail(status, message),
             Status = ApiResult<IReadOnlyList<OrderStatusShareDto>>.Fail(status, message),
             Products = ApiResult<IReadOnlyList<TopProductDto>>.Fail(status, message),
+            ProductsByUnits = ApiResult<IReadOnlyList<TopProductByUnitsDto>>.Fail(status, message),
         };
         if (coverageToo)
         {
@@ -98,6 +102,9 @@ internal sealed class FakeDashboardApiClient : IDashboardApiClient
 
     public Task<ApiResult<IReadOnlyList<TopProductDto>>> GetTopProductsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
     { Record("products", startDate, endDate); return Task.FromResult(Products); }
+
+    public Task<ApiResult<IReadOnlyList<TopProductByUnitsDto>>> GetTopProductsByUnitsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
+    { Record("products-by-units", startDate, endDate); return Task.FromResult(ProductsByUnits); }
 
     public Task<ApiResult<RepeatCustomerRateDto>> GetRepeatCustomerRateAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken)
     { Record("repeat", startDate, endDate); return Task.FromResult(RepeatRate); }

@@ -17,7 +17,9 @@ public sealed record SalesIntelligenceData(
     ApiResult<RepeatCustomerRateDto>? RepeatRate = null,
     ApiResult<IReadOnlyList<TopCustomerDto>>? Customers = null,
     ApiResult<CategoryTrendDto>? CategoryTrend = null,
-    ApiResult<PeriodComparisonDto>? PeriodComparison = null);
+    ApiResult<PeriodComparisonDto>? PeriodComparison = null,
+    ApiResult<IReadOnlyList<TopCityDto>>? Cities = null,
+    ApiResult<IReadOnlyList<TopProductDto>>? Products = null);
 
 public static class SalesIntelligenceViewModelFactory
 {
@@ -44,6 +46,8 @@ public static class SalesIntelligenceViewModelFactory
             BuildCategoryComparisonChart(data),
             BuildCategoryTrend(data),
             BuildTopCustomers(data),
+            BuildTopCities(data),
+            BuildTopProducts(data),
             BuildTopCategories(data),
             BuildRepeatRate(data));
     }
@@ -262,7 +266,7 @@ public static class SalesIntelligenceViewModelFactory
     private static ComparisonMetricRowModel Row(string label, string current, string comparison, decimal? pct, PeriodComparisonDto dto)
     {
         var (text, icon, title) = ChangeFromPct(pct, dto.Comparison);
-        var tone = pct switch { > 0 => "text-emerald-600", < 0 => "text-rose-600", 0 => "text-slate-500", _ => "text-slate-400" };
+        var tone = pct switch { > 0 => "text-emerald-700", < 0 => "text-rose-700", 0 => "text-slate-500", _ => "text-slate-400" };
         return new ComparisonMetricRowModel(label, current, comparison, text, icon, title, tone);
     }
 
@@ -271,7 +275,7 @@ public static class SalesIntelligenceViewModelFactory
         var text = point is { } p ? FormatPointChange(p) : null;
         var icon = IconFor(point);
         var title = point is { } p2 ? PointChangeTitle(p2, dto.Comparison) : null;
-        var tone = point switch { > 0 => "text-emerald-600", < 0 => "text-rose-600", 0 => "text-slate-500", _ => "text-slate-400" };
+        var tone = point switch { > 0 => "text-emerald-700", < 0 => "text-rose-700", 0 => "text-slate-500", _ => "text-slate-400" };
         return new ComparisonMetricRowModel(label, current, comparison, text, icon, title, tone);
     }
 
@@ -397,10 +401,54 @@ public static class SalesIntelligenceViewModelFactory
         return table with { State = ComponentState.Ready, RowsPartial = "_TopCustomerRows", RowsModel = items };
     }
 
-    // ---------- S2: Top kategoriler ----------
+    // ---------- S2: En çok satış yapılan şehirler ----------
+    private static RankingListModel BuildTopCities(SalesIntelligenceData data)
+    {
+        var list = new RankingListModel("si-top-cities", "En Çok Satış Yapılan Şehirler (S2)", "Teslimat iline göre ciro ve toplam ciro içindeki pay");
+        var result = data.Cities;
+        if (result is not { IsSuccess: true })
+        {
+            var (state, message) = DashboardViewModelFactory.Failure(result, data.Range);
+            return list with { State = state, StateMessage = message };
+        }
+        var rows = result.Value!;
+        if (rows.Count == 0)
+            return list with { State = ComponentState.Empty, StateMessage = StateMessages.Empty("Seçilen aralıkta satış yok.") };
+
+        var max = rows.Max(c => c.Revenue);
+        var items = rows.Select((c, i) => new RankingItemModel(
+            i + 1, c.CityName, TrFormat.Currency(c.Revenue),
+            TrFormat.Percent(c.RevenueSharePct),
+            DashboardViewModelFactory.BarPercent(c.Revenue, max),
+            $"{TrFormat.Count(c.OrderCount)} sipariş")).ToList();
+        return list with { State = ComponentState.Ready, Items = items, Badge = $"İlk {items.Count} şehir" };
+    }
+
+    // ---------- S4: En yüksek gelir sağlayan ürünler ----------
+    private static TableContainerModel BuildTopProducts(SalesIntelligenceData data)
+    {
+        var table = new TableContainerModel("En Yüksek Gelir Sağlayan Ürünler (S4)", "Ciroya göre ilk 10 ürün — iptal/iade hariç",
+            [new("#", "text-center w-10"), new("Ürün & SKU"), new("Kategori"), new("Satış Adedi", "text-right"), new("Toplam Ciro", "text-right"), new("Ciro Payı", "text-center")]);
+        var result = data.Products;
+        if (result is not { IsSuccess: true })
+        {
+            var (state, message) = DashboardViewModelFactory.Failure(result, data.Range);
+            return table with { State = state, StateMessage = message };
+        }
+        var rows = result.Value!;
+        if (rows.Count == 0)
+            return table with { State = ComponentState.Empty, StateMessage = StateMessages.Empty("Seçilen aralıkta satış yok.") };
+
+        var items = rows.Select((p, i) => new ProductRowModel(
+            i + 1, p.ProductName, p.Sku, p.CategoryName, TrFormat.Count(p.UnitsSold) + " adet",
+            TrFormat.Currency(p.Revenue), TrFormat.Percent(p.RevenueSharePct))).ToList();
+        return table with { State = ComponentState.Ready, RowsPartial = "_TopProductRows", RowsModel = items };
+    }
+
+    // ---------- Ek: Top kategoriler (Sales Intelligence API) ----------
     private static TableContainerModel BuildTopCategories(SalesIntelligenceData data)
     {
-        var table = new TableContainerModel("Ciroya Göre İlk 10 Kategori (S2)", "Seçili dönemde iptal ve iade hariç ciro",
+        var table = new TableContainerModel("Ciroya Göre İlk 10 Kategori", "Seçili dönemde iptal ve iade hariç ciro",
             [new("#", "text-center w-10"), new("Kategori"), new("Satış Adedi", "text-right"), new("Sipariş", "text-right"), new("Ciro", "text-right")]);
         var result = data.Categories;
         if (result is not { IsSuccess: true })

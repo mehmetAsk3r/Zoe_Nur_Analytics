@@ -1,6 +1,6 @@
 # API Sözleşmesi
 
-**Zonurix Analytics** REST API'sinin **tek** sözleşme dokümanı (F5b, 03.12.2026; F7 ve F8 uçları 04.12.2026). Teknik adlar (`ZoeNurAnalytics.*`, veritabanı) değişmedi (D83). Swagger (yalnız Development) aynı bilgiyi koddan üretir: `https://localhost:7110/swagger`.
+**Zonurix Analytics** REST API'sinin **tek** sözleşme dokümanı (F5b–F10-B1, 07.12.2026). Teknik adlar (`ZoeNurAnalytics.*`, veritabanı) değişmedi (D83). Swagger (yalnız Development) aynı bilgiyi koddan üretir: `https://localhost:7110/swagger`.
 Kararlar: [decisions.md](decisions.md) D63–D69, F7: D84–D87, F8: D105–D116 · Hata kodlarının SQL karşılıkları: [database-schema.md](database-schema.md) §6 · Ölçüm: [performance.md](performance.md) §9, §11, §12, §14.
 
 ## 1. Genel kurallar
@@ -36,6 +36,7 @@ Kararlar: [decisions.md](decisions.md) D63–D69, F7: D84–D87, F8: D105–D116
 | GET | `/api/dashboard/top-cities` | Ciroya göre ilk 10 il (F7) | `usp_GetTopCities` |
 | GET | `/api/dashboard/order-status-distribution` | Sipariş durumu dağılımı (F7) | `usp_GetOrderStatusDistribution` |
 | GET | `/api/dashboard/top-products` | Ciroya göre ilk 10 ürün (F7) | `usp_GetTopProducts` |
+| GET | `/api/dashboard/top-products-by-units` | Satış adedine göre ilk 10 ürün (D11) | `usp_GetTopProductsByUnits` |
 
 ### 2.1 Ortak tarih parametreleri (`data-coverage` ve `ping` dışındaki bütün uçlarda)
 
@@ -163,6 +164,16 @@ GET /api/dashboard/top-products?startDate=2025-01-01&endDate=2025-12-31
 ```
 
 En fazla 10 satır, ciro azalan, eşitlikte `productId`. `revenueSharePct` paydası aralığın toplam cirosu. **Stok bilgisi yok** (şemada stok kolonu yok; D89).
+
+### 2.10.1 `GET /api/dashboard/top-products-by-units` (F10-B1 · D11)
+
+```
+GET /api/dashboard/top-products-by-units?startDate=2025-01-01&endDate=2025-12-31
+200 [{"productId":1991,"sku":"SKU-TEL-0108","productName":"Klasik Akıllı Telefon 0108","categoryName":"Telefon & Aksesuar",
+     "unitsSold":27407,"revenue":787360472.41,"revenueSharePct":10.48}, … 10 satır]
+```
+
+En fazla 10 satır, `unitsSold` azalan, eşitlikte `productId`. `revenue`, `revenueSharePct` ve iptal/iade filtresi mevcut ciro sıralamasıyla aynı R1 tanımını kullanır; bu uç `/top-products` sıralamasını değiştirmez.
 
 ### 2.11 F7 uçlarının ortak davranışı
 
@@ -335,5 +346,5 @@ SP'nin kendi reddi (Business'ı geçen bir girdinin SP'de reddedilmesi = sözle�
 - **Eşzamanlılık (TD18):** SQL Express sorgu belleği sınırı nedeniyle ~5'ten fazla eşzamanlı Genel Bakış açılışında istekler bellek kuyruğunda bekler (8 eşzamanlıda sayfa ~1,4 sn).
 - **"Tüm veri" aralığı** hedef dışıdır: en yavaş uç `top-categories` ~584 ms, `top-cities` ~461 ms (HTTP medyanı).
 - ~~Toplam kayıt sayısı, isteğe bağlı filtreler, kolon sıralaması, CSV ve hız sınırı~~ — **F8'de eklendi** (§2.12–2.14).
-- **Satış Analitiği uçları (F9-A):** `category-trend` "Tüm veri" aralığında ~437 ms (SQL medyanı), 365 günde ~180 ms; bellek tahsisi TD18 kalıbında ([performance.md](performance.md) §15).
+- **Satış Analitiği uçları (F9-A/F9-B):** `category-trend` "Tüm veri" aralığında ~437 ms (SQL medyanı), 365 günde ~180 ms; `period-comparison` için HTTP ve eşzamanlı yük ölçülmedi. Bellek tahsisi TD18 kalıbındadır ([performance.md](performance.md) §15).
 - **Tarih dışı sıralamalar (TD20):** sipariş no sıralaması ilk sayfada ~261 ms, tutar sıralamasında sayfa 1000 ~212 ms (SQL medyanı; hedef yalnız tarih sıralaması için tanımlı).

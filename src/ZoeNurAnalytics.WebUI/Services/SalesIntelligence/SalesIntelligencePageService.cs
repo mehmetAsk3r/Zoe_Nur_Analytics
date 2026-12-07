@@ -52,6 +52,8 @@ public sealed class SalesIntelligencePageService : ISalesIntelligencePageService
         var repeatTask = _api.GetRepeatCustomerRateAsync(start, end, cancellationToken);
         var customersTask = _api.GetTopCustomersAsync(start, end, cancellationToken);
         var trendTask = _api.GetCategoryTrendAsync(start, end, cancellationToken);
+        var citiesTask = _dashboardApi.GetTopCitiesAsync(start, end, cancellationToken);       // S2
+        var productsTask = _dashboardApi.GetTopProductsAsync(start, end, cancellationToken);   // S4
 
         Task<ApiResult<ZoeNurAnalytics.Entity.SalesIntelligence.PeriodComparisonDto>>? comparisonTask = null;
         if (compare.IsValid)
@@ -59,14 +61,15 @@ public sealed class SalesIntelligencePageService : ISalesIntelligencePageService
             comparisonTask = _api.ComparePeriodsAsync(start, end, compare.Start!.Value, compare.End!.Value, cancellationToken);
         }
 
-        var all = new List<Task> { categoriesTask, repeatTask, customersTask, trendTask };
+        var all = new List<Task> { categoriesTask, repeatTask, customersTask, trendTask, citiesTask, productsTask };
         if (comparisonTask is not null) all.Add(comparisonTask);
         await Task.WhenAll(all);
 
         return SalesIntelligenceViewModelFactory.Build(new SalesIntelligenceData(
             range, coverage, compare,
             await categoriesTask, await repeatTask, await customersTask, await trendTask,
-            comparisonTask is null ? null : await comparisonTask));
+            comparisonTask is null ? null : await comparisonTask,
+            await citiesTask, await productsTask));
     }
 
     public static ResolvedComparison ResolveComparison(SalesIntelligenceQuery query, ResolvedDateRange range, DataCoverageDto? coverage)

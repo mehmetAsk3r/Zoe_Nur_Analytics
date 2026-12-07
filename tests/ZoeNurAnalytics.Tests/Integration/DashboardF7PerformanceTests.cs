@@ -159,7 +159,7 @@ public class DashboardF7PerformanceTests
             if (expectData)
             {
                 Assert.Equal(4, Regex.Matches(html, "data-kpi-state=\"Ready\"").Count);
-                Assert.Equal(5, Regex.Matches(html, "data-zn-section data-state=\"Ready\"").Count);
+                Assert.Equal(6, Regex.Matches(html, "data-zn-section data-state=\"Ready\"").Count);
             }
             return ((int)response.StatusCode, Encoding.UTF8.GetByteCount(html));
         }

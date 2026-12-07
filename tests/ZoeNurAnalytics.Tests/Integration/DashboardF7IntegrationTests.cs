@@ -107,6 +107,38 @@ public class DashboardF7IntegrationTests
     }
 
     [Fact]
+    public async Task TopProductsByUnits_MatchesIndependentReference_AndIsOrderedByUnits()
+    {
+        var products = await Dashboard(s => s.GetTopProductsByUnitsAsync(Year2025, CancellationToken.None));
+
+        await using var connection = new SqlConnection(_fixture.ConnectionString);
+        var expected = (await connection.QueryAsync<UnitProductReference>(
+            """
+            SELECT TOP (10)
+                   d.ProductId,
+                   SUM(d.Quantity) AS UnitsSold,
+                   SUM(CAST(d.Quantity * d.UnitPrice AS decimal(18,2))) AS Revenue,
+                   CAST(100.0 * SUM(CAST(d.Quantity * d.UnitPrice AS decimal(18,2)))
+                        / NULLIF(SUM(SUM(CAST(d.Quantity * d.UnitPrice AS decimal(18,2)))) OVER (), 0) AS decimal(5,2)) AS RevenueSharePct
+            FROM dbo.Orders o
+            JOIN dbo.OrderDetails d ON d.OrderId = o.OrderId
+            WHERE o.OrderDate >= @StartDate
+              AND o.OrderDate < DATEADD(day, 1, @EndDate)
+              AND o.Status NOT IN (4, 5)
+            GROUP BY d.ProductId
+            ORDER BY UnitsSold DESC, d.ProductId
+            """,
+            new { StartDate = Year2025.StartDate!.Value, EndDate = Year2025.EndDate!.Value })).ToList();
+
+        Assert.Equal(expected.Count, products.Count);
+        Assert.Equal(expected.Select(p => (p.ProductId, p.UnitsSold, p.Revenue, p.RevenueSharePct)),
+            products.Select(p => (p.ProductId, p.UnitsSold, p.Revenue, p.RevenueSharePct)));
+        Assert.True(products.Zip(products.Skip(1)).All(p =>
+            p.First.UnitsSold > p.Second.UnitsSold ||
+            p.First.UnitsSold == p.Second.UnitsSold && p.First.ProductId < p.Second.ProductId));
+    }
+
+    [Fact]
     public async Task EmptyRange_ReturnsEmptyLists_AndFiveZeroStatusRows()
     {
         var empty = new DateRangeRequest { StartDate = new DateOnly(2026, 12, 1), EndDate = new DateOnly(2026, 12, 31) };
@@ -134,6 +166,7 @@ public class DashboardF7IntegrationTests
         { "usp_GetTopCities", typeof(TopCityDto) },
         { "usp_GetOrderStatusDistribution", typeof(OrderStatusShareDto) },
         { "usp_GetTopProducts", typeof(TopProductDto) },
+        { "usp_GetTopProductsByUnits", typeof(TopProductByUnitsDto) },
     };
 
     [Theory]
@@ -161,11 +194,19 @@ public class DashboardF7IntegrationTests
             JOIN sys.objects o ON o.object_id = p.major_id
             JOIN sys.database_principals pr ON pr.principal_id = p.grantee_principal_id
             WHERE o.name IN (N'usp_GetDataCoverage', N'usp_GetMonthlySalesTrend', N'usp_GetTopCities',
-                             N'usp_GetOrderStatusDistribution', N'usp_GetTopProducts')
+                             N'usp_GetOrderStatusDistribution', N'usp_GetTopProducts', N'usp_GetTopProductsByUnits')
               AND p.state = 'G';
             """)).ToList();
 
-        Assert.Equal(5, grants.Count);
+        Assert.Equal(6, grants.Count);
         Assert.All(grants, g => { Assert.Equal("app_salespulse_reader", g.Principal); Assert.Equal("EXECUTE", g.Permission); });
+    }
+
+    private sealed class UnitProductReference
+    {
+        public int ProductId { get; set; }
+        public int UnitsSold { get; set; }
+        public decimal Revenue { get; set; }
+        public decimal RevenueSharePct { get; set; }
     }
 }

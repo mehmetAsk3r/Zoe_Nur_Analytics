@@ -1,7 +1,7 @@
 {
   "mode": "live",
-  "started": "2026-12-04 07:03:34",
-  "chrome": "158.0.8127.107",
+  "started": "2026-12-07 04:13:41",
+  "chrome": "158.0.8127.108",
   "checks": [
     {
       "name": "[1920x1080] taşma yok (4 sayfa)",
@@ -19,9 +19,10 @@
       "measured": {}
     },
     {
-      "name": "[1920x1080] Genel Bakış 9/9 bölüm Ready",
+      "name": "[1920x1080] Genel Bakış 10/10 bölüm Ready",
       "passed": true,
       "measured": [
+        "Ready",
         "Ready",
         "Ready",
         "Ready",
@@ -101,9 +102,10 @@
       "measured": {}
     },
     {
-      "name": "[1440x900] Genel Bakış 9/9 bölüm Ready",
+      "name": "[1440x900] Genel Bakış 10/10 bölüm Ready",
       "passed": true,
       "measured": [
+        "Ready",
         "Ready",
         "Ready",
         "Ready",
@@ -183,9 +185,10 @@
       "measured": {}
     },
     {
-      "name": "[1024x768] Genel Bakış 9/9 bölüm Ready",
+      "name": "[1024x768] Genel Bakış 10/10 bölüm Ready",
       "passed": true,
       "measured": [
+        "Ready",
         "Ready",
         "Ready",
         "Ready",
@@ -265,9 +268,10 @@
       "measured": {}
     },
     {
-      "name": "[768x1024] Genel Bakış 9/9 bölüm Ready",
+      "name": "[768x1024] Genel Bakış 10/10 bölüm Ready",
       "passed": true,
       "measured": [
+        "Ready",
         "Ready",
         "Ready",
         "Ready",
@@ -347,9 +351,10 @@
       "measured": {}
     },
     {
-      "name": "[390x844] Genel Bakış 9/9 bölüm Ready",
+      "name": "[390x844] Genel Bakış 10/10 bölüm Ready",
       "passed": true,
       "measured": [
+        "Ready",
         "Ready",
         "Ready",
         "Ready",
@@ -430,6 +435,7 @@
         1,
         0,
         0,
+        0,
         0
       ]
     },
@@ -437,9 +443,9 @@
       "name": "B1 açılış: animasyonlar ilk boyamadan sonra ~1,2 sn içinde bitiyor (sayaç 750 ms + sıralı giriş)",
       "passed": true,
       "measured": {
-        "fcp_ms": 448,
-        "animasyon_bitti_ms": 1604,
-        "fcp_sonrasi_ms": 1156,
+        "fcp_ms": 432,
+        "animasyon_bitti_ms": 1589,
+        "fcp_sonrasi_ms": 1157,
         "not": "video kaydı açık"
       }
     },
@@ -448,13 +454,13 @@
       "passed": true,
       "measured": {
         "ilk": [
-          "153.746",
-          "187.358",
-          "219.346",
-          "250.289"
+          "80.505",
+          "117.748",
+          "153.475",
+          "187.497"
         ],
         "son": "628.973",
-        "farkli": 41
+        "farkli": 44
       }
     },
     {
@@ -472,12 +478,12 @@
       ]
     },
     {
-      "name": "B3 filtre tıklaması: hap hemen \"seçiliyor\", ilerleme çizgisi, 9 bölüm meşgul",
+      "name": "B3 filtre tıklaması: hap hemen \"seçiliyor\", ilerleme çizgisi, 10 bölüm meşgul",
       "passed": true,
       "measured": {
         "pending": true,
         "progress": true,
-        "busy": 9
+        "busy": 10
       }
     },
     {
@@ -490,7 +496,7 @@
       "passed": true,
       "measured": {
         "onceki_son": "628.973",
-        "yeni_ilk_kare": "501.718",
+        "yeni_ilk_kare": "487.145",
         "yeni_son": "106.246"
       }
     },
@@ -685,7 +691,7 @@
       "name": "B8 mobil menü kayarak açılıyor, odak içeride, aria-expanded",
       "passed": true,
       "measured": {
-        "ara": "matrix(1, 0, 0, 1, -96.719, 0)",
+        "ara": "matrix(1, 0, 0, 1, -96.781, 0)",
         "state": "open",
         "t": "none",
         "focusIn": true,
@@ -719,6 +725,7 @@
       "measured": {
         "running": 0,
         "opacity": [
+          "1",
           "1",
           "1",
           "1",
@@ -870,6 +877,7 @@
           "Ready",
           "Ready",
           "Ready",
+          "Ready",
           "Ready"
         ],
         "counters": [
@@ -917,7 +925,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 17,
         "topnavVisible": true,
-        "animSettledMs": 1621.1000000014901,
+        "animSettledMs": 2689,
         "contrast": []
       },
       "orders": {
@@ -925,9 +933,32 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
-          "Pending"
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
         ],
-        "counters": [],
+        "counters": [
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺10.263.784.059",
+            "truth": "₺10.263.784.059",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺16.318,32",
+            "truth": "₺16.318,32",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
         "chartIds": [],
         "chartJsInstances": 0,
         "trendAxisTitle": null,
@@ -936,9 +967,9 @@
         "cls": 0,
         "longTasks": [],
         "viewTransitionOnReveal": false,
-        "boundKeys": 14,
+        "boundKeys": 20,
         "topnavVisible": true,
-        "animSettledMs": 539.2000000029802,
+        "animSettledMs": 1133.5999999996275,
         "contrast": []
       },
       "sales": {
@@ -946,16 +977,42 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending"
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
         ],
-        "counters": [],
-        "chartIds": [],
-        "chartJsInstances": 0,
+        "counters": [
+          {
+            "shown": "₺9.315.820.007",
+            "truth": "₺9.315.820.007",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺141.249,37",
+            "truth": "₺141.249,37",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
+        "chartIds": [
+          "si-period-bars",
+          "si-category-trend"
+        ],
+        "chartJsInstances": 2,
         "trendAxisTitle": null,
         "trendWidth": null,
         "busy": 0,
@@ -964,7 +1021,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 17,
         "topnavVisible": true,
-        "animSettledMs": 679.4000000022352,
+        "animSettledMs": 1835.5,
         "contrast": []
       },
       "status": {
@@ -983,7 +1040,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 14,
         "topnavVisible": true,
-        "animSettledMs": 449.19999999925494,
+        "animSettledMs": 475.40000000037253,
         "contrast": []
       }
     },
@@ -993,6 +1050,7 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
+          "Ready",
           "Ready",
           "Ready",
           "Ready",
@@ -1048,7 +1106,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 17,
         "topnavVisible": true,
-        "animSettledMs": 1600.5,
+        "animSettledMs": 1602.300000000745,
         "contrast": []
       },
       "orders": {
@@ -1056,9 +1114,32 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
-          "Pending"
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
         ],
-        "counters": [],
+        "counters": [
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺10.263.784.059",
+            "truth": "₺10.263.784.059",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺16.318,32",
+            "truth": "₺16.318,32",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
         "chartIds": [],
         "chartJsInstances": 0,
         "trendAxisTitle": null,
@@ -1067,9 +1148,9 @@
         "cls": 0,
         "longTasks": [],
         "viewTransitionOnReveal": false,
-        "boundKeys": 14,
+        "boundKeys": 20,
         "topnavVisible": true,
-        "animSettledMs": 522.5999999977648,
+        "animSettledMs": 913.9000000003725,
         "contrast": []
       },
       "sales": {
@@ -1077,16 +1158,42 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending"
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
         ],
-        "counters": [],
-        "chartIds": [],
-        "chartJsInstances": 0,
+        "counters": [
+          {
+            "shown": "₺9.315.820.007",
+            "truth": "₺9.315.820.007",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺141.249,37",
+            "truth": "₺141.249,37",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
+        "chartIds": [
+          "si-period-bars",
+          "si-category-trend"
+        ],
+        "chartJsInstances": 2,
         "trendAxisTitle": null,
         "trendWidth": null,
         "busy": 0,
@@ -1095,7 +1202,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 17,
         "topnavVisible": true,
-        "animSettledMs": 674.5999999977648,
+        "animSettledMs": 1661.5999999996275,
         "contrast": []
       },
       "status": {
@@ -1114,7 +1221,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 14,
         "topnavVisible": true,
-        "animSettledMs": 446.5999999977648,
+        "animSettledMs": 452.7000000011176,
         "contrast": []
       }
     },
@@ -1124,6 +1231,7 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
+          "Ready",
           "Ready",
           "Ready",
           "Ready",
@@ -1175,11 +1283,13 @@
         "trendWidth": 612,
         "busy": 0,
         "cls": 0,
-        "longTasks": [],
+        "longTasks": [
+          55
+        ],
         "viewTransitionOnReveal": false,
         "boundKeys": 17,
         "topnavVisible": true,
-        "animSettledMs": 1598.8999999985099,
+        "animSettledMs": 1656.699999999255,
         "contrast": []
       },
       "orders": {
@@ -1187,9 +1297,32 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
-          "Pending"
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
         ],
-        "counters": [],
+        "counters": [
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺10.263.784.059",
+            "truth": "₺10.263.784.059",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺16.318,32",
+            "truth": "₺16.318,32",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
         "chartIds": [],
         "chartJsInstances": 0,
         "trendAxisTitle": null,
@@ -1198,9 +1331,9 @@
         "cls": 0,
         "longTasks": [],
         "viewTransitionOnReveal": false,
-        "boundKeys": 14,
+        "boundKeys": 20,
         "topnavVisible": true,
-        "animSettledMs": 522.4000000022352,
+        "animSettledMs": 914.7000000011176,
         "contrast": []
       },
       "sales": {
@@ -1208,16 +1341,42 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending"
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
         ],
-        "counters": [],
-        "chartIds": [],
-        "chartJsInstances": 0,
+        "counters": [
+          {
+            "shown": "₺9.315.820.007",
+            "truth": "₺9.315.820.007",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺141.249,37",
+            "truth": "₺141.249,37",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
+        "chartIds": [
+          "si-period-bars",
+          "si-category-trend"
+        ],
+        "chartJsInstances": 2,
         "trendAxisTitle": null,
         "trendWidth": null,
         "busy": 0,
@@ -1226,7 +1385,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 17,
         "topnavVisible": true,
-        "animSettledMs": 669.7000000029802,
+        "animSettledMs": 1576.7000000011176,
         "contrast": []
       },
       "status": {
@@ -1245,7 +1404,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 14,
         "topnavVisible": true,
-        "animSettledMs": 451.80000000074506,
+        "animSettledMs": 450.90000000037253,
         "contrast": []
       }
     },
@@ -1255,6 +1414,7 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
+          "Ready",
           "Ready",
           "Ready",
           "Ready",
@@ -1310,7 +1470,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 17,
         "topnavVisible": true,
-        "animSettledMs": 1726.8999999985099,
+        "animSettledMs": 1568.800000000745,
         "contrast": []
       },
       "orders": {
@@ -1318,9 +1478,32 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
-          "Pending"
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
         ],
-        "counters": [],
+        "counters": [
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺10.263.784.059",
+            "truth": "₺10.263.784.059",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺16.318,32",
+            "truth": "₺16.318,32",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
         "chartIds": [],
         "chartJsInstances": 0,
         "trendAxisTitle": null,
@@ -1329,9 +1512,9 @@
         "cls": 0,
         "longTasks": [],
         "viewTransitionOnReveal": false,
-        "boundKeys": 14,
+        "boundKeys": 20,
         "topnavVisible": true,
-        "animSettledMs": 534.1999999992549,
+        "animSettledMs": 923.3999999985099,
         "contrast": []
       },
       "sales": {
@@ -1339,16 +1522,42 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending"
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
         ],
-        "counters": [],
-        "chartIds": [],
-        "chartJsInstances": 0,
+        "counters": [
+          {
+            "shown": "₺9.315.820.007",
+            "truth": "₺9.315.820.007",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺141.249,37",
+            "truth": "₺141.249,37",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
+        "chartIds": [
+          "si-period-bars",
+          "si-category-trend"
+        ],
+        "chartJsInstances": 2,
         "trendAxisTitle": null,
         "trendWidth": null,
         "busy": 0,
@@ -1357,7 +1566,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 17,
         "topnavVisible": true,
-        "animSettledMs": 673.8999999985099,
+        "animSettledMs": 1594,
         "contrast": []
       },
       "status": {
@@ -1376,7 +1585,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 14,
         "topnavVisible": true,
-        "animSettledMs": 448,
+        "animSettledMs": 447.2000000011176,
         "contrast": []
       }
     },
@@ -1386,6 +1595,7 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
+          "Ready",
           "Ready",
           "Ready",
           "Ready",
@@ -1441,7 +1651,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 17,
         "topnavVisible": true,
-        "animSettledMs": 1529.2999999970198,
+        "animSettledMs": 1500.5999999996275,
         "contrast": []
       },
       "orders": {
@@ -1449,9 +1659,32 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
-          "Pending"
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
         ],
-        "counters": [],
+        "counters": [
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺10.263.784.059",
+            "truth": "₺10.263.784.059",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺16.318,32",
+            "truth": "₺16.318,32",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
         "chartIds": [],
         "chartJsInstances": 0,
         "trendAxisTitle": null,
@@ -1460,9 +1693,9 @@
         "cls": 0,
         "longTasks": [],
         "viewTransitionOnReveal": false,
-        "boundKeys": 14,
+        "boundKeys": 20,
         "topnavVisible": true,
-        "animSettledMs": 533.6999999992549,
+        "animSettledMs": 911.5,
         "contrast": []
       },
       "sales": {
@@ -1470,16 +1703,42 @@
         "htmlClass": "zn-motion",
         "overflowX": 0,
         "sections": [
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending",
-          "Pending"
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready",
+          "Ready"
         ],
-        "counters": [],
-        "chartIds": [],
-        "chartJsInstances": 0,
+        "counters": [
+          {
+            "shown": "₺9.315.820.007",
+            "truth": "₺9.315.820.007",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "628.973",
+            "truth": "628.973",
+            "visible": true,
+            "cls": "is-counted"
+          },
+          {
+            "shown": "₺141.249,37",
+            "truth": "₺141.249,37",
+            "visible": true,
+            "cls": "is-counted"
+          }
+        ],
+        "chartIds": [
+          "si-period-bars",
+          "si-category-trend"
+        ],
+        "chartJsInstances": 2,
         "trendAxisTitle": null,
         "trendWidth": null,
         "busy": 0,
@@ -1488,7 +1747,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 17,
         "topnavVisible": true,
-        "animSettledMs": 576.3000000007451,
+        "animSettledMs": 1531,
         "contrast": []
       },
       "status": {
@@ -1507,7 +1766,7 @@
         "viewTransitionOnReveal": false,
         "boundKeys": 14,
         "topnavVisible": true,
-        "animSettledMs": 425.70000000298023,
+        "animSettledMs": 422.2999999988824,
         "contrast": []
       }
     }
@@ -1522,7 +1781,7 @@
     "docs/ui/f7.1/recordings/03-kenar-cubugu-daralt-genislet.webm",
     "docs/ui/f7.1/recordings/04-mobil-menu-390.webm"
   ],
-  "finished": "2026-12-04 07:04:27",
+  "finished": "2026-12-07 04:14:43",
   "summary": {
     "total": 75,
     "passed": 75

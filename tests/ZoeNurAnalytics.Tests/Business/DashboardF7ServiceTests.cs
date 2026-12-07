@@ -80,6 +80,7 @@ public class DashboardF7ServiceTests
     [InlineData("cities")]
     [InlineData("status")]
     [InlineData("products")]
+    [InlineData("products-by-units")]
     public async Task NewEndpoints_RejectReversedRange_BeforeReachingTheRepository(string endpoint)
     {
         var repository = new FakeDashboardRepository();
@@ -91,6 +92,7 @@ public class DashboardF7ServiceTests
             "trend" => () => service.GetSalesTrendAsync(request, CancellationToken.None),
             "cities" => () => service.GetTopCitiesAsync(request, CancellationToken.None),
             "status" => () => service.GetOrderStatusDistributionAsync(request, CancellationToken.None),
+            "products-by-units" => () => service.GetTopProductsByUnitsAsync(request, CancellationToken.None),
             _ => () => service.GetTopProductsAsync(request, CancellationToken.None),
         };
 
@@ -105,7 +107,7 @@ public class DashboardF7ServiceTests
         var repository = new FakeDashboardRepository();
         var request = new DateRangeRequest { StartDate = new DateOnly(2023, 1, 1), EndDate = new DateOnly(2023, 1, 1).AddDays(ValidationLimits.MaxRangeDays + 1) };
 
-        var ex = await Assert.ThrowsAsync<RequestValidationException>(() => Create(repository).GetTopProductsAsync(request, CancellationToken.None));
+        var ex = await Assert.ThrowsAsync<RequestValidationException>(() => Create(repository).GetTopProductsByUnitsAsync(request, CancellationToken.None));
 
         Assert.Equal(ValidationErrorCodes.DateRangeTooLong, Assert.Single(ex.Failures).Code);
         Assert.Equal(0, repository.Calls);

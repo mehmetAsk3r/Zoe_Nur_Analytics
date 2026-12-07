@@ -31,6 +31,10 @@
     </div>
 </section>
 
+<section class="flex flex-col" aria-label="Satış adedine göre ürün performansı">
+    <partial name="_TableContainer" model="Model.ProductsByUnits" />
+</section>
+
 @section Scripts {
     <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
     <script src="~/js/charts/chart-setup.js" asp-append-version="true"></script>

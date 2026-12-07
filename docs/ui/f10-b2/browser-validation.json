@@ -1,0 +1,510 @@
+{
+  "mode": "F10-B2",
+  "pages": [
+    {
+      "url": "/",
+      "overflowX": 0,
+      "sections": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ],
+      "chartElements": [
+        "dashboard-trend",
+        "dashboard-status"
+      ],
+      "chartInstances": [
+        "dashboard-trend",
+        "dashboard-status"
+      ],
+      "charts": 2,
+      "hasD11": true,
+      "d11Rows": 10,
+      "hasD11Data": true,
+      "d11FirstRow": "1\t\nPro Bluetooth Hoparlör 0296\nSKU-ELK-0296\n\tElektronik\t28.777 adet\t₺6.554.617\t%0,07",
+      "motion": {
+        "staggerChildren": 4,
+        "toggle": true
+      },
+      "csp": [],
+      "required": {
+        "d11Title": true,
+        "d11Data": true,
+        "revenueTitle": true
+      },
+      "page": "dashboard",
+      "viewport": "1920x1080"
+    },
+    {
+      "url": "/SalesIntelligence",
+      "overflowX": 0,
+      "sections": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ],
+      "chartElements": [
+        "si-period-bars",
+        "si-category-trend"
+      ],
+      "chartInstances": [
+        "si-period-bars",
+        "si-category-trend"
+      ],
+      "charts": 2,
+      "hasD11": false,
+      "d11Rows": 0,
+      "hasD11Data": false,
+      "d11FirstRow": null,
+      "motion": {
+        "staggerChildren": 4,
+        "toggle": true
+      },
+      "csp": [],
+      "required": {
+        "S1": true,
+        "S2": true,
+        "S3": true,
+        "S4": true,
+        "S5": true,
+        "S6": true
+      },
+      "d4": {
+        "searchDisabled": true,
+        "searchAriaDisabled": true,
+        "notificationDisabled": true,
+        "notificationAriaDisabled": true,
+        "localUser": true
+      },
+      "page": "sales",
+      "viewport": "1920x1080"
+    },
+    {
+      "url": "/",
+      "overflowX": 0,
+      "sections": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ],
+      "chartElements": [
+        "dashboard-trend",
+        "dashboard-status"
+      ],
+      "chartInstances": [
+        "dashboard-trend",
+        "dashboard-status"
+      ],
+      "charts": 2,
+      "hasD11": true,
+      "d11Rows": 10,
+      "hasD11Data": true,
+      "d11FirstRow": "1\t\nPro Bluetooth Hoparlör 0296\nSKU-ELK-0296\n\tElektronik\t28.777 adet\t₺6.554.617\t%0,07",
+      "motion": {
+        "staggerChildren": 4,
+        "toggle": true
+      },
+      "csp": [],
+      "required": {
+        "d11Title": true,
+        "d11Data": true,
+        "revenueTitle": true
+      },
+      "page": "dashboard",
+      "viewport": "1440x900"
+    },
+    {
+      "url": "/SalesIntelligence",
+      "overflowX": 0,
+      "sections": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ],
+      "chartElements": [
+        "si-period-bars",
+        "si-category-trend"
+      ],
+      "chartInstances": [
+        "si-period-bars",
+        "si-category-trend"
+      ],
+      "charts": 2,
+      "hasD11": false,
+      "d11Rows": 0,
+      "hasD11Data": false,
+      "d11FirstRow": null,
+      "motion": {
+        "staggerChildren": 4,
+        "toggle": true
+      },
+      "csp": [],
+      "required": {
+        "S1": true,
+        "S2": true,
+        "S3": true,
+        "S4": true,
+        "S5": true,
+        "S6": true
+      },
+      "d4": {
+        "searchDisabled": true,
+        "searchAriaDisabled": true,
+        "notificationDisabled": true,
+        "notificationAriaDisabled": true,
+        "localUser": true
+      },
+      "page": "sales",
+      "viewport": "1440x900"
+    },
+    {
+      "url": "/",
+      "overflowX": 0,
+      "sections": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ],
+      "chartElements": [
+        "dashboard-trend",
+        "dashboard-status"
+      ],
+      "chartInstances": [
+        "dashboard-trend",
+        "dashboard-status"
+      ],
+      "charts": 2,
+      "hasD11": true,
+      "d11Rows": 10,
+      "hasD11Data": true,
+      "d11FirstRow": "1\t\nPro Bluetooth Hoparlör 0296\nSKU-ELK-0296\n\tElektronik\t28.777 adet\t₺6.554.617\t%0,07",
+      "motion": {
+        "staggerChildren": 4,
+        "toggle": true
+      },
+      "csp": [],
+      "required": {
+        "d11Title": true,
+        "d11Data": true,
+        "revenueTitle": true
+      },
+      "page": "dashboard",
+      "viewport": "1024x768"
+    },
+    {
+      "url": "/SalesIntelligence",
+      "overflowX": 0,
+      "sections": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ],
+      "chartElements": [
+        "si-period-bars",
+        "si-category-trend"
+      ],
+      "chartInstances": [
+        "si-period-bars",
+        "si-category-trend"
+      ],
+      "charts": 2,
+      "hasD11": false,
+      "d11Rows": 0,
+      "hasD11Data": false,
+      "d11FirstRow": null,
+      "motion": {
+        "staggerChildren": 4,
+        "toggle": true
+      },
+      "csp": [],
+      "required": {
+        "S1": true,
+        "S2": true,
+        "S3": true,
+        "S4": true,
+        "S5": true,
+        "S6": true
+      },
+      "d4": {
+        "searchDisabled": true,
+        "searchAriaDisabled": true,
+        "notificationDisabled": true,
+        "notificationAriaDisabled": true,
+        "localUser": true
+      },
+      "page": "sales",
+      "viewport": "1024x768"
+    },
+    {
+      "url": "/",
+      "overflowX": 0,
+      "sections": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ],
+      "chartElements": [
+        "dashboard-trend",
+        "dashboard-status"
+      ],
+      "chartInstances": [
+        "dashboard-trend",
+        "dashboard-status"
+      ],
+      "charts": 2,
+      "hasD11": true,
+      "d11Rows": 10,
+      "hasD11Data": true,
+      "d11FirstRow": "1\t\nPro Bluetooth Hoparlör 0296\nSKU-ELK-0296\n\tElektronik\t28.777 adet\t₺6.554.617\t%0,07",
+      "motion": {
+        "staggerChildren": 4,
+        "toggle": true
+      },
+      "csp": [],
+      "required": {
+        "d11Title": true,
+        "d11Data": true,
+        "revenueTitle": true
+      },
+      "page": "dashboard",
+      "viewport": "768x1024"
+    },
+    {
+      "url": "/SalesIntelligence",
+      "overflowX": 0,
+      "sections": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ],
+      "chartElements": [
+        "si-period-bars",
+        "si-category-trend"
+      ],
+      "chartInstances": [
+        "si-period-bars",
+        "si-category-trend"
+      ],
+      "charts": 2,
+      "hasD11": false,
+      "d11Rows": 0,
+      "hasD11Data": false,
+      "d11FirstRow": null,
+      "motion": {
+        "staggerChildren": 4,
+        "toggle": true
+      },
+      "csp": [],
+      "required": {
+        "S1": true,
+        "S2": true,
+        "S3": true,
+        "S4": true,
+        "S5": true,
+        "S6": true
+      },
+      "d4": {
+        "searchDisabled": true,
+        "searchAriaDisabled": true,
+        "notificationDisabled": true,
+        "notificationAriaDisabled": true,
+        "localUser": true
+      },
+      "page": "sales",
+      "viewport": "768x1024"
+    },
+    {
+      "url": "/",
+      "overflowX": 0,
+      "sections": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ],
+      "chartElements": [
+        "dashboard-trend",
+        "dashboard-status"
+      ],
+      "chartInstances": [
+        "dashboard-trend",
+        "dashboard-status"
+      ],
+      "charts": 2,
+      "hasD11": true,
+      "d11Rows": 10,
+      "hasD11Data": true,
+      "d11FirstRow": "1\t\nPro Bluetooth Hoparlör 0296\nSKU-ELK-0296\n\tElektronik\t28.777 adet\t₺6.554.617\t%0,07",
+      "motion": {
+        "staggerChildren": 4,
+        "toggle": true
+      },
+      "csp": [],
+      "required": {
+        "d11Title": true,
+        "d11Data": true,
+        "revenueTitle": true
+      },
+      "page": "dashboard",
+      "viewport": "390x844"
+    },
+    {
+      "url": "/SalesIntelligence",
+      "overflowX": 0,
+      "sections": [
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ],
+      "chartElements": [
+        "si-period-bars",
+        "si-category-trend"
+      ],
+      "chartInstances": [
+        "si-period-bars",
+        "si-category-trend"
+      ],
+      "charts": 2,
+      "hasD11": false,
+      "d11Rows": 0,
+      "hasD11Data": false,
+      "d11FirstRow": null,
+      "motion": {
+        "staggerChildren": 4,
+        "toggle": true
+      },
+      "csp": [],
+      "required": {
+        "S1": true,
+        "S2": true,
+        "S3": true,
+        "S4": true,
+        "S5": true,
+        "S6": true
+      },
+      "d4": {
+        "searchDisabled": true,
+        "searchAriaDisabled": true,
+        "notificationDisabled": true,
+        "notificationAriaDisabled": true,
+        "localUser": true
+      },
+      "page": "sales",
+      "viewport": "390x844"
+    }
+  ],
+  "filters": {
+    "dashboard30d": {
+      "url": "https://localhost:7120/?range=30d",
+      "has106246": true,
+      "sections": [
+        null,
+        null,
+        null,
+        null,
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready",
+        "Ready"
+      ]
+    },
+    "salesComparison": {
+      "url": "https://localhost:7120/SalesIntelligence?range=ytd&compare=prevyear",
+      "changed": true
+    }
+  },
+  "d4": {
+    "searchDisabled": true,
+    "searchAriaDisabled": true,
+    "notificationDisabled": true,
+    "notificationAriaDisabled": true,
+    "localUser": true
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "http_errors": [],
+  "csp_violations": [],
+  "external_requests": [],
+  "passed_summary": {
+    "responsiveSnapshots": 10,
+    "allOverflowsZero": true,
+    "allRequiredContent": true,
+    "consoleErrorsZero": true,
+    "pageErrorsZero": true,
+    "failedRequestsZero": true,
+    "cspViolationsZero": true,
+    "externalRequestsZero": true
+  }
+}

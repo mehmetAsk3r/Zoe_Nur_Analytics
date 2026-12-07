@@ -74,5 +74,7 @@ public sealed record SalesIntelligencePageViewModel(
     ChartContainerModel CategoryComparisonChart,
     ChartContainerModel CategoryTrend,
     TableContainerModel TopCustomers,
+    RankingListModel TopCities,
+    TableContainerModel TopProducts,
     TableContainerModel TopCategories,
     RepeatRateCardModel RepeatRate);

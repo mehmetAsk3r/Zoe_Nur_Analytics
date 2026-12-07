@@ -14,7 +14,7 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 
 ## Mevcut durum
 
-> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2), SQL performans çalışması (F3–F4), Dapper veri erişim + iş katmanı (F5), REST API (F5b), ön yüz temeli (F6), plan kararlılığı (F6.2) **Genel Bakış ekranı canlı veriyle (F7)**, hareket sistemi (F7.1) ve **Sipariş Yönetimi / Order Explorer (F8)** tamamlandı. Sales Intelligence (F9) ekranı henüz veri göstermiyor; hangi fazda bağlanacağını yazıyor.
+> ⚠️ Altyapı (F0), şema (F1), sentetik veri (F2), SQL performans çalışması (F3–F4), Dapper veri erişim + iş katmanı (F5), REST API (F5b), ön yüz temeli (F6), plan kararlılığı (F6.2), **Genel Bakış (F7)**, hareket sistemi (F7.1), **Sipariş Yönetimi / Order Explorer (F8)** ve **Sales Intelligence (F9)** tamamlandı. F10-B2.1 build/test/tarayıcı kanıtı hazır; F10-C dokümantasyon ve kullanıcı tarafından yapılacak GitHub teslimi bekliyor.
 
 | Hazır | Henüz yok |
 |---|---|
@@ -26,11 +26,11 @@ Yalnızca listeleme değil; **verimli SQL, Dapper ile veri erişimi, sunucu tara
 | **Dapper repository'leri (3) + iş servisleri (3)** (F7'de dashboard repository/servisine 5 metot; F8'de sipariş listesi, özet, detay, CSV): doğrulama, SP hata çevirisi, iptal; sonuçlar F3 referansıyla birebir | — |
 | Ölçülmüş optimizasyon: A → nihai, ×9–×111 (5/5 hedef) | — |
 | Bağlantı fabrikası ve DI altyapısı | — |
-| **REST API:** 12 salt okunur GET ucu + ping (F7'de +5, F8'de +3), ProblemDetails hata zinciri (400/404/429/503/504), CSV ucunda hız sınırı, Swagger (Development) — [docs/api.md](docs/api.md) | Sales Intelligence ekranı (F9) |
+| **REST API:** 16 salt okunur GET ucu + ping (F7'de +5, F8'de +3, F9'da +3, F10-B1'de D11), ProblemDetails hata zinciri (400/404/429/503/504), CSV ucunda hız sınırı, Swagger (Development) — [docs/api.md](docs/api.md) | — |
 | **Ön yüz (F6):** Stitch D-B tasarım sistemi (Tailwind v3.4, yerel font ve ikonlar, CDN yok) · kenar çubuğu + üst bar + mobil çekmece · bileşenler · Chart.js — [docs/frontend.md](docs/frontend.md) | — |
-| **Genel Bakış (F7):** 4 KPI (önceki döneme göre değişim yalnız gerçek önceki dönem varsa) · 12 aylık trend · ilk 10 kategori · ilk 10 il · durum dağılımı · ilk 10 ürün · verinin son gününe sabitlenmiş tarih filtresi · bölüm durumları (yükleniyor/hazır/boş/hata/erişilemiyor/zaman aşımı) | Harita detayı (pasif) · Genel Bakış'ta dışa aktarma yok (D116) |
+| **Genel Bakış (F7/F10-B1):** 4 KPI (önceki döneme göre değişim yalnız gerçek önceki dönem varsa) · 12 aylık trend · ilk 10 kategori · ilk 10 il · durum dağılımı · ciroya göre ilk 10 ürün · satış adedine göre bağımsız ilk 10 ürün (D11) · verinin son gününe sabitlenmiş tarih filtresi · bölüm durumları (yükleniyor/hazır/boş/hata/erişilemiyor/zaman aşımı) | Harita detayı (pasif) · Genel Bakış'ta dışa aktarma yok (D116) |
 | **Sipariş Yönetimi (F8):** tarih, il, durum, tutar filtreleri + çipler · sipariş no / müşteri no / müşteri adı araması · 4 kolonda iki yönlü sıralama · sunucu taraflı sayfalama (25/50/100) · özet kartları ve Başarılı Tamamlanma Oranı · tembel yüklenen detay çekmecesi · en fazla 10.000 satırlık güvenli CSV — [docs/frontend.md](docs/frontend.md) §10 · görüntüler [docs/ui/f8/](docs/ui/f8/) | PDF / Excel (kapsam dışı) |
-| **650 otomatik test** (582 birim/mimari/HTTP/WebUI/DB betiği + 65 gerçek DB + 3 ölçüm) + gerçek tarayıcı doğrulaması (5 ekran boyutu; F8: 52/52 + API kapalı 9/9) | — |
+| **724 otomatik test** (F10-B2.1 tam koşusu: 724/724, 0 skip) + gerçek tarayıcı doğrulaması (5 ekran boyutu; F10-B2.1: 75/75) | — |
 
 Ayrıntı: [docs/roadmap.md](docs/roadmap.md) · Case uyumu: [docs/case-compliance.md](docs/case-compliance.md)
 
@@ -135,11 +135,23 @@ sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -i database\08_app_login.
 sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -v SelfTest=1 -i database\09_dashboard_procedures.sql
 # 6) F8 Sipariş Yönetimi prosedürleri (rolden sonra; SelfTest=0 yalnız kurar)
 sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -v SelfTest=1 -i database\10_order_explorer_procedures.sql
+# 7) F9 ve F10-B1 rapor prosedürleri (rolden sonra)
+sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -v SelfTest=1 -i database\11_sales_intelligence_procedures.sql
+sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsDb -v SelfTest=1 -i database\12_top_products_by_units.sql
 ```
 
 Login oluşturma (`CreateLogin=1`) güçlü bir şifreyi yalnız `SALESPULSE_APP_PASSWORD` ortam değişkeninden okur; şifre hiçbir dosyaya yazılmaz.
 
 Kısıt testleri (`tests/01`) yalnız **boş** şemada çalışır; bu yüzden ayrı test veritabanı `ZoeNurAnalyticsTestDb`'de koşar ([docs/testing.md](docs/testing.md)).
+
+İlk kurulumda SQL şema testleri için ayrı ve boş test veritabanı hazırlayın; mevcut pilot test veritabanını silmeyin veya boşaltmayın:
+
+```powershell
+sqlcmd -S $S -E -I -C -b -f 65001 -v DatabaseName=ZoeNurAnalyticsTestDb -i database\01_schema.sql
+sqlcmd -S $S -E -I -C -b -f 65001 -d ZoeNurAnalyticsTestDb -i database\tests\01_schema_integrity_tests.sql
+```
+
+Test veritabanı kapsamı ve pilot veri uyarısı: [docs/database-schema.md](docs/database-schema.md) §7.
 
 ### Bağlantı cümlesi (User Secrets)
 
@@ -155,8 +167,10 @@ dotnet user-secrets set "ConnectionStrings:ZoeNurAnalyticsDb" "<bağlantı cüml
 
 ```powershell
 dotnet build ZoeNurAnalytics.sln
-dotnet test  ZoeNurAnalytics.sln                                                        # 463 test, veritabanı gerekir
-dotnet test  ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # 419 test, DB gerekmez
+dotnet test  ZoeNurAnalytics.sln                                                        # F10-B2.1: 724/724, 0 skip
+dotnet test  ZoeNurAnalytics.sln --filter "Category!=Integration&Category!=Performance"  # DB gerektirmeyen testler
+dotnet test  ZoeNurAnalytics.sln --filter "Category=Integration"                         # gerçek DB, salt okunur
+dotnet test  ZoeNurAnalytics.sln --filter "Category=Performance"                         # ölçüm; tek başına çalıştırın
 ```
 
 Veritabanı testleri bağlantı bulamazsa **başarısız** olur (atlanmış görünmez). Ayrıntı: [docs/testing.md](docs/testing.md).
@@ -182,6 +196,7 @@ GET /api/dashboard/sales-trend?startDate=2025-01-01&endDate=2025-12-31
 GET /api/dashboard/top-cities?startDate=2025-01-01&endDate=2025-12-31
 GET /api/dashboard/order-status-distribution?startDate=2025-01-01&endDate=2025-12-31
 GET /api/dashboard/top-products?startDate=2025-01-01&endDate=2025-12-31
+GET /api/dashboard/top-products-by-units?startDate=2025-01-01&endDate=2025-12-31
 ```
 
 WebUI açılış sayfası **Genel Bakış**'tır (varsayılan aralık: yılbaşından verinin son gününe, 01.01–30.11.2026; adres parametreleri `?range=today|7d|30d|90d|365d|ytd|all|custom&start=&end=`). Her sayfanın kenar çubuğunda API bağlantı durumu görünür (ayrıntı: **Sistem Durumu**, `/Home`); API kapalıysa sayfalar yine açılır, rozet "Bağlı değil" der.
@@ -212,6 +227,8 @@ Ayrıntı ve durum: [docs/roadmap.md](docs/roadmap.md)
 - SQL Server Express sınırları (10 GB veri dosyası, ~1,4 GB tampon bellek) ölçüm sonuçlarını etkiler. Mevcut veri dosyası 712 MB (%6,95). Sunucu RTM sürümünde, güncelleme F3 öncesi bakım planıyla ele alınacak (TD10).
 - Tüm müşteri ve sipariş verileri **sentetiktir**; gerçek kişi bilgisi kullanılmaz.
 
-## Bu README'de sonradan doldurulacak bölümler
+## Teslim kanıtları ve GitHub paketi
 
-Case §08 gereği: ekran görüntüleri (F10). F7 Genel Bakış ekran görüntüleri (5 ekran boyutu): [docs/ui/f7/](docs/ui/f7/). F7.1 hareket sistemi görüntü ve ekran kayıtları: [docs/ui/f7.1/](docs/ui/f7.1/). F8 Sipariş Yönetimi görüntü ve kayıtları: [docs/ui/f8/](docs/ui/f8/). (Tablo ilişkileri F1'de, veri üretim yöntemi F2'de, performans bulguları F4'te eklendi.)
+F10-B2.1 gerçek Chrome sonuçları (Dashboard + Sales Intelligence, 5 görünüm): [docs/ui/f10-b2/](docs/ui/f10-b2/). Önceki faz kanıtları: [docs/ui/f7/](docs/ui/f7/), [docs/ui/f7.1/](docs/ui/f7.1/) ve [docs/ui/f8/](docs/ui/f8/).
+
+P2 kurulum adımları bu README'dedir. P6–P9 GitHub teslim kapsamı, dosya manifesti ve kullanıcıya ait manuel commit/push adımları: [docs/delivery/F10-C_GITHUB_DELIVERY.md](docs/delivery/F10-C_GITHUB_DELIVERY.md). GitHub işlemleri bu oturumda yapılmamıştır.

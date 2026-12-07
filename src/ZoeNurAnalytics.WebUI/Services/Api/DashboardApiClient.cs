@@ -13,6 +13,7 @@ public sealed class DashboardApiClient : IDashboardApiClient
     public const string TopCitiesPath = "api/dashboard/top-cities";
     public const string StatusDistributionPath = "api/dashboard/order-status-distribution";
     public const string TopProductsPath = "api/dashboard/top-products";
+    public const string TopProductsByUnitsPath = "api/dashboard/top-products-by-units";
     public const string TopCategoriesPath = "api/sales-intelligence/top-categories";
     public const string RepeatCustomerRatePath = "api/sales-intelligence/repeat-customer-rate";
 
@@ -45,6 +46,9 @@ public sealed class DashboardApiClient : IDashboardApiClient
 
     public Task<ApiResult<IReadOnlyList<TopProductDto>>> GetTopProductsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken) =>
         GetListAsync<TopProductDto>(WithRange(TopProductsPath, startDate, endDate), cancellationToken);
+
+    public Task<ApiResult<IReadOnlyList<TopProductByUnitsDto>>> GetTopProductsByUnitsAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken) =>
+        GetListAsync<TopProductByUnitsDto>(WithRange(TopProductsByUnitsPath, startDate, endDate), cancellationToken);
 
     public Task<ApiResult<RepeatCustomerRateDto>> GetRepeatCustomerRateAsync(DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken) =>
         GetAsync<RepeatCustomerRateDto>(WithRange(RepeatCustomerRatePath, startDate, endDate), cancellationToken);

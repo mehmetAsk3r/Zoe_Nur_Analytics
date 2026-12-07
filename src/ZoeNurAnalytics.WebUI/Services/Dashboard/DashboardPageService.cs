@@ -61,8 +61,9 @@ public sealed class DashboardPageService : IDashboardPageService
         var cities = _api.GetTopCitiesAsync(start, end, cancellationToken);
         var status = _api.GetOrderStatusDistributionAsync(start, end, cancellationToken);
         var products = _api.GetTopProductsAsync(start, end, cancellationToken);
+        var productsByUnits = _api.GetTopProductsByUnitsAsync(start, end, cancellationToken);
 
-        var all = new List<Task> { kpis, repeat, trend, categories, cities, status, products };
+        var all = new List<Task> { kpis, repeat, trend, categories, cities, status, products, productsByUnits };
         if (previousKpis is not null)
         {
             all.Add(previousKpis);
@@ -72,7 +73,7 @@ public sealed class DashboardPageService : IDashboardPageService
         return DashboardViewModelFactory.Build(new DashboardData(
             range, coverage, previous,
             await kpis, previousKpis is null ? null : await previousKpis, await repeat, await trend,
-            await categories, await cities, await status, await products));
+            await categories, await cities, await status, await products, await productsByUnits));
     }
 
     private Task<ApiResult<DataCoverageDto>> GetCoverageAsync(CancellationToken cancellationToken) =>

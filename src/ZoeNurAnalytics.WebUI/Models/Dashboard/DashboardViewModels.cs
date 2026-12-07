@@ -84,7 +84,7 @@ public sealed record StatusDonutModel(string Id, string Title, string Subtitle)
 /// <summary>Ürün tablosu satırı (D-B "En Çok Satan İlk 10 Ürün"; "Durum/Stokta" yerine "Ciro Payı", R3).</summary>
 public sealed record ProductRowModel(int Rank, string Name, string Sku, string Category, string UnitsText, string RevenueText, string ShareText);
 
-/// <summary>Genel Bakış (F7): D-B'deki sırayla bütün bölümler.</summary>
+/// <summary>Genel Bakış (F7/F10-B1): D-B'deki sırayla bütün bölümler.</summary>
 public sealed record DashboardPageViewModel(
     PageHeaderModel Header,
     DataNoticeModel Notice,
@@ -93,4 +93,5 @@ public sealed record DashboardPageViewModel(
     RankingListModel Categories,
     CityGridModel Cities,
     StatusDonutModel Status,
-    TableContainerModel Products);
+    TableContainerModel Products,
+    TableContainerModel ProductsByUnits);

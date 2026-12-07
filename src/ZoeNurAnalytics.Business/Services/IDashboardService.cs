@@ -24,4 +24,8 @@ public interface IDashboardService
 
     /// <exception cref="RequestValidationException">Tarih aralığı geçersiz.</exception>
     Task<IReadOnlyList<TopProductDto>> GetTopProductsAsync(DateRangeRequest request, CancellationToken cancellationToken);
+
+    /// <summary>Case D11: satış adedine göre ilk 10 ürün; ciro metrikleri R1 tanımıyla.</summary>
+    /// <exception cref="RequestValidationException">Tarih aralığı geçersiz.</exception>
+    Task<IReadOnlyList<TopProductByUnitsDto>> GetTopProductsByUnitsAsync(DateRangeRequest request, CancellationToken cancellationToken);
 }

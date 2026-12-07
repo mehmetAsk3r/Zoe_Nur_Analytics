@@ -24,6 +24,7 @@ public class DashboardF7ApiTests
         "/api/dashboard/top-cities",
         "/api/dashboard/order-status-distribution",
         "/api/dashboard/top-products",
+        "/api/dashboard/top-products-by-units",
     };
 
     private static Task<TestApiHost> Start(IDashboardRepository repository, string environment = "Production") =>
@@ -83,18 +84,22 @@ public class DashboardF7ApiTests
             CityRows = [new TopCityDto(34, "İstanbul", 100.10m, 3, 100.00m)],
             StatusRows = [new OrderStatusShareDto(OrderStatus.Delivered, 7, 100.00m)],
             ProductRows = [new TopProductDto(1, "ZN-1", "Ürün", "Kategori", 2, 10.00m, 100.00m)],
+            ProductByUnitsRows = [new TopProductByUnitsDto(2, "ZN-2", "Çok Satan Ürün", "Kategori", 9, 20.00m, 100.00m)],
         };
         await using var host = await Start(repository);
 
         var city = (await Json(await host.Client.GetAsync("/api/dashboard/top-cities?" + Range2025)))[0];
         var status = (await Json(await host.Client.GetAsync("/api/dashboard/order-status-distribution?" + Range2025)))[0];
         var product = (await Json(await host.Client.GetAsync("/api/dashboard/top-products?" + Range2025)))[0];
+        var productByUnits = (await Json(await host.Client.GetAsync("/api/dashboard/top-products-by-units?" + Range2025)))[0];
 
         Assert.Equal("İstanbul", city.GetProperty("cityName").GetString());
         Assert.Equal("100.00", city.GetProperty("revenueSharePct").GetRawText());
         Assert.Equal(3, status.GetProperty("status").GetInt32());
         Assert.Equal("ZN-1", product.GetProperty("sku").GetString());
         Assert.Equal(2, product.GetProperty("unitsSold").GetInt32());
+        Assert.Equal("ZN-2", productByUnits.GetProperty("sku").GetString());
+        Assert.Equal(9, productByUnits.GetProperty("unitsSold").GetInt32());
     }
 
     [Theory]
@@ -181,12 +186,12 @@ public class DashboardF7ApiTests
         var doc = JsonDocument.Parse(body).RootElement;
 
         Assert.Equal("Zonurix Analytics API", doc.GetProperty("info").GetProperty("title").GetString());
-        foreach (var path in new[] { "/api/dashboard/data-coverage", "/api/dashboard/sales-trend", "/api/dashboard/top-cities",
-                     "/api/dashboard/order-status-distribution", "/api/dashboard/top-products" })
+         foreach (var path in new[] { "/api/dashboard/data-coverage", "/api/dashboard/sales-trend", "/api/dashboard/top-cities",
+                      "/api/dashboard/order-status-distribution", "/api/dashboard/top-products", "/api/dashboard/top-products-by-units" })
         {
             Assert.True(doc.GetProperty("paths").TryGetProperty(path, out _), $"Swagger'da {path} yok");
         }
-        foreach (var sp in new[] { "usp_GetDataCoverage", "usp_GetMonthlySalesTrend", "usp_GetTopCities", "usp_GetOrderStatusDistribution", "usp_GetTopProducts" })
+        foreach (var sp in new[] { "usp_GetDataCoverage", "usp_GetMonthlySalesTrend", "usp_GetTopCities", "usp_GetOrderStatusDistribution", "usp_GetTopProducts", "usp_GetTopProductsByUnits" })
         {
             Assert.Contains(sp, body);
         }

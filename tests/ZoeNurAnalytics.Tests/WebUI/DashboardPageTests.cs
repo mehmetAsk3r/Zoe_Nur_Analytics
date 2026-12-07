@@ -26,7 +26,7 @@ public class DashboardPageTests
 
     private static int Count(string html, string text) => Regex.Matches(html, Regex.Escape(text)).Count;
 
-    private static readonly string[] ReportEndpoints = ["kpis", "repeat", "trend", "categories", "cities", "status", "products"];
+    private static readonly string[] ReportEndpoints = ["kpis", "repeat", "trend", "categories", "cities", "status", "products", "products-by-units"];
 
     // ---------- Veri akışı ----------
 
@@ -54,6 +54,7 @@ public class DashboardPageTests
         Assert.Contains("1. Elektronik", html);
         Assert.Contains(">İstanbul</p>", html);
         Assert.Contains("ZN-ELK-0007", html);
+        Assert.Contains("ZN-ELK-0008", html);
         Assert.Contains("Sentetik veri seti: 30.11.2026 tarihine kadar.", html);
         Assert.Contains("&quot;Bugün&quot; = 30.11.2026 (veri tarihi)", html);
     }
@@ -169,7 +170,7 @@ public class DashboardPageTests
         var html = await Get(null, "/");
 
         Assert.Equal(4, Count(html, "data-kpi-state=\"Unavailable\""));
-        Assert.Equal(5, Count(html, "data-zn-section data-state=\"Unavailable\""));   // trend · kategori · il · durum · ürün
+        Assert.Equal(6, Count(html, "data-zn-section data-state=\"Unavailable\""));   // trend · kategori · il · durum · ciro ürün · adet ürün
         Assert.Contains("Veri setinin kapsamı alınamadı", html);
         Assert.DoesNotContain("<canvas", html);
         Assert.DoesNotMatch(@"₺\s?\d", html);
@@ -184,7 +185,7 @@ public class DashboardPageTests
         var html = await Get(api, "/");
 
         Assert.Equal(4, Count(html, "data-kpi-state=\"Timeout\""));
-        Assert.Equal(5, Count(html, "data-zn-section data-state=\"Timeout\""));
+        Assert.Equal(6, Count(html, "data-zn-section data-state=\"Timeout\""));
         Assert.Contains("hourglass_disabled", html);
         Assert.DoesNotMatch(@"₺\s?\d", html);
     }
@@ -219,6 +220,7 @@ public class DashboardPageTests
             Status = ApiResult<IReadOnlyList<OrderStatusShareDto>>.Ok(
                 Enum.GetValues<OrderStatus>().Select(s => new OrderStatusShareDto(s, 0, null)).ToList()),
             Products = ApiResult<IReadOnlyList<TopProductDto>>.Ok([]),
+            ProductsByUnits = ApiResult<IReadOnlyList<TopProductByUnitsDto>>.Ok([]),
         };
 
         var html = await Get(api, "/?range=today");
@@ -226,7 +228,7 @@ public class DashboardPageTests
         Assert.Equal(3, Count(html, "data-kpi-state=\"Ready\""));     // 0 sipariş · ₺0 · 0 müşteri = gerçek sıfır
         Assert.Equal(1, Count(html, "data-kpi-state=\"Empty\""));     // ortalama sepet tanımsız
         Assert.Contains("ortalama sepet tanımsız", html);
-        Assert.Equal(5, Count(html, "data-zn-section data-state=\"Empty\""));
+        Assert.Equal(6, Count(html, "data-zn-section data-state=\"Empty\""));
         Assert.DoesNotContain("<canvas", html);
     }
 
@@ -235,7 +237,7 @@ public class DashboardPageTests
     {
         var html = await Get(new FakeDashboardApiClient(), "/");
 
-        Assert.Equal(9, Count(html, "data-zn-loading-overlay"));     // 4 KPI + trend + kategori + il + durum + ürün
+        Assert.Equal(10, Count(html, "data-zn-loading-overlay"));     // 4 KPI + trend + kategori + il + durum + ciro ürün + adet ürün
         Assert.DoesNotContain("aria-busy=\"true\"", html);
         Assert.Contains("data-zn-filter-form", html);
     }

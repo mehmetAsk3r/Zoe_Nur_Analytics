@@ -21,7 +21,8 @@ public sealed record DashboardData(
     ApiResult<IReadOnlyList<TopCategoryDto>>? Categories = null,
     ApiResult<IReadOnlyList<TopCityDto>>? Cities = null,
     ApiResult<IReadOnlyList<OrderStatusShareDto>>? Status = null,
-    ApiResult<IReadOnlyList<TopProductDto>>? Products = null);
+    ApiResult<IReadOnlyList<TopProductDto>>? Products = null,
+    ApiResult<IReadOnlyList<TopProductByUnitsDto>>? ProductsByUnits = null);
 
 /// <summary>
 /// API sonuçlarını D-B bileşenlerine çevirir. Kurallar (F7 §9):
@@ -62,7 +63,8 @@ public static class DashboardViewModelFactory
             BuildCategories(data),
             BuildCities(data),
             BuildStatus(data),
-            BuildProducts(data));
+            BuildProducts(data),
+            BuildProductsByUnits(data));
     }
 
     // ---------- Filtre ve bilgi şeridi ----------
@@ -410,6 +412,29 @@ public static class DashboardViewModelFactory
         if (data.Products is not { IsSuccess: true } result)
         {
             var (state, message) = Failure(data.Products, data.Range);
+            return table with { State = state, StateMessage = message };
+        }
+
+        var rows = result.Value!;
+        if (rows.Count == 0)
+        {
+            return table with { State = ComponentState.Empty, StateMessage = StateMessages.Empty("Seçilen aralıkta satış yok.") };
+        }
+
+        var items = rows.Select((p, i) => new ProductRowModel(
+            i + 1, p.ProductName, p.Sku, p.CategoryName, TrFormat.Count(p.UnitsSold) + " adet",
+            TrFormat.Currency(p.Revenue), TrFormat.Percent(p.RevenueSharePct))).ToList();
+        return table with { State = ComponentState.Ready, RowsPartial = "_TopProductRows", RowsModel = items };
+    }
+
+    private static TableContainerModel BuildProductsByUnits(DashboardData data)
+    {
+        var table = new TableContainerModel("Satış Adedine Göre İlk 10 Ürün (D11)", "Satış adedi azalan sıralama · Ciro ve Ciro Payı aynı R1 tanımıyla",
+            [new("#", "text-center w-10"), new("Ürün & SKU"), new("Kategori"), new("Satış Adedi", "text-right"), new("Toplam Ciro", "text-right"), new("Ciro Payı", "text-center")]);
+
+        if (data.ProductsByUnits is not { IsSuccess: true } result)
+        {
+            var (state, message) = Failure(data.ProductsByUnits, data.Range);
             return table with { State = state, StateMessage = message };
         }
 

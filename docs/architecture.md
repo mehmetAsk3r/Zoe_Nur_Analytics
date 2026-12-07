@@ -37,8 +37,8 @@ GET /?range=365d → DashboardController.Index(range, start, end, ct)
       1. kapsam: IMemoryCache (10 dk, yalnız başarı) yoksa GET /api/dashboard/data-coverage
       2. DashboardDateFilter.Resolve(range, start, end, kapsam)   hazır aralık → verinin son gününe göre (D84); geçersiz → API'ye gidilmez
       3. DashboardDateFilter.PreviousPeriod                        aynı uzunlukta, hemen önceki, ikisi de kapsam içinde (D86)
-      4. Task.WhenAll — 7 çağrı (+ önceki dönem KPI'sı varsa 8), hepsi aynı CancellationToken:
-         kpis · repeat-customer-rate · sales-trend · top-categories · top-cities · order-status-distribution · top-products
+       4. Task.WhenAll — 8 çağrı (+ önceki dönem KPI'sı varsa 9), hepsi aynı CancellationToken:
+         kpis · repeat-customer-rate · sales-trend · top-categories · top-cities · order-status-distribution · top-products · top-products-by-units
   → DashboardViewModelFactory.Build   her bölüm kendi durumunu alır: Ready · Empty · Error · Unavailable · Timeout (D91)
   → Razor: Views/Dashboard/Index.cshtml (hesap yok; yalnız ViewModel alanları)
 ```
@@ -87,6 +87,8 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 │  ├─ 01_schema.sql … 08_app_login.sql  F1–F4 ✅ (şema, veri, ölçüm, indeks, SP, rol)
 │  ├─ 09_dashboard_procedures.sql       F7 ✅ (5 SP, izin yalnız app_salespulse_reader, SelfTest)
 │  ├─ 10_order_explorer_procedures.sql  F8 ✅ (ufn_FilterOrders + 4 SP, yeni indeks yok, SelfTest 7/7)
+│  ├─ 11_sales_intelligence_procedures.sql F9 ✅ (2 SP, SelfTest 5/5)
+│  ├─ 12_top_products_by_units.sql     F10-B1 ✅ (D11, 1 SP, SelfTest 3/3)
 │  ├─ rollback/                         F6.2 geri dönüş betikleri
 │  └─ queries/ · tests/
 ├─ src/
@@ -122,7 +124,7 @@ Zoe_Nur_Analytics/                      kök (adı şimdilik korunuyor, R6)
 │  │  ├─ RateLimiting/CsvExportRateLimit (IP başına sabit pencere, 429) · Results/CsvExportResult (akış)   F8
 │  │  └─ Extensions/ ServiceRegistrations → AddApiServices() · PipelineExtensions → UseApiPipeline()
 │  └─ ZoeNurAnalytics.WebUI/
-│     ├─ Controllers/ Dashboard (F7 canlı veri) · Orders (F8 canlı: liste, detay, CSV vekili) · SalesIntelligence (F6 iskelet) · Home (Sistem Durumu, hata) · Components (yalnız Dev)
+│     ├─ Controllers/ Dashboard (F7/F10-B1 canlı veri) · Orders (F8 canlı: liste, detay, CSV vekili) · SalesIntelligence (F9-B canlı veri) · Home (Sistem Durumu, hata) · Components (yalnız Dev)
 │     ├─ Branding/ProductBrand.cs         görünen marka — tek merkez (D83)                    F7
 │     ├─ Models/Dashboard/ DashboardDateFilter · DashboardViewModels · DashboardViewModelFactory · TrFormat   F7
 │     ├─ Services/Dashboard/DashboardPageService.cs   kapsam önbelleği + paralel çağrılar     F7
